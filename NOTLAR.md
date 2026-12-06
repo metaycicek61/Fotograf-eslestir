@@ -790,3 +790,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   4. Test 2–5: kendini bulma (yeni formasyon ekle + Tara), seçicilik (başka coin/1 saat), zaman kayması (1–2 yeni mum), hedef takibi.
   5. 1x üst sınır "90 mum" testi (70–90 mumluk grafik).
   6. Sonra: QM yapı kontrolü (H/HH/L/LL, mum sayısından bağımsız); kütüphane mum birleşmesi (düşük öncelik); giriş koruması (en son).
+
+## ▶️ 6 Aralık — Smart Money (SMC) LO/SH dizilimi, yalnız BTC (kütüphane için)
+- Ortak dizilim (TradingView kaynakları): LO = inen kanal → dibin altına süpürme (SSL) → sert yükseliş + CHoCH/BOS → OB/FVG'ye geri çekilme → giriş → hedef bir sonraki tepe (BSL). SH = çıkan kanal → tepenin üstüne süpürme (BSL) → sert düşüş + CHoCH/BOS → FVG/OB (0,50–0,618) geri çekilme → giriş → hedef alttaki likidite.
+- Kesim: geri çekilmeden sonraki dönüşün 2. mumu (hareket başı + 2 kuralıyla uyumlu). Hedef ≤ ~33 mum, 15 dk.
+- SH linkleri: fr.tradingview.com/chart/BTCUSDT/Pl4AbWRj · tw.tradingview.com/chart/BTCUSDT.P/mEHm1jNb · in.tradingview.com/chart/BTCUSDT.P/fc4dFzqQ · tradingview.com/chart/BTCUSD/CUoldsJI
+- LO linkleri: in.tradingview.com/chart/BTCUSD/WIM7HTfu (M15 SSL) · tw.tradingview.com/chart/BTCUSDT/h51oacqK (15m OB + 5m CHoCH) · in.tradingview.com/chart/BTCUSDT/vsKPtn1N (15m) · in.tradingview.com/chart/BTCUSD/fMIRTYxe
+- Orijinal görseller yalnız özel arşiv (telif); kütüphaneye 📚 Görsel Ekle ile, kesim + kanal sonrası eklenecek.
+- Sıradaki: kullanıcı görselleri kaydedip sohbete gönderir → dizilim kontrolü (süpürme, CHoCH, retest) → kütüphaneye ekleme.
