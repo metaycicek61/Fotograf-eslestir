@@ -328,6 +328,11 @@ button,.fileButton{
   font-size:14px;
   line-height:1.45;
 }
+/* 8Ara-s70: sayfa yana kaymasın (bir öğe ekrandan taşarsa sayfa sağa-sola oynuyordu) */
+html,body{overflow-x:hidden;max-width:100%}
+#veriCard{overflow:hidden;max-width:100%;box-sizing:border-box}
+#veriCard canvas,#veriCard img{max-width:100%}
+#ktKademeler [data-kut]{overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -336,7 +341,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s69</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s70</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -4907,7 +4912,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s69";
+const HZ_SURUM="8Ara-s70";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
