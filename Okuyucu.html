@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s68</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s69</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -4474,7 +4474,7 @@ function renderResults(results){
 
     detail.textContent=
       (result.k20?(result.k20.az?"%20 kanal: az mum ("+result.k20.var+"/"+result.k20.n+") • "
-        :(result.k20.elendi?(result.k20.kanalElendi?"❌ ELENDİ %20 kanal "+result.k20.ic+"/"+result.k20.n+" • ":"❌ ELENDİ yön ters • ")
+        :(result.k20.elendi?(result.k20.kanalElendi?"❌ ELENDİ %20 kanal "+result.k20.ic+"/"+result.k20.n+" • ":(result.k20.sonElendi&&result.k20.yonUyum!==false?"❌ ELENDİ son bölüm "+result.k20.sonIc+"/"+result.k20.sonN+" • ":"❌ ELENDİ yön ters • "))
           :"✅ %20 kanal "+result.k20.ic+"/"+result.k20.n+(result.k20.eksik?" (soldan "+result.k20.eksik+" düşüldü)":"")+" • hareket "+pct(result.k20.hareket)+"% • "+(result.k20.hedef?"🎯 "+(result.k20.hedef.yon>0?"▲":"▼")+" • ":"")))+(result.k20.otomatik?"(kanal otomatik) ":""):"")+
       "Kanal "+
       pct(result.channelScore||0)+
@@ -4744,7 +4744,7 @@ async function scanFormation(){
     renderResults(results);
     /* 7Ara-s57: sonuç özeti salt-okunur dışarı (📡 Veri taraması okur); hiçbir şeyi değiştirmez */
     try{window.__sonTarama={zaman:Date.now(),mum:detected.length,sonuc:results.map(r=>({ad:r.name,skor:r.finalScore||0,sekil:r.shapeScore||0,kanal:r.channelScore||0,
-      k20:r.k20?{ic:r.k20.ic,n:r.k20.n,hareket:r.k20.hareket,elendi:!!r.k20.elendi,az:!!r.k20.az,hedef:r.k20.hedef?r.k20.hedef.yon:0}:null}))};}catch(e){}
+      k20:r.k20?{ic:r.k20.ic,n:r.k20.n,sonIc:r.k20.sonIc,sonN:r.k20.sonN,hareket:r.k20.hareket,elendi:!!r.k20.elendi,az:!!r.k20.az,hedef:r.k20.hedef?r.k20.hedef.yon:0}:null}))};}catch(e){}
     /* s35 (kullanıcı: "çektiğim kareyi görmek istiyorum, Tara'dan sonra kamera canlıya dönüyor"):
        taranan kare sonuç kartında kalır; dokununca büyük açılır */
     try{
@@ -4907,7 +4907,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s68";
+const HZ_SURUM="8Ara-s69";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -5825,6 +5825,17 @@ $hz("hzSave").addEventListener("click",()=>{
    - Kanal verisi olmayan formasyonlar (hazır kütüphane, eski referanslar)
      için kanallar otomatik hesaplanır (Adım 4 ile aynı yöntem). */
 const KANAL20_ESIK=.8;
+/* 8Ara-s69 (kullanıcı): SON BÖLÜM KURALI — formasyonun son kanalındaki mumların en az %85'i kanal içinde olmalı.
+   Son bölüm = formasyonun kendi son kanalı (her formasyona göre değişir). Son kanal formasyonun yarısından
+   uzunsa son %30'u, 3 mumdan kısaysa en az 3 mum alınır. */
+const SON_BOLUM_ESIK=.85;
+function sonBolumBas(H,n){
+  const son=H.kanallar.reduce((a,k)=>k.mumlar[1]>a.mumlar[1]?k:a,H.kanallar[0]);
+  let L=n-son.mumlar[0]+1;
+  if(L>n*.5)L=Math.ceil(n*.3);
+  L=Math.min(n,Math.max(3,L));
+  return n-L+1; /* 1 tabanlı: bu numaradan itibaren son bölüm */
+}
 const hazirCache=new Map();
 
 function hzKanallar(R){
@@ -5890,13 +5901,16 @@ function kanal20Kontrol(detected,ref,prepared){
   const win=off?detected.slice():detected.slice(-n);
   const R=detectCandles(off?hzCleanDraw(win,n,off):hzCleanDraw(win));
   const m=Math.min(R.length,n-off);
-  let ic=0;
+  let ic=0,sonIc=0,sonN=0;const sbBas=sonBolumBas(H,n);
   for(let j=0;j<m;j++){
     const c=R[j],no=j+off+1;
     const ch=H.kanallar.find(k=>no>=k.mumlar[0]&&no<=k.mumlar[1])||H.kanallar[H.kanallar.length-1];
     const y=ch.egim*c.x+ch.kesisim;
-    if(c.bodyTop>=y+ch.ust-1&&c.bodyBottom<=y+ch.alt+1)ic++;
+    const iceride=c.bodyTop>=y+ch.ust-1&&c.bodyBottom<=y+ch.alt+1;
+    if(iceride)ic++;
+    if(no>=sbBas){sonN++;if(iceride)sonIc++;}
   }
+  const sonOran=sonN?sonIc/sonN:1,sonElendi=sonOran<SON_BOLUM_ESIK;
   /* hareket uyumu: ardışık gövde ortası yukarı/aşağı */
   let ha=0,ht=0;
   const RR=H._R||[];
@@ -5919,7 +5933,7 @@ function kanal20Kontrol(detected,ref,prepared){
     yonUyum=kamYon===null||kamYon===hy;
     hedef={yon:hy,mum:H.hedef.mum};
   }
-  return{n:n-off,nForm:n,eksik:off,ic,oran,hareket,skor,elendi:oran<KANAL20_ESIK||!yonUyum,kanalElendi:oran<KANAL20_ESIK,yonUyum,kamYon,hedef,otomatik:!!H.otomatik,tahmin:H.tahmin};
+  return{n:n-off,nForm:n,eksik:off,ic,oran,hareket,skor,elendi:oran<KANAL20_ESIK||!yonUyum||sonElendi,kanalElendi:oran<KANAL20_ESIK,sonIc,sonN,sonElendi,yonUyum,kamYon,hedef,otomatik:!!H.otomatik,tahmin:H.tahmin};
 }
 
 function hedefText(k){
@@ -6252,6 +6266,7 @@ function kirpSor(img){
       const anahtar=k+'|'+r.coin+'|'+r.ad,acikK=ktKutAcik.has(anahtar);
       h+='<div style="padding:8px;border-radius:10px;background:#111827;margin-bottom:8px;border-left:5px solid '+rk+'">'
         +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
+        +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>'
         +'<div class="small" style="color:#fde68a">Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra kontrol et</div>'
         +'<div class="small" style="color:#a5b4fc">'+(acikK?'▾ Kütüphane görseli açık (formasyon adına dokun = kapat)':'📚 Formasyon adına dokun = kütüphanedeki görseli yanında gör')+'</div>'
         +'<canvas data-ktg="'+k+'-'+i+'" style="width:100%;margin-top:6px;border-radius:8px;background:#fff"></canvas>'
