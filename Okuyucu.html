@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s66</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s67</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -4905,7 +4905,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s66";
+const HZ_SURUM="8Ara-s67";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6074,9 +6074,9 @@ function kirpSor(img){
   const KAYNAKLAR=["https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com"];
   /* 8Ara-s66: kripto olmayanlar listeden çıkar — Binance bStocks hisse/ETF tokenleri (ad + "B": NVDAB, SOXLB…),
      dolara/fiat'a bağlı coinler (adında USD/EUR… geçen: RWUSD…) ve altın tokenleri */
-  const HISSE=new Set(["NVDA","TSLA","AAPL","MSFT","AMZN","GOOGL","GOOG","META","NFLX","AMD","INTC","COIN","MSTR","HOOD","CRCL","PLTR","SOXL","SOXS","TQQQ","SQQQ","QQQ","QQQM","SPY","VOO","IWM","DIA","IBIT","ETHA","GLD","SLV","TSM","AVGO","ORCL","UBER","BABA","DIS","JPM","NKE","KO","PEP","WMT","COST","XOM","CVX","BA","ARKK","SMCI","MU","ASML","SHOP","PYPL","SNOW","RIVN","LCID","NIO","TLT","USO","UVXY","NVDL","TSLL","CONL","MSTU","SPXL","TNA","LABU","FNGU","BITX","GME","AMC","SBUX","MCD","CRM","ADBE","QCOM","TXN","ARM","SNAP","RBLX","SQ","XYZ","APP","CRWV","IONQ","RGTI","OKLO","SMR","CCJ","LLY","NVO","UNH","GS","BAC","WFC","C","V","MA","F","GM","T","VZ","SPCE"]);
+  const HISSE=new Set(["NVDA","TSLA","AAPL","MSFT","AMZN","GOOGL","GOOG","META","NFLX","AMD","INTC","COIN","MSTR","HOOD","CRCL","PLTR","SOXL","SOXS","TQQQ","SQQQ","QQQ","QQQM","SPY","VOO","IWM","DIA","IBIT","ETHA","GLD","SLV","TSM","AVGO","ORCL","UBER","BABA","DIS","JPM","NKE","KO","PEP","WMT","COST","XOM","CVX","BA","ARKK","SMCI","MU","ASML","SHOP","PYPL","SNOW","RIVN","LCID","NIO","TLT","USO","UVXY","NVDL","TSLL","CONL","MSTU","SPXL","TNA","LABU","FNGU","BITX","GME","AMC","SBUX","MCD","CRM","ADBE","QCOM","TXN","ARM","SNAP","RBLX","SQ","XYZ","APP","CRWV","IONQ","RGTI","OKLO","SMR","CCJ","LLY","NVO","UNH","GS","BAC","WFC","C","V","MA","F","GM","T","VZ","SPCE","SPCX","KORU","YINN","FXI","EWY","EWJ","EEM","SOXX","SMH","XLK","XLF","IBM","CSCO","DELL","HPQ","NOW","PANW","CRWD","ZS","NET","DDOG","MDB","SOFI","AFRM","UPST","MARA","RIOT","CLSK","HUT","BITF","CIFR","WULF","IREN","CORZ","GLXY","BMNR","SBET","FIG","CRCL","BLSH","GEMI","KLAR","STUB","NBIS","QBTS","ACHR","JOBY","RKLB","ASTS","LUNR","HIMS","DUOL","ROKU","SPOT","PINS","ETSY","EBAY","ABNB","DASH","LYFT","TTD"]);
   const kriptoDegil=c=>/USD|EUR|GBP|TRY|BRL|JPY|AUD|CHF|XAU/.test(c.taban)||(/B$/.test(c.taban)&&HISSE.has(c.taban.slice(0,-1)));
-  const STABIL=new Set(["USDC","FDUSD","TUSD","BUSD","DAI","USDP","USD1","EUR","EURI","AEUR","PAXG","XUSD","USDE","RLUSD","BFUSD","PYUSD","GBP","TRY","BRL"]);
+  const STABIL=new Set(["U","USDC","FDUSD","TUSD","BUSD","DAI","USDP","USD1","EUR","EURI","AEUR","PAXG","XUSD","USDE","RLUSD","BFUSD","PYUSD","GBP","TRY","BRL"]);
   let secili="",tumListe=null,yukleniyor=false;
   const fmt=v=>{const a=Math.abs(v);
     if(a>=100)return v.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
