@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s64</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s65</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -391,7 +391,7 @@ button,.fileButton{
         <div style="font-size:17px;font-weight:800">📊 Seçilen coinler <span id="veriSayac">0/10</span></div>
         <button id="veriYenile" style="width:auto;margin:0;padding:8px 12px;font-size:14px;background:#374151">🔄 Yenile</button>
       </div>
-      <div class="small" style="margin-top:4px">Grafiklerde son 33 mum (15 dk). "Seçilenleri Tara" yalnız <b>kapanmış</b> son 80 mumu okur (açık mum sayılmaz, sonuç 15 dk boyunca sabit kalır); okuyucu her formasyon için sağdan kendi uzunluğu kadar mumu karşılaştırır.</div>
+      <div class="small" style="margin-top:4px">Grafiklerde son 33 mum (15 dk) • grafiğe 2 kez dokun = büyüt/küçült. "Seçilenleri Tara" yalnız <b>kapanmış</b> son 80 mumu okur (açık mum sayılmaz, sonuç 15 dk boyunca sabit kalır); okuyucu her formasyon için sağdan kendi uzunluğu kadar mumu karşılaştırır.</div>
       <button id="veriTara" style="background:#7c3aed;font-size:19px">🧠 Seçilenleri Tara</button>
       <div id="veriTaraDurum" style="margin-top:6px;font-weight:800"></div>
       <div id="veriSonuc" style="margin-top:8px"></div>
@@ -4911,7 +4911,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s64";
+const HZ_SURUM="8Ara-s65";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6160,7 +6160,7 @@ function kirpSor(img){
     [...g.children].forEach(el=>{if(!secim.includes(el.dataset.g))el.remove();});
     secim.forEach(sym=>{if(!g.querySelector('[data-g="'+sym+'"]')){
       const d=document.createElement("div");d.dataset.g=sym;d.style.cssText="margin-top:8px";
-      d.innerHTML='<div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span>'+sym.replace(/USDT$/,"")+'</span><span class="gBilgi small"></span></div><canvas style="width:100%;border-radius:8px;background:#fff;display:none"></canvas>';
+      d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:800;font-size:15px;white-space:nowrap"><span>'+sym.replace(/USDT$/,"")+'</span><span class="gBilgi" style="font-size:12px;color:#cbd5e1"></span></div><canvas style="width:100%;border-radius:8px;background:#fff;display:none"></canvas>';
       g.appendChild(d);grafikDoldur(sym,false);}});
   }
   async function grafikDoldur(sym,taze){
@@ -6169,7 +6169,7 @@ function kirpSor(img){
     try{const m=(await mumlar(sym,taze)).slice(-ADET),son=m[m.length-1];
       /* 8Ara-s59: "(8 sa)" yüzde değişimi kaldırıldı (kafa karıştırıyordu); yalnız fiyat + "15 dk mum grafiği" */
       bilgi.innerHTML=fmt(son.c)+' <span style="color:#94a3b8">• 15 dk mum grafiği •</span> '+saat(son.t);
-      ciz(m,d.querySelector("canvas"),170);}
+      miniCiz(m,d.querySelector("canvas"));}
     catch(e){bilgi.textContent="❌ alınamadı";}
   }
   function tikla(sym){
@@ -6316,9 +6316,17 @@ function kirpSor(img){
           +'<div>'+ktSonucHtml(k)+'</div></div>';
       }
       return h+'</div>';}).join("");
-    if(ktAcik>=0)ktUyanlar(ktAcik).slice(0,KT_GOSTER).forEach((r,i)=>{const cv=el.querySelector('[data-ktg="'+ktAcik+'-'+i+'"]');if(cv&&r.m)ciz(r.m.slice(-Math.max(ADET,r.k20.n)),cv,160);});
+    if(ktAcik>=0)ktUyanlar(ktAcik).slice(0,KT_GOSTER).forEach((r,i)=>{const cv=el.querySelector('[data-ktg="'+ktAcik+'-'+i+'"]');if(cv&&r.m)miniCiz(r.m.slice(-Math.max(ADET,r.k20.n)),cv);});
   }
   function ktTabloCiz(){ktCiz();}
+  /* 8Ara-s65: küçük grafikler (ekrana 5 tane sığsın); grafiğe 2 kez dokun → büyür / küçülür */
+  const MINI_H=100,MINI_BUYUK=280,miniVeri=new WeakMap();
+  function miniCiz(m,cv){miniVeri.set(cv,m);cv.style.touchAction="manipulation";ciz(m,cv,cv.dataset.buyuk==="1"?MINI_BUYUK:MINI_H);}
+  $("veriCard").addEventListener("click",e=>{
+    const cv=e.target.closest("canvas");if(!cv||!miniVeri.has(cv))return;
+    const simdi=Date.now(),once=+(cv.dataset.son||0);cv.dataset.son=simdi;
+    if(simdi-once<400){cv.dataset.son=0;cv.dataset.buyuk=cv.dataset.buyuk==="1"?"0":"1";ciz(miniVeri.get(cv),cv,cv.dataset.buyuk==="1"?MINI_BUYUK:MINI_H);}
+  });
   async function ktTara(k){
     if(taraniyor)return;const d=kt[k];
     if(typeof window.__fotoDosyaOku!=="function"){d.durum="❌ Okuyucu hazır değil, sayfayı yenile.";ktCiz();return;}
