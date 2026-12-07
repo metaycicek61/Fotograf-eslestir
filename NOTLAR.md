@@ -841,3 +841,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - ✅ 7 Aralık 21:56 TELEFON TESTİ BAŞARILI: iPhone Safari'den data-api.binance.vision çalışıyor (CORS sorunu yok, Türkiye'den erişim var). 33 mum geldi; şekil Binance uygulamasıyla aynı (46.066 dip fitili, 21:15 mumu Y 48.266, 21:30 A 48.132 ↔ Binance 21:30 ekranı 48.112). YOL AÇIK.
 - Küçük not: son 6 mum tablosu telefonda sağdan taşıyor (D/K sütunları görünmüyor) → ileride sadeleştirilecek.
 - Sonraki adım (onay bekliyor): çekilen mumları temiz çizip Fotoğraf Oku yolundan AI'ya vermek (tek coin, BTC).
+
+## 7 Aralık 22:15 — SÜRÜM 7Ara-s55: 📡 Veri kameranın altında + coin listesi (kullanıcı isteği)
+- 📡 Veri kartı sitenin üstüne, kamera bölümünün hemen altına taşındı (Çekim önerisi ve Fotoğraf Oku'nun üstünde).
+- Kart açılınca Binance coin listesi yüklenir (/api/v3/ticker/24hr?type=MINI): yalnız USDT çiftleri, 24 saatlik hacme göre sıralı, en yüksek 100 gösterilir; arama kutusuyla tüm liste. Elenenler: stabil coinler (USDC, FDUSD, TUSD, DAI, EUR…), kaldıraçlı tokenlar (UP/DOWN/BULL/BEAR), hacmi 0 olanlar (listeden çıkmış). Satıra dokununca o coinin son 33 mumu (15 dk) çekilir ve çizilir.
+- Küçük fiyatlı coinler için akıllı ondalık (ör. PEPE 0,00001135); son 6 mum tablosu telefona sığacak şekilde sütunlu (en yenisi üstte).
+- Mevcut koda bağlı değil; kamera, okuma, kütüphane, eşleştirme değişmedi. Test: taklit Binance yanıtıyla liste, arama, coin değiştirme çalıştı.
