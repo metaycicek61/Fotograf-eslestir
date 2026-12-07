@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 3Kas-s52</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 7Ara-s53</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -1621,7 +1621,9 @@ photoInput.addEventListener("change",async e=>{
   const url=URL.createObjectURL(file);
 
   try{
-    const img=await loadImageFromUrl(url);
+    statusEl.textContent="Okunacak alanı seç…";
+    const img=await kirpSor(await loadImageFromUrl(url)); /* 7Ara-s53: isteğe bağlı kırpma; okuma aynı */
+    statusEl.textContent="Fotoğraf okunuyor…";
     const box=findChartBox(img);
 
     if(!box){
@@ -4864,7 +4866,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="3Kas-s52";
+const HZ_SURUM="7Ara-s53";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -5954,6 +5956,72 @@ function tahminText(t){
   V.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY);},{passive:false});
   addEventListener("resize",()=>{if(V.style.display==="block")doFit();});
 })();
+</script>
+
+<!-- 7Ara-s53: Fotoğraf Oku → okumadan ÖNCE isteğe bağlı yakınlaştır/kırp ekranı.
+     Okuma koduna dokunmaz: yalnız seçilen fotoğraftan yeni bir görsel üretir. -->
+<div id="kirpEkran" style="display:none;position:fixed;inset:0;z-index:9999;background:#0b0f14;flex-direction:column;align-items:center;padding:12px;box-sizing:border-box">
+  <div style="color:#fbbf24;font-weight:800;font-size:17px;text-align:center;margin:4px 0 8px">✂️ Okunacak alanı seç</div>
+  <div style="color:#cbd5e1;font-size:14px;text-align:center;margin-bottom:8px">İki parmakla yakınlaştır, tek parmakla kaydır.<br>Çerçevede görünen kısım okunur.</div>
+  <canvas id="kirpTuval" style="background:#fff;border:3px solid #22c55e;border-radius:10px;touch-action:none;max-width:100%"></canvas>
+  <div style="display:flex;gap:10px;width:100%;max-width:600px;margin-top:12px">
+    <button id="kirpOlduguGibi" style="flex:1;padding:14px;border-radius:12px;border:0;background:#374151;color:#fff;font-weight:700;font-size:16px">Olduğu Gibi Kullan</button>
+    <button id="kirpKullan" style="flex:1;padding:14px;border-radius:12px;border:0;background:#16a34a;color:#fff;font-weight:800;font-size:16px">✂️ Bu Alanı Kullan</button>
+  </div>
+</div>
+<script>
+/* 7Ara-s53: kirpSor(img) → kullanıcı seçimine göre img'nin kendisi ya da görünen
+   alandan (orijinal çözünürlükte, büyütme YOK) üretilmiş yeni bir Image döner. */
+function kirpSor(img){
+  return new Promise(res=>{
+    const ek=document.getElementById("kirpEkran"),cv=document.getElementById("kirpTuval");
+    const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+    const dpr=window.devicePixelRatio||1;
+    const cw=Math.min(window.innerWidth-24,600),ch=Math.min(Math.round(window.innerHeight*0.62),Math.round(cw*1.4));
+    cv.style.width=cw+"px";cv.style.height=ch+"px";cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+    const ctx=cv.getContext("2d");
+    const fit=Math.min(cw/iw,ch/ih);
+    let s=fit,tx=(cw-iw*s)/2,ty=(ch-ih*s)/2;
+    function sinirla(){
+      s=Math.max(fit,Math.min(fit*8,s));
+      const gw=iw*s,gh=ih*s;
+      tx=gw<=cw?(cw-gw)/2:Math.min(0,Math.max(cw-gw,tx));
+      ty=gh<=ch?(ch-gh)/2:Math.min(0,Math.max(ch-gh,ty));
+    }
+    function ciz(){
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,cw,ch);
+      ctx.imageSmoothingEnabled=true;ctx.drawImage(img,tx,ty,iw*s,ih*s);
+    }
+    const nok=new Map();let son=null;
+    function durum(){const a=[...nok.values()];
+      if(a.length>=2){const dx=a[1].x-a[0].x,dy=a[1].y-a[0].y;return{d:Math.hypot(dx,dy),mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2};}
+      if(a.length===1)return{d:0,mx:a[0].x,my:a[0].y};return null;}
+    function konum(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+    cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);nok.set(e.pointerId,konum(e));son=durum();};
+    cv.onpointermove=e=>{if(!nok.has(e.pointerId))return;nok.set(e.pointerId,konum(e));const d=durum();if(!d||!son)return;
+      if(d.d&&son.d){const k=d.d/son.d,ys=Math.max(fit,Math.min(fit*8,s*k)),kk=ys/s;
+        tx=d.mx-(son.mx-tx)*kk;ty=d.my-(son.my-ty)*kk;s=ys;}
+      else{tx+=d.mx-son.mx;ty+=d.my-son.my;}
+      son=d;sinirla();ciz();};
+    const birak=e=>{nok.delete(e.pointerId);son=durum();};
+    cv.onpointerup=birak;cv.onpointercancel=birak;
+    cv.onwheel=e=>{e.preventDefault();const p=konum(e),ys=Math.max(fit,Math.min(fit*8,s*(e.deltaY<0?1.15:1/1.15))),kk=ys/s;
+      tx=p.x-(p.x-tx)*kk;ty=p.y-(p.y-ty)*kk;s=ys;sinirla();ciz();};
+    function kapat(){ek.style.display="none";cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=cv.onwheel=null;}
+    document.getElementById("kirpOlduguGibi").onclick=()=>{kapat();res(img);};
+    document.getElementById("kirpKullan").onclick=()=>{
+      kapat();
+      /* görünen alan → orijinal piksel; görselin dışı alınmaz */
+      const sx=Math.max(0,-tx/s),sy=Math.max(0,-ty/s),ex=Math.min(iw,(cw-tx)/s),ey=Math.min(ih,(ch-ty)/s);
+      const w=Math.max(1,Math.round(ex-sx)),h=Math.max(1,Math.round(ey-sy));
+      if(w>=iw-1&&h>=ih-1){res(img);return;}
+      const c=document.createElement("canvas");c.width=w;c.height=h;
+      c.getContext("2d").drawImage(img,Math.round(sx),Math.round(sy),w,h,0,0,w,h);
+      c.toBlob(b=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im);};im.onerror=()=>res(img);im.src=u;},"image/png");
+    };
+    ek.style.display="flex";sinirla();ciz();
+  });
+}
 </script>
 </body>
 </html>
