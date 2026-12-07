@@ -847,3 +847,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kart açılınca Binance coin listesi yüklenir (/api/v3/ticker/24hr?type=MINI): yalnız USDT çiftleri, 24 saatlik hacme göre sıralı, en yüksek 100 gösterilir; arama kutusuyla tüm liste. Elenenler: stabil coinler (USDC, FDUSD, TUSD, DAI, EUR…), kaldıraçlı tokenlar (UP/DOWN/BULL/BEAR), hacmi 0 olanlar (listeden çıkmış). Satıra dokununca o coinin son 33 mumu (15 dk) çekilir ve çizilir.
 - Küçük fiyatlı coinler için akıllı ondalık (ör. PEPE 0,00001135); son 6 mum tablosu telefona sığacak şekilde sütunlu (en yenisi üstte).
 - Mevcut koda bağlı değil; kamera, okuma, kütüphane, eşleştirme değişmedi. Test: taklit Binance yanıtıyla liste, arama, coin değiştirme çalıştı.
+
+## 7 Aralık 23:15 — SÜRÜM 7Ara-s56: coin seçimi + seçilenlerin grafikleri (kullanıcı onayı)
+- Coin listesinde her satırın solunda ⬜/☑️ kutucuk: dokununca taramaya seçilir (en fazla 10; fazlası uyarı). Satırın geri kalanına dokunmak eskisi gibi üstte büyük grafiği açar.
+- "📊 Seçilen coinler N/10" bölümü: her seçili coinin son 33 mumu (15 dk) küçük grafik olarak, fiyat ve 33 mumluk (~8 saat) değişim; "🔄 Yenile" ile hepsi tazelenir. Seçim telefonda hatırlanır (localStorage), sayfa yenilenince durur. Grafikler yalnız 📡 Veri açılınca yüklenir.
+- Okuma/kamera/kütüphane/eşleştirme değişmedi. Test (taklit veri): seç/kaldır, 10 sınırı, satır tıklaması, yeniden yüklemede seçimin korunması çalıştı.
+- SONRAKİ: s57 "🧠 Seçilenleri Tara" — her grafik okuyucunun en iyi okuduğu biçimde çizilip Fotoğraf Oku yolundan (fotoğraf gibi) okuyucuya verilecek, sonuçlar en yüksek orandan sıralanacak (kullanıcı fikri: "veriden gelen görsel kameradan gelen foto gibi değerlendirilsin").

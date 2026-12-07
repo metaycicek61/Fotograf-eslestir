@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 7Ara-s55</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 7Ara-s56</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -378,7 +378,16 @@ button,.fileButton{
     <div id="veriDurum" style="margin-top:8px;font-weight:800"></div>
     <canvas id="veriTuval" style="width:100%;margin-top:8px;border-radius:10px;background:#fff;display:none"></canvas>
     <div id="veriTablo" style="margin-top:8px"></div>
+    <div id="veriSeciliKutu" style="display:none;margin-top:14px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #155e75">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="font-size:17px;font-weight:800">📊 Seçilen coinler <span id="veriSayac">0/10</span></div>
+        <button id="veriYenile" style="width:auto;margin:0;padding:8px 12px;font-size:14px;background:#374151">🔄 Yenile</button>
+      </div>
+      <div class="small" style="margin-top:4px">Her biri son 33 mum (15 dk). Taramaya bir sonraki sürümde bağlanacak.</div>
+      <div id="veriGrafikler" style="margin-top:8px"></div>
+    </div>
     <div style="margin-top:12px;font-size:17px;font-weight:800">🪙 Binance coin listesi (USDT, hacme göre)</div>
+    <div class="small">☐ kutucuğa dokun = taramaya seç (en fazla 10) • satıra dokun = üstte büyük grafik</div>
     <input id="veriAra" placeholder="Coin ara (örn. SOL, PEPE)…" autocomplete="off" autocapitalize="characters" style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;font-size:16px;border-radius:10px;border:1px solid #4b5563;background:#111827;color:#fff">
     <div id="veriListeDurum" class="small" style="margin-top:6px"></div>
     <div id="veriListe" style="margin-top:6px;max-height:420px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:10px"></div>
@@ -4883,7 +4892,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="7Ara-s55";
+const HZ_SURUM="7Ara-s56";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6042,7 +6051,8 @@ function kirpSor(img){
 </script>
 
 <script>
-/* 7Ara-s55: 📡 Veri bölümü (bağımsız). Binance herkese açık veri; anahtar gerekmez.
+/* 7Ara-s56 (s55 üstüne): coin seçimi (☐/☑, en fazla 10) + seçilenlerin grafikleri.
+   7Ara-s55: 📡 Veri bölümü (bağımsız). Binance herkese açık veri; anahtar gerekmez.
    Coin listesi: /api/v3/ticker/24hr (USDT çiftleri, hacme göre). Mumlar: /api/v3/klines. */
 (function(){
   const $=id=>document.getElementById(id);
@@ -6066,9 +6076,9 @@ function kirpSor(img){
     }
     const h=new Error("ulaşılamadı");h.hatalar=hatalar;throw h;
   }
-  function ciz(m){
-    const cv=$("veriTuval"),dpr=window.devicePixelRatio||1;cv.style.display="block";
-    const W=cv.clientWidth||340,H=300;
+  function ciz(m,cvAl,hAl){
+    const cv=cvAl||$("veriTuval"),dpr=window.devicePixelRatio||1;cv.style.display="block";
+    const W=cv.clientWidth||340,H=hAl||300;
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px";
     const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle="#fff";x.fillRect(0,0,W,H);
     const sag=70,ust=12,alt=22,gen=W-sag-6,yuk=H-ust-alt;
@@ -6112,12 +6122,47 @@ function kirpSor(img){
     [...$("veriListe").children].forEach(el=>el.style.outline=el.dataset.s===sym?"2px solid #22d3ee":"none");
     mumCek();window.scrollTo({top:$("veriCard").offsetTop-8,behavior:"smooth"});
   }
+  const EN_FAZLA=10;
+  let secim=[];try{secim=JSON.parse(localStorage.getItem("veriSecim")||"[]").slice(0,EN_FAZLA);}catch(e){secim=[];}
+  const onbellek={};
+  function secimKaydet(){try{localStorage.setItem("veriSecim",JSON.stringify(secim));}catch(e){}}
+  async function mumlar(sym,taze){
+    if(!taze&&onbellek[sym]&&Date.now()-onbellek[sym].zaman<60000)return onbellek[sym].m;
+    const {veri}=await getir("/api/v3/klines?symbol="+sym+"&interval="+ARALIK+"&limit="+ADET);
+    const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]}));
+    onbellek[sym]={m,zaman:Date.now()};return m;
+  }
+  function seciliKutu(){
+    $("veriSeciliKutu").style.display=secim.length?"block":"none";$("veriSayac").textContent=secim.length+"/"+EN_FAZLA;
+    const g=$("veriGrafikler");
+    [...g.children].forEach(el=>{if(!secim.includes(el.dataset.g))el.remove();});
+    secim.forEach(sym=>{if(!g.querySelector('[data-g="'+sym+'"]')){
+      const d=document.createElement("div");d.dataset.g=sym;d.style.cssText="margin-top:8px";
+      d.innerHTML='<div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span>'+sym.replace(/USDT$/,"")+'</span><span class="gBilgi small"></span></div><canvas style="width:100%;border-radius:8px;background:#fff;display:none"></canvas>';
+      g.appendChild(d);grafikDoldur(sym,false);}});
+  }
+  async function grafikDoldur(sym,taze){
+    const d=$("veriGrafikler").querySelector('[data-g="'+sym+'"]');if(!d)return;
+    const bilgi=d.querySelector(".gBilgi");bilgi.textContent="yükleniyor…";
+    try{const m=await mumlar(sym,taze),son=m[m.length-1],ilk=m[0].o,deg=(son.c-ilk)/ilk*100;
+      bilgi.innerHTML=fmt(son.c)+' <span style="color:'+(deg>=0?"#34d399":"#f87171")+'">'+(deg>=0?"+%":"-%")+Math.abs(deg).toLocaleString("tr-TR",{maximumFractionDigits:2})+' (8 sa)</span> • '+saat(son.t);
+      ciz(m,d.querySelector("canvas"),170);}
+    catch(e){bilgi.textContent="❌ alınamadı";}
+  }
+  function tikla(sym){
+    const i=secim.indexOf(sym);
+    if(i>=0)secim.splice(i,1);
+    else{if(secim.length>=EN_FAZLA){$("veriListeDurum").textContent="⚠️ En fazla "+EN_FAZLA+" coin seçilebilir; önce birini kaldır.";return;}secim.push(sym);}
+    secimKaydet();listeCiz();seciliKutu();
+  }
   function listeCiz(){
     if(!tumListe)return;
     const q=$("veriAra").value.trim().toUpperCase();
     const l=(q?tumListe.filter(c=>c.taban.includes(q)):tumListe).slice(0,q?200:100);
     $("veriListe").innerHTML=l.map((c,i)=>{const r=c.deg>=0?"#34d399":"#f87171";
-      return '<div data-s="'+c.s+'" style="display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid #374151;background:#111827;cursor:pointer'+(c.s===secili?';outline:2px solid #22d3ee':'')+'">'
+      const tik=secim.includes(c.s);
+      return '<div data-s="'+c.s+'" style="display:grid;grid-template-columns:44px 28px 1fr auto auto;gap:6px;align-items:center;padding:10px 8px;border-bottom:1px solid #374151;background:'+(tik?'#0c2a33':'#111827')+';cursor:pointer'+(c.s===secili?';outline:2px solid #22d3ee':'')+'">'
+        +'<span class="veriTik" style="font-size:26px;line-height:1;text-align:center;padding:4px 0">'+(tik?"☑️":"⬜")+'</span>'
         +'<span style="color:#6b7280;font-size:12px">'+(q?"":(i+1))+'</span><b style="font-size:16px">'+c.taban+'</b>'
         +'<span style="font-family:monospace;font-size:13px">'+fmt(c.fiyat)+'</span>'
         +'<span style="color:'+r+';font-weight:700;font-size:13px;min-width:58px;text-align:right">'+(c.deg>=0?"+%":"-%")+Math.abs(c.deg).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></div>';}).join("");
@@ -6135,10 +6180,11 @@ function kirpSor(img){
     }catch(e){$("veriListeDurum").innerHTML="❌ Coin listesi alınamadı.<br>"+((e.hatalar||[e.message]).join("<br>"));}
     finally{yukleniyor=false;}
   }
-  $("veriBaslik").onclick=()=>{const ic=$("veriIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("veriOk").textContent=ac?"▴":"▾";if(ac)listeYukle();};
+  $("veriBaslik").onclick=()=>{const ic=$("veriIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("veriOk").textContent=ac?"▴":"▾";if(ac){listeYukle();seciliKutu();}};
   $("veriCek").onclick=mumCek;
   $("veriAra").oninput=listeCiz;
-  $("veriListe").onclick=e=>{const r=e.target.closest("[data-s]");if(r)sec(r.dataset.s);};
+  $("veriListe").onclick=e=>{const r=e.target.closest("[data-s]");if(!r)return;if(e.target.closest(".veriTik"))tikla(r.dataset.s);else sec(r.dataset.s);};
+  $("veriYenile").onclick=()=>secim.forEach(sym=>grafikDoldur(sym,true));
 })();
 </script>
 </body>
