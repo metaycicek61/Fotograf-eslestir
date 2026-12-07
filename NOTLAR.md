@@ -870,3 +870,4 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Gözlem 1: kanal içi ≥%80 olup elenenler (SOL, ZEC, XRP, NVDAB) YÖN kuralına takıldı (son mumların yönü formasyonun hedefiyle uyumsuz) → sonuç satırında eleme nedeni gösterilmeli.
 - Gözlem 2: tüm kazananlar kullanıcının QM kayıtları (12-07 04:05/04:07/04:08/04:11); şemalar (bayrak, takoz, BOS...) hiç kazanmadı → kütüphane dengesi/çeşitliliği ileride incelenecek.
 - İSABET KONTROLÜ: BNB, BTC, NEAR ▲ ve STRK ▼ için 5 mum sonrası ≈ 00:45 (23:30 + 5×15 dk).
+- 8 Aralık 00:13 s59: Seçilen coin grafiklerinin başlığındaki "+%x (8 sa)" yüzde değişimi kaldırıldı (kullanıcı: kafa karıştırıyor). Başlık artık: "fiyat • 15 dk mum grafiği • son mum saati". Okuma/tarama koduna dokunulmadı. Veri Binance'ten doğrudan hazır 15m mum olarak geliyor (site bölme/hesap yapmıyor).

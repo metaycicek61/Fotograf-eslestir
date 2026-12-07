@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 7Ara-s58</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s59</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -4903,7 +4903,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="7Ara-s58";
+const HZ_SURUM="8Ara-s59";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6157,8 +6157,9 @@ function kirpSor(img){
   async function grafikDoldur(sym,taze){
     const d=$("veriGrafikler").querySelector('[data-g="'+sym+'"]');if(!d)return;
     const bilgi=d.querySelector(".gBilgi");bilgi.textContent="yükleniyor…";
-    try{const m=(await mumlar(sym,taze)).slice(-ADET),son=m[m.length-1],ilk=m[0].o,deg=(son.c-ilk)/ilk*100;
-      bilgi.innerHTML=fmt(son.c)+' <span style="color:'+(deg>=0?"#34d399":"#f87171")+'">'+(deg>=0?"+%":"-%")+Math.abs(deg).toLocaleString("tr-TR",{maximumFractionDigits:2})+' (8 sa)</span> • '+saat(son.t);
+    try{const m=(await mumlar(sym,taze)).slice(-ADET),son=m[m.length-1];
+      /* 8Ara-s59: "(8 sa)" yüzde değişimi kaldırıldı (kafa karıştırıyordu); yalnız fiyat + "15 dk mum grafiği" */
+      bilgi.innerHTML=fmt(son.c)+' <span style="color:#94a3b8">• 15 dk mum grafiği •</span> '+saat(son.t);
       ciz(m,d.querySelector("canvas"),170);}
     catch(e){bilgi.textContent="❌ alınamadı";}
   }
