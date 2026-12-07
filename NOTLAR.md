@@ -838,3 +838,6 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Mevcut koda HİÇ bağlı değil (ayrı script). Kamera, okuma, kütüphane, eşleştirme değişmedi.
 - Test (bilgisayar, Binance yanıtı taklit edilerek): başarılı yolda 33 mum çizildi; erişim kapalıyken "❌ ulaşılamadı + her kaynağın hatası" gösterildi. Claude'un ortamı Binance'e bağlanamadığı için GERÇEK sonuç telefonda görülecek (CORS / bölge erişimi bilinmiyor).
 - Sonraki adım (onay sonrası): veri geliyorsa → çizilen mumları Fotoğraf Oku yolundan AI'ya vermek (tek coin).
+- ✅ 7 Aralık 21:56 TELEFON TESTİ BAŞARILI: iPhone Safari'den data-api.binance.vision çalışıyor (CORS sorunu yok, Türkiye'den erişim var). 33 mum geldi; şekil Binance uygulamasıyla aynı (46.066 dip fitili, 21:15 mumu Y 48.266, 21:30 A 48.132 ↔ Binance 21:30 ekranı 48.112). YOL AÇIK.
+- Küçük not: son 6 mum tablosu telefonda sağdan taşıyor (D/K sütunları görünmüyor) → ileride sadeleştirilecek.
+- Sonraki adım (onay bekliyor): çekilen mumları temiz çizip Fotoğraf Oku yolundan AI'ya vermek (tek coin, BTC).
