@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s63</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s64</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -375,11 +375,17 @@ button,.fileButton{
     <!-- 8Ara-s63: 🔭 Kütüphane Tarayıcı — Veri'nin hemen altında 5 kademe; dokun → coin listesi + Tara -->
     <div id="ktKademeler" style="margin-top:4px"></div>
     <div style="height:1px;background:#374151;margin:14px 0 4px"></div>
-    <div id="veriSecili" style="margin-top:8px;font-size:18px;font-weight:800">Seçili: BTCUSDT</div>
-    <button id="veriCek" style="background:#0891b2">⬇️ BTCUSDT son 33 mumu çek</button>
-    <div id="veriDurum" style="margin-top:8px;font-weight:800"></div>
-    <canvas id="veriTuval" style="width:100%;margin-top:8px;border-radius:10px;background:#fff;display:none"></canvas>
-    <div id="veriTablo" style="margin-top:8px"></div>
+    <!-- 8Ara-s64: sabit "Seçili: BTCUSDT" bölümü kaldırıldı; büyük grafik + son 6 mum yalnız listede bir coin satırına dokununca açılır -->
+    <div id="veriBuyuk" style="display:none;margin-top:10px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #0e7490">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div id="veriSecili" style="font-size:18px;font-weight:800"></div>
+        <button id="veriKapat" style="width:auto;margin:0;padding:8px 12px;font-size:14px;background:#374151">✕ Kapat</button>
+      </div>
+      <div id="veriDurum" style="margin-top:8px;font-weight:800"></div>
+      <canvas id="veriTuval" style="width:100%;margin-top:8px;border-radius:10px;background:#fff;display:none"></canvas>
+      <div id="veriTablo" style="margin-top:8px"></div>
+      <button id="veriCek" style="background:#0891b2;font-size:16px">🔄 Yenile</button>
+    </div>
     <div id="veriSeciliKutu" style="display:none;margin-top:14px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #155e75">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <div style="font-size:17px;font-weight:800">📊 Seçilen coinler <span id="veriSayac">0/10</span></div>
@@ -4905,7 +4911,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s63";
+const HZ_SURUM="8Ara-s64";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6073,7 +6079,7 @@ function kirpSor(img){
   const ARALIK="15m",ADET=33;
   const KAYNAKLAR=["https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com"];
   const STABIL=new Set(["USDC","FDUSD","TUSD","BUSD","DAI","USDP","USD1","EUR","EURI","AEUR","PAXG","XUSD","USDE","RLUSD","BFUSD","PYUSD","GBP","TRY","BRL"]);
-  let secili="BTCUSDT",tumListe=null,yukleniyor=false;
+  let secili="",tumListe=null,yukleniyor=false;
   const fmt=v=>{const a=Math.abs(v);
     if(a>=100)return v.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
     if(a>=1)return v.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:4});
@@ -6132,9 +6138,9 @@ function kirpSor(img){
     }
   }
   function sec(sym){
-    secili=sym;$("veriSecili").textContent="Seçili: "+sym;$("veriCek").textContent="⬇️ "+sym+" son 33 mumu çek";
+    secili=sym;$("veriSecili").textContent="📈 "+sym.replace(/USDT$/,"")+" • 15 dk";$("veriBuyuk").style.display="block";
     [...$("veriListe").children].forEach(el=>el.style.outline=el.dataset.s===sym?"2px solid #22d3ee":"none");
-    mumCek();window.scrollTo({top:$("veriCard").offsetTop-8,behavior:"smooth"});
+    mumCek();$("veriBuyuk").scrollIntoView({behavior:"smooth",block:"start"});
   }
   const EN_FAZLA=10;
   let secim=[];try{secim=JSON.parse(localStorage.getItem("veriSecim")||"[]").slice(0,EN_FAZLA);}catch(e){secim=[];}
@@ -6199,6 +6205,7 @@ function kirpSor(img){
   }
   $("veriBaslik").onclick=()=>{const ic=$("veriIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("veriOk").textContent=ac?"▴":"▾";if(ac){listeYukle();seciliKutu();ktTabloCiz();}};
   $("veriCek").onclick=mumCek;
+  $("veriKapat").onclick=()=>{$("veriBuyuk").style.display="none";secili="";[...$("veriListe").children].forEach(el=>el.style.outline="none");};
   $("veriAra").oninput=listeCiz;
   $("veriListe").onclick=e=>{const r=e.target.closest("[data-s]");if(!r)return;if(e.target.closest(".veriTik"))tikla(r.dataset.s);else sec(r.dataset.s);};
   $("veriYenile").onclick=()=>secim.forEach(sym=>grafikDoldur(sym,true));
