@@ -826,3 +826,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 ## ▶️ 7 Aralık 21:24 — YENİ BAŞLANGIÇ NOKTASI: sayısal mum verisi (kullanıcı)
 - Kullanıcı: "İlerisi için adım atma zamanı." Binance mumları sayı olarak veriyor (açılış, en yüksek, en düşük, kapanış, hacim); çekiç gibi mum şekilleri birer anlam taşıyor ve bu şekiller aslında oluşmuş sayısal değerler. BAŞLANGIÇ NOKTAMIZ BU.
 - Önceki tespitler (3–4 Kasım): site kendini %98–100 tanıyor, ilgisiz grafikleri %48–56 ile eliyor; ölçülmeyen tek şey İSABET (devam gerçekten o yöne gidiyor mu). 7 Aralık BTC testi isabet kaydının 1. satırı.
+
+## İSABET KAYDI (eşleşme → 5 mum sonrası)
+| # | Tarih/saat | Coin/zd | Eşleşme | Oran (kanal / mum / hareket) | Tahmin | Başlangıç | 5 mum sonra | Sonuç |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 7 Ara 20:12 | BTCUSDT 15m | LO · QM | %78 (85 / 33 / 44), %20 kanal 26/26 | ▲ | 47.443 | 21:30 → 48.113 (+%1,41); 47.900 gövdeyle kırıldı | ✅✅ |
+- Not #1: grafikte QM'nin HH'si (48.766) henüz yok; şekil benzerliğiyle eşleşti. Tek kayıt, istatistik değil.
