@@ -853,3 +853,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - "📊 Seçilen coinler N/10" bölümü: her seçili coinin son 33 mumu (15 dk) küçük grafik olarak, fiyat ve 33 mumluk (~8 saat) değişim; "🔄 Yenile" ile hepsi tazelenir. Seçim telefonda hatırlanır (localStorage), sayfa yenilenince durur. Grafikler yalnız 📡 Veri açılınca yüklenir.
 - Okuma/kamera/kütüphane/eşleştirme değişmedi. Test (taklit veri): seç/kaldır, 10 sınırı, satır tıklaması, yeniden yüklemede seçimin korunması çalıştı.
 - SONRAKİ: s57 "🧠 Seçilenleri Tara" — her grafik okuyucunun en iyi okuduğu biçimde çizilip Fotoğraf Oku yolundan (fotoğraf gibi) okuyucuya verilecek, sonuçlar en yüksek orandan sıralanacak (kullanıcı fikri: "veriden gelen görsel kameradan gelen foto gibi değerlendirilsin").
+
+## 7 Aralık 23:30 — SÜRÜM 7Ara-s57: 🧠 Seçilenleri Tara (kullanıcı fikri: veriden gelen görsel kameradan gelen foto gibi okunsun)
+- Seçilen coinler (en fazla 10) sırayla: Binance'ten son 33 mum → okuyucunun en iyi okuduğu biçimde çizim (beyaz zemin, kırmızı/yeşil, kütüphane çizimleriyle aynı ölçü: aralık 13, gövde 11, yükseklik 605) → Fotoğraf Oku yolundan okuyucuya verilir (kırpma ekranı otomatik atlanır) → kütüphaneyle aynı kurallarla eşleştirme → sonuç ekranda 2,5 sn kalır → sonraki coin.
+- Sonuç listesi Veri kartında: uyanlar en yüksek orandan sıralı (🥇🥈🥉, formasyon adı, %, kanal ic/n, hareket, okunan mum x/33), altında "uymayanlar" (elendi + en yakın formasyon).
+- Okuyucuya dokunuş (davranış DEĞİŞMEDİ): Fotoğraf Oku gövdesi aynen fotoDosyaOku() adlı fonksiyona alındı (dışarıdan çağrılabilsin); tarama sonunda sonuç özeti salt-okunur window.__sonTarama'ya yazılıyor; kirpSor'da window.__kirpAtla bayrağı.
+- Test (bilgisayar, taklit Binance verisi, 10 şema referans): boğa bayrağı şeklindeki coin → LO boğa bayrağı %100; ayı bayrağı şeklindeki → SH ayı bayrağı %99; rastgele dalga → elendi (en yakın %60). Her coinde okunan mum 33/33.
