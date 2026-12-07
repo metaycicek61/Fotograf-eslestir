@@ -859,3 +859,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Sonuç listesi Veri kartında: uyanlar en yüksek orandan sıralı (🥇🥈🥉, formasyon adı, %, kanal ic/n, hareket, okunan mum x/33), altında "uymayanlar" (elendi + en yakın formasyon).
 - Okuyucuya dokunuş (davranış DEĞİŞMEDİ): Fotoğraf Oku gövdesi aynen fotoDosyaOku() adlı fonksiyona alındı (dışarıdan çağrılabilsin); tarama sonunda sonuç özeti salt-okunur window.__sonTarama'ya yazılıyor; kirpSor'da window.__kirpAtla bayrağı.
 - Test (bilgisayar, taklit Binance verisi, 10 şema referans): boğa bayrağı şeklindeki coin → LO boğa bayrağı %100; ayı bayrağı şeklindeki → SH ayı bayrağı %99; rastgele dalga → elendi (en yakın %60). Her coinde okunan mum 33/33.
+
+## 7 Aralık 23:40 — SÜRÜM 7Ara-s58 (kullanıcı onayı: "80 aynen")
+- İlk gerçek büyük deneme (s57, 23:19, 10 coin): okunan mum 10/10 coinde 33/33. Gerçek eşleşmeler: ZEC SH·QM %84 ▼ (kanal 21/22, hareket %67, 23:15 fiyat 731,58), NEAR LO·QM %72 ▲ (24/29, %55), STRK SH·QM %68 ▼ (19/22, %40). Diğer 7 coin aslında DEĞERLENDİRİLEMEDİ (formasyonlar 41–76 mum, veri 33) ama s57 yanlışlıkla "uydu" saydı ("kanal undefined").
+- Okuyucu kapasite ölçümü (temiz veri görseli): 33–85 mum hatasız; 90 → 92, 95 → 97 (sahte mum). Karar: tarama havuzu 80 mum (en uzun formasyon 76). Okuyucu her formasyon için sağdan kendi uzunluğu kadar mumu karşılaştırır.
+- s58: (1) tarama 80 mum çeker (mini grafikler son 33'ü gösterir); (2) yalnız %20 kanal testi yapılabilen formasyonlar değerlendirilir: uydu / ❌ elendi (en yakın + kanal içi %) / ⚪ değerlendirilemedi; (3) her uyan sonuçta başlangıç fiyatı + saat ("5 mum sonra kontrol et"); (4) çizimde sakin mumlar: gövde ≥5 px, fitil gövdeden ≥4 px (yoksa 3 px'lik yatay mumlar kesikli çizgi sanılıp siliniyordu: 34/80 → 80/80). Okuyucu kodu değişmedi.
+- Test: 47 sakin + 33 bayrak mumluk taklit veri → 80/80 okundu, LO boğa bayrağı %99; ayı bayrağı %99; rastgele → elendi.
+- İSABET TAKİBİ BEKLİYOR: ZEC ▼ (731,58), NEAR ▲, STRK ▼ — 5 mum sonra (~00:35) kontrol.

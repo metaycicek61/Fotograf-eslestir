@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 7Ara-s57</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 7Ara-s58</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -383,7 +383,7 @@ button,.fileButton{
         <div style="font-size:17px;font-weight:800">📊 Seçilen coinler <span id="veriSayac">0/10</span></div>
         <button id="veriYenile" style="width:auto;margin:0;padding:8px 12px;font-size:14px;background:#374151">🔄 Yenile</button>
       </div>
-      <div class="small" style="margin-top:4px">Her biri son 33 mum (15 dk). "Seçilenleri Tara": her grafik fotoğraf gibi okuyucuya verilir, kütüphaneyle karşılaştırılır.</div>
+      <div class="small" style="margin-top:4px">Grafiklerde son 33 mum (15 dk). "Seçilenleri Tara" 80 mum çeker; okuyucu her formasyon için sağdan kendi uzunluğu kadar mumu karşılaştırır.</div>
       <button id="veriTara" style="background:#7c3aed;font-size:19px">🧠 Seçilenleri Tara</button>
       <div id="veriTaraDurum" style="margin-top:6px;font-weight:800"></div>
       <div id="veriSonuc" style="margin-top:8px"></div>
@@ -4739,7 +4739,7 @@ async function scanFormation(){
 
     renderResults(results);
     /* 7Ara-s57: sonuç özeti salt-okunur dışarı (📡 Veri taraması okur); hiçbir şeyi değiştirmez */
-    try{window.__sonTarama={zaman:Date.now(),mum:detected.length,sonuc:results.slice(0,8).map(r=>({ad:r.name,skor:r.finalScore||0,sekil:r.shapeScore||0,kanal:r.channelScore||0,
+    try{window.__sonTarama={zaman:Date.now(),mum:detected.length,sonuc:results.map(r=>({ad:r.name,skor:r.finalScore||0,sekil:r.shapeScore||0,kanal:r.channelScore||0,
       k20:r.k20?{ic:r.k20.ic,n:r.k20.n,hareket:r.k20.hareket,elendi:!!r.k20.elendi,az:!!r.k20.az,hedef:r.k20.hedef?r.k20.hedef.yon:0}:null}))};}catch(e){}
     /* s35 (kullanıcı: "çektiğim kareyi görmek istiyorum, Tara'dan sonra kamera canlıya dönüyor"):
        taranan kare sonuç kartında kalır; dokununca büyük açılır */
@@ -4903,7 +4903,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="7Ara-s57";
+const HZ_SURUM="7Ara-s58";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6138,9 +6138,10 @@ function kirpSor(img){
   let secim=[];try{secim=JSON.parse(localStorage.getItem("veriSecim")||"[]").slice(0,EN_FAZLA);}catch(e){secim=[];}
   const onbellek={};
   function secimKaydet(){try{localStorage.setItem("veriSecim",JSON.stringify(secim));}catch(e){}}
+  const HAVUZ=80; /* 7Ara-s58: tarama havuzu 80 mum (en uzun formasyon 76; okuyucu 85'e kadar hatasız) */
   async function mumlar(sym,taze){
     if(!taze&&onbellek[sym]&&Date.now()-onbellek[sym].zaman<60000)return onbellek[sym].m;
-    const {veri}=await getir("/api/v3/klines?symbol="+sym+"&interval="+ARALIK+"&limit="+ADET);
+    const {veri}=await getir("/api/v3/klines?symbol="+sym+"&interval="+ARALIK+"&limit="+HAVUZ);
     const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]}));
     onbellek[sym]={m,zaman:Date.now()};return m;
   }
@@ -6156,7 +6157,7 @@ function kirpSor(img){
   async function grafikDoldur(sym,taze){
     const d=$("veriGrafikler").querySelector('[data-g="'+sym+'"]');if(!d)return;
     const bilgi=d.querySelector(".gBilgi");bilgi.textContent="yükleniyor…";
-    try{const m=await mumlar(sym,taze),son=m[m.length-1],ilk=m[0].o,deg=(son.c-ilk)/ilk*100;
+    try{const m=(await mumlar(sym,taze)).slice(-ADET),son=m[m.length-1],ilk=m[0].o,deg=(son.c-ilk)/ilk*100;
       bilgi.innerHTML=fmt(son.c)+' <span style="color:'+(deg>=0?"#34d399":"#f87171")+'">'+(deg>=0?"+%":"-%")+Math.abs(deg).toLocaleString("tr-TR",{maximumFractionDigits:2})+' (8 sa)</span> • '+saat(son.t);
       ciz(m,d.querySelector("canvas"),170);}
     catch(e){bilgi.textContent="❌ alınamadı";}
@@ -6205,8 +6206,10 @@ function kirpSor(img){
     x.fillStyle="#fff";x.fillRect(0,0,W,H);
     const lo=Math.min(...m.map(k=>k.l)),hi=Math.max(...m.map(k=>k.h)),Y=v=>pad+(hi-v)/((hi-lo)||1)*(H-2*pad);
     m.forEach((k,i)=>{const cx=mx+i*sp+Math.floor(sp/2),renk=k.c>=k.o?"rgb(38,166,154)":"rgb(239,83,80)";
-      x.fillStyle=renk;const yh=Y(k.h),yl=Y(k.l);x.fillRect(cx-1,yh,2,Math.max(1,yl-yh));
-      let t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));if(b-t<3)b=t+3;x.fillRect(cx-Math.floor(bw/2),t,bw-1,b-t);});
+      /* 7Ara-s58: sakin (çok küçük) mumlar kesikli çizgi sanılmasın: gövde ≥5 px (ortalanır), fitil gövdeden ≥4 px taşar */
+      let t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));if(b-t<5){const o_=(t+b)/2;t=o_-2.5;b=o_+2.5;}
+      const yh=Math.min(Y(k.h),t-4),yl=Math.max(Y(k.l),b+4);
+      x.fillStyle=renk;x.fillRect(cx-1,yh,2,yl-yh);x.fillRect(cx-Math.floor(bw/2),t,bw-1,b-t);});
     return new Promise(r=>c.toBlob(b=>r(new File([b],"veri.png",{type:"image/png"})),"image/png"));
   }
   const bekle=ms=>new Promise(r=>setTimeout(r,ms));
@@ -6215,13 +6218,14 @@ function kirpSor(img){
   function sonucCiz(liste){
     const uyan=liste.filter(r=>r.ok).sort((a,b)=>b.skor-a.skor),kalan=liste.filter(r=>!r.ok);
     const madalya=["🥇","🥈","🥉"];
-    let h='<div style="font-size:17px;font-weight:800;margin-bottom:6px">📋 Tarama sonucu ('+uyan.length+'/'+liste.length+' uydu)</div>';
+    let h='<div style="font-size:17px;font-weight:800;margin-bottom:6px">📋 Tarama sonucu: '+uyan.length+'/'+liste.length+' uydu</div>';
     uyan.forEach((r,i)=>{const y=yonu(r.ad),rk=y==="LO"?"#4ade80":y==="SH"?"#f87171":"#e5e7eb";
       h+='<div style="padding:8px;border-radius:10px;background:#111827;margin-bottom:6px;border-left:5px solid '+rk+'">'
         +'<div style="font-size:16px;font-weight:800">'+(madalya[i]||"•")+' '+r.coin+' <span style="color:'+rk+'">'+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
-        +'<div class="small">'+(r.k20?('kanal '+r.k20.ic+'/'+r.k20.n+' • hareket %'+pctS(r.k20.hareket)+' • '):'')+'okunan mum '+r.mum+'/33</div></div>';});
+        +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+' • hareket %'+pctS(r.k20.hareket)+' • okunan mum '+r.mum+'/'+r.n+'</div>'
+        +'<div class="small" style="color:#fde68a">Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra kontrol et</div></div>';});
     if(kalan.length){h+='<div class="small" style="margin:8px 0 4px">── uymayanlar ──</div>';
-      kalan.forEach(r=>{h+='<div class="small" style="padding:4px 8px">'+r.coin+' ❌ '+(r.hata||('elendi'+(r.ad?' (en yakın: '+r.ad+' %'+pctS(r.yakin)+')':'')))+' • okunan mum '+(r.mum||0)+'/33</div>';});}
+      kalan.forEach(r=>{h+='<div class="small" style="padding:4px 8px">'+r.coin+(r.etiket==="elendi"?' ❌ elendi (en yakın: '+r.ad+' • kanal içi %'+pctS(r.yakin)+')':' ⚪ '+(r.hata||r.etiket))+' • okunan mum '+(r.mum||0)+'/'+(r.n||0)+'</div>';});}
     $("veriSonuc").innerHTML=h;
   }
   let taraniyor=false;
@@ -6238,13 +6242,17 @@ function kirpSor(img){
           const m=await mumlar(sym,true);grafikDoldur(sym,false);
           window.__sonTarama=null;
           await window.__fotoDosyaOku(await okuyucuGorseli(m));
-          const st=window.__sonTarama;
-          if(!st||!st.sonuc||!st.sonuc.length){liste.push({coin,ok:false,hata:(document.getElementById("status")||{}).textContent||"sonuç yok",mum:st?st.mum:0});}
-          else{const top=st.sonuc[0],ok=top.skor>0&&!(top.k20&&top.k20.elendi);
-            const yakin=st.sonuc.slice().sort((a,b)=>(b.kanal||b.sekil)-(a.kanal||a.sekil))[0];
-            liste.push(ok?{coin,ok:true,ad:top.ad,skor:top.skor,k20:top.k20,hedef:top.k20?top.k20.hedef:0,mum:st.mum}
-                          :{coin,ok:false,ad:yakin.ad,yakin:yakin.kanal||yakin.sekil,mum:st.mum});}
-        }catch(e){liste.push({coin,ok:false,hata:"veri alınamadı",mum:0});}
+          const st=window.__sonTarama,son=m[m.length-1],bas={fiyat:son.c,saat:saat(son.t)};
+          if(!st||!st.sonuc||!st.sonuc.length){liste.push({coin,ok:false,hata:(document.getElementById("status")||{}).textContent||"sonuç yok",mum:st?st.mum:0,n:m.length});}
+          else{
+            /* 7Ara-s58: yalnız %20 kanal testi YAPILABİLEN formasyonlar değerlendirilir (az mum = değerlendirilemedi) */
+            const deg=st.sonuc.filter(r=>r.k20&&!r.k20.az),gecen=deg.filter(r=>!r.k20.elendi&&r.skor>0).sort((a,b)=>b.skor-a.skor);
+            if(gecen.length){const t=gecen[0];liste.push({coin,ok:true,ad:t.ad,skor:t.skor,k20:t.k20,hedef:t.k20.hedef,mum:st.mum,n:m.length,bas});}
+            else if(deg.length){const y=deg.slice().sort((a,b)=>(b.k20.ic/b.k20.n)-(a.k20.ic/a.k20.n))[0];
+              liste.push({coin,ok:false,ad:y.ad,yakin:y.k20.ic/y.k20.n,etiket:"elendi",mum:st.mum,n:m.length});}
+            else liste.push({coin,ok:false,etiket:"değerlendirilemedi",hata:"değerlendirilemedi (formasyonlar için yeterli mum yok)",mum:st.mum,n:m.length});
+          }
+        }catch(e){liste.push({coin,ok:false,hata:"veri alınamadı",mum:0,n:0});}
         sonucCiz(liste);
         await bekle(2500); /* sonuç ekranda bir süre kalsın */
       }
