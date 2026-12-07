@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s59</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s60</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -383,7 +383,7 @@ button,.fileButton{
         <div style="font-size:17px;font-weight:800">📊 Seçilen coinler <span id="veriSayac">0/10</span></div>
         <button id="veriYenile" style="width:auto;margin:0;padding:8px 12px;font-size:14px;background:#374151">🔄 Yenile</button>
       </div>
-      <div class="small" style="margin-top:4px">Grafiklerde son 33 mum (15 dk). "Seçilenleri Tara" 80 mum çeker; okuyucu her formasyon için sağdan kendi uzunluğu kadar mumu karşılaştırır.</div>
+      <div class="small" style="margin-top:4px">Grafiklerde son 33 mum (15 dk). "Seçilenleri Tara" yalnız <b>kapanmış</b> son 80 mumu okur (açık mum sayılmaz, sonuç 15 dk boyunca sabit kalır); okuyucu her formasyon için sağdan kendi uzunluğu kadar mumu karşılaştırır.</div>
       <button id="veriTara" style="background:#7c3aed;font-size:19px">🧠 Seçilenleri Tara</button>
       <div id="veriTaraDurum" style="margin-top:6px;font-weight:800"></div>
       <div id="veriSonuc" style="margin-top:8px"></div>
@@ -4903,7 +4903,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s59";
+const HZ_SURUM="8Ara-s60";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6138,7 +6138,8 @@ function kirpSor(img){
   let secim=[];try{secim=JSON.parse(localStorage.getItem("veriSecim")||"[]").slice(0,EN_FAZLA);}catch(e){secim=[];}
   const onbellek={};
   function secimKaydet(){try{localStorage.setItem("veriSecim",JSON.stringify(secim));}catch(e){}}
-  const HAVUZ=80; /* 7Ara-s58: tarama havuzu 80 mum (en uzun formasyon 76; okuyucu 85'e kadar hatasız) */
+  const HAVUZ=81; /* 7Ara-s58: tarama havuzu 80 mum (en uzun formasyon 76; okuyucu 85'e kadar hatasız). 8Ara-s60: 81 çekilir, açık (kapanmamış) son mum atılır → 80 kapanmış mum */
+  const kapanmis=m=>m.filter(k=>Date.now()>k.kapanis).slice(-80);
   async function mumlar(sym,taze){
     if(!taze&&onbellek[sym]&&Date.now()-onbellek[sym].zaman<60000)return onbellek[sym].m;
     const {veri}=await getir("/api/v3/klines?symbol="+sym+"&interval="+ARALIK+"&limit="+HAVUZ);
@@ -6240,10 +6241,10 @@ function kirpSor(img){
         const sym=syms[i],coin=sym.replace(/USDT$/,"");
         $("veriTaraDurum").textContent="🧠 "+(i+1)+"/"+syms.length+" • "+coin+" okunuyor…";
         try{
-          const m=await mumlar(sym,true);grafikDoldur(sym,false);
+          const m=kapanmis(await mumlar(sym,true));grafikDoldur(sym,false); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
           window.__sonTarama=null;
           await window.__fotoDosyaOku(await okuyucuGorseli(m));
-          const st=window.__sonTarama,son=m[m.length-1],bas={fiyat:son.c,saat:saat(son.t)};
+          const st=window.__sonTarama,son=m[m.length-1],bas={fiyat:son.c,saat:saat(son.t)+" mumu kapanışı"};
           if(!st||!st.sonuc||!st.sonuc.length){liste.push({coin,ok:false,hata:(document.getElementById("status")||{}).textContent||"sonuç yok",mum:st?st.mum:0,n:m.length});}
           else{
             /* 7Ara-s58: yalnız %20 kanal testi YAPILABİLEN formasyonlar değerlendirilir (az mum = değerlendirilemedi) */
