@@ -336,7 +336,7 @@ button,.fileButton{
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s61</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s62</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -381,7 +381,7 @@ button,.fileButton{
     <!-- 8Ara-s61: 🔭 Kütüphane Tarayıcı — hacme göre ilk 100 coin 20'li kademelerde; sonuç formasyona göre gruplanır -->
     <div id="ktKutu" style="margin-top:14px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #7c3aed">
       <div style="font-size:18px;font-weight:800">🔭 Kütüphane Tarayıcı</div>
-      <div class="small" style="margin-top:4px">Hacme göre ilk 100 coin 20'li kademelere ayrıldı. Kademe seç → tara. Her coin yalnız <b>kapanmış</b> son 80 mumla okunur; sonuçlar kütüphanedeki formasyona göre gruplanır. Tarama sırasında ekranı açık tut.</div>
+      <div class="small" style="margin-top:4px">Hacme göre ilk 100 coin 20'li kademelere ayrıldı. Kademe seç → tara. Her coin yalnız <b>kapanmış</b> son 80 mumla okunur; yalnız kütüphaneye <b>uyan</b> en iyi 5 coin grafikleriyle gösterilir. Tarama sırasında ekranı açık tut.</div>
       <div id="ktKademeler" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px"></div>
       <button id="ktTara" style="background:#7c3aed;font-size:19px">🔭 Kademe 1'i Tara</button>
       <button id="ktDur" style="display:none;background:#b91c1c;font-size:17px">⏹ Durdur</button>
@@ -4914,7 +4914,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s61";
+const HZ_SURUM="8Ara-s62";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6252,7 +6252,7 @@ function kirpSor(img){
       if(!st||!st.sonuc||!st.sonuc.length)return{coin,sym,ok:false,hata:(document.getElementById("status")||{}).textContent||"sonuç yok",mum:st?st.mum:0,n:m.length};
       /* 7Ara-s58: yalnız %20 kanal testi YAPILABİLEN formasyonlar değerlendirilir (az mum = değerlendirilemedi) */
       const deg=st.sonuc.filter(r=>r.k20&&!r.k20.az),gecen=deg.filter(r=>!r.k20.elendi&&r.skor>0).sort((a,b)=>b.skor-a.skor);
-      if(gecen.length){const t=gecen[0];return{coin,sym,ok:true,ad:t.ad,skor:t.skor,k20:t.k20,hedef:t.k20.hedef,mum:st.mum,n:m.length,bas};}
+      if(gecen.length){const t=gecen[0];return{coin,sym,ok:true,ad:t.ad,skor:t.skor,k20:t.k20,hedef:t.k20.hedef,mum:st.mum,n:m.length,bas,m};}
       if(deg.length){const y=deg.slice().sort((a,b)=>(b.k20.ic/b.k20.n)-(a.k20.ic/a.k20.n))[0];
         return{coin,sym,ok:false,ad:y.ad,yakin:y.k20.ic/y.k20.n,etiket:"elendi",mum:st.mum,n:m.length};}
       return{coin,sym,ok:false,etiket:"değerlendirilemedi",hata:"değerlendirilemedi (formasyonlar için yeterli mum yok)",mum:st.mum,n:m.length};
@@ -6290,27 +6290,23 @@ function kirpSor(img){
     if(r.etiket==="elendi")return'<span style="color:#9ca3af">❌ elendi (kanal içi %'+pctS(r.yakin)+')</span>';
     return'<span style="color:#9ca3af">⚪ '+(r.hata||r.etiket)+'</span>';
   }
-  function ktTabloCiz(){
-    const l=ktCoinler();
-    if(!l.length){$("ktTablo").innerHTML='<div class="small">Coin listesi yükleniyor…</div>';return;}
-    $("ktTablo").innerHTML='<div style="border-radius:10px;overflow:hidden;border:1px solid #374151">'+l.map((c,i)=>{const r=ktSonuclar[c.s];
-      return'<div style="display:grid;grid-template-columns:30px 62px 1fr;gap:6px;align-items:center;padding:7px 8px;border-bottom:1px solid #1f2937;background:'+(r&&r.ok?'#0f2a1d':'#111827')+'">'
-        +'<span style="color:#6b7280;font-size:12px">'+(ktKademe*KADEME+i+1)+'</span><b style="font-size:15px">'+c.taban+'</b>'
-        +'<span style="font-size:13px">'+ktDurumYazi(r)+'</span></div>';}).join("")+'</div>';
-  }
+  /* 8Ara-s62: 20 satırlık durum tablosu kaldırıldı (elenenler gösterilmez) */
+  function ktTabloCiz(){$("ktTablo").innerHTML="";}
+  /* 8Ara-s62: yalnız UYANLAR — en yüksek 5 eşleşme, her biri grafikli */
+  const KT_GOSTER=5;
   function ktSonucCiz(bitti){
-    const l=ktCoinler(),hepsi=l.map(c=>ktSonuclar[c.s]).filter(r=>r&&r!=="okunuyor"),uyan=hepsi.filter(r=>r.ok);
-    const grup={};uyan.forEach(r=>{(grup[r.ad]=grup[r.ad]||[]).push(r);});
-    const gl=Object.entries(grup).map(([ad,rs])=>[ad,rs.sort((a,b)=>b.skor-a.skor)]).sort((a,b)=>b[1][0].skor-a[1][0].skor);
-    let h='<div style="font-size:17px;font-weight:800;margin-bottom:6px">📚 Kütüphaneye uyan: '+uyan.length+'/'+hepsi.length+' coin'+(bitti?'':' (sürüyor)')+'</div>';
-    if(!gl.length&&hepsi.length)h+='<div class="small">Henüz kütüphanedeki bir formasyona uyan coin yok.</div>';
-    gl.forEach(([ad,rs])=>{const y=yonu(ad),rk=y==="LO"?"#4ade80":y==="SH"?"#f87171":"#e5e7eb",ik=y==="LO"?"🟢":y==="SH"?"🔴":"⚪";
-      h+='<div style="padding:8px;border-radius:10px;background:#111827;margin-bottom:6px;border-left:5px solid '+rk+'">'
-        +'<div style="font-size:16px;font-weight:800;color:'+rk+'">'+ik+' '+ad+' <span style="color:#e5e7eb;font-size:14px">• '+rs.length+' coin</span></div>'
-        +rs.map(r=>'<div style="margin-top:4px;font-size:14px"><b>'+r.coin+'</b> %'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")
-          +' <span class="small">• kanal '+r.k20.ic+'/'+r.k20.n+' • hareket %'+pctS(r.k20.hareket)+'</span>'
-          +'<div class="small" style="color:#fde68a">Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra kontrol et</div></div>').join("")+'</div>';});
+    const l=ktCoinler(),hepsi=l.map(c=>ktSonuclar[c.s]).filter(r=>r&&r!=="okunuyor"),uyan=hepsi.filter(r=>r.ok).sort((a,b)=>b.skor-a.skor);
+    const ilk=uyan.slice(0,KT_GOSTER),madalya=["🥇","🥈","🥉","4.","5."];
+    let h='<div style="font-size:17px;font-weight:800;margin-bottom:6px">📚 Kütüphaneye uyan: '+uyan.length+' coin'+(bitti?'':' (sürüyor…)')+'</div>';
+    if(!uyan.length)h+='<div class="small">'+(bitti?'Bu kademede kütüphaneye uyan coin yok.':'Henüz uyan yok…')+'</div>';
+    ilk.forEach((r,i)=>{const y=yonu(r.ad),rk=y==="LO"?"#4ade80":y==="SH"?"#f87171":"#e5e7eb";
+      h+='<div style="padding:8px;border-radius:10px;background:#111827;margin-bottom:8px;border-left:5px solid '+rk+'">'
+        +'<div style="font-size:16px;font-weight:800">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+'">'+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
+        +'<div class="small" style="color:#fde68a">Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra kontrol et</div>'
+        +'<canvas data-ktg="'+i+'" style="width:100%;margin-top:6px;border-radius:8px;background:#fff"></canvas></div>';});
+    if(uyan.length>KT_GOSTER)h+='<div class="small">+'+(uyan.length-KT_GOSTER)+' coin daha uydu (daha düşük oran)</div>';
     $("ktSonuc").innerHTML=h;
+    ilk.forEach((r,i)=>{const cv=$("ktSonuc").querySelector('[data-ktg="'+i+'"]');if(cv&&r.m)ciz(r.m.slice(-Math.max(ADET,r.k20.n)),cv,160);});
   }
   $("ktKademeler").onclick=async e=>{const b=e.target.closest("[data-k]");if(!b||taraniyor)return;
     ktKademe=+b.dataset.k;ktSonuclar={};$("ktSonuc").innerHTML="";$("ktDurum").textContent="";ktKademeCiz();await listeYukle();ktTabloCiz();};
@@ -6324,8 +6320,8 @@ function kirpSor(img){
     try{
       for(let i=0;i<l.length&&!ktDur;i++){
         const c=l[i];ktSonuclar[c.s]="okunuyor";ktTabloCiz();
-        $("ktDurum").textContent="🔭 "+(i+1)+"/"+l.length+" • "+c.taban+" okunuyor…";
-        ktSonuclar[c.s]=await coinOku(c.s);ktTabloCiz();ktSonucCiz(false);
+        $("ktDurum").textContent="🔭 "+(i+1)+"/"+l.length+" • "+c.taban+" okunuyor… • uyan: "+Object.values(ktSonuclar).filter(r=>r&&r.ok).length;
+        ktSonuclar[c.s]=await coinOku(c.s);if(ktSonuclar[c.s].ok)ktSonucCiz(false);
         await bekle(300);
       }
       ktSonucCiz(true);
