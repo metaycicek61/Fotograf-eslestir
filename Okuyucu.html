@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s72</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s73</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -4921,7 +4921,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s72";
+const HZ_SURUM="8Ara-s73";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -5843,6 +5843,9 @@ const KANAL20_ESIK=.8;
    Son bölüm = formasyonun kendi son kanalı (her formasyona göre değişir). Son kanal formasyonun yarısından
    uzunsa son %30'u, 3 mumdan kısaysa en az 3 mum alınır. */
 const SON_BOLUM_ESIK=.85;
+/* 8Ara-s73 (kullanıcı): VERİ TARAMASI için sıkı mod — kanal sapma payı %15 (kayıtlı %20 yerine), kanal içi en az %90.
+   Yalnız window.__veriSiki açıkken (Veri taraması sırasında) uygulanır; kamera / Fotoğraf Oku eski ayarla (%20, %80) çalışır. */
+const SIKI_PAY=.15,SIKI_ESIK=.9;
 function sonBolumBas(H,n){
   const son=H.kanallar.reduce((a,k)=>k.mumlar[1]>a.mumlar[1]?k:a,H.kanallar[0]);
   let L=n-son.mumlar[0]+1;
@@ -5916,11 +5919,14 @@ function kanal20Kontrol(detected,ref,prepared){
   const R=detectCandles(off?hzCleanDraw(win,n,off):hzCleanDraw(win));
   const m=Math.min(R.length,n-off);
   let ic=0,sonIc=0,sonN=0;const sbBas=sonBolumBas(H,n);
+  const siki=!!window.__veriSiki,esik=siki?SIKI_ESIK:KANAL20_ESIK;
   for(let j=0;j<m;j++){
     const c=R[j],no=j+off+1;
     const ch=H.kanallar.find(k=>no>=k.mumlar[0]&&no<=k.mumlar[1])||H.kanallar[H.kanallar.length-1];
     const y=ch.egim*c.x+ch.kesisim;
-    const iceride=c.bodyTop>=y+ch.ust-1&&c.bodyBottom<=y+ch.alt+1;
+    let cu=ch.ust,ca=ch.alt;
+    if(siki){const p0=ch.pay||.2,w0=(ch.alt-ch.ust)/(1+2*p0),d=Math.max(0,p0-SIKI_PAY)*w0;cu+=d;ca-=d;}
+    const iceride=c.bodyTop>=y+cu-1&&c.bodyBottom<=y+ca+1;
     if(iceride)ic++;
     if(no>=sbBas){sonN++;if(iceride)sonIc++;}
   }
@@ -5947,7 +5953,7 @@ function kanal20Kontrol(detected,ref,prepared){
     yonUyum=kamYon===null||kamYon===hy;
     hedef={yon:hy,mum:H.hedef.mum};
   }
-  return{n:n-off,nForm:n,eksik:off,ic,oran,hareket,skor,elendi:oran<KANAL20_ESIK||!yonUyum||sonElendi,kanalElendi:oran<KANAL20_ESIK,sonIc,sonN,sonElendi,yonUyum,kamYon,hedef,otomatik:!!H.otomatik,tahmin:H.tahmin};
+  return{n:n-off,nForm:n,eksik:off,ic,oran,hareket,skor,elendi:oran<esik||!yonUyum||sonElendi,kanalElendi:oran<esik,sonIc,sonN,sonElendi,yonUyum,kamYon,hedef,otomatik:!!H.otomatik,tahmin:H.tahmin};
 }
 
 function hedefText(k){
@@ -6253,7 +6259,8 @@ function kirpSor(img){
     try{
       const m=kapanmis(await mumlar(sym,true)); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
       window.__sonTarama=null;
-      await window.__fotoDosyaOku(await okuyucuGorseli(m));
+      window.__veriSiki=true; /* 8Ara-s73: sıkı mod (kanal payı %15, kanal içi %90) yalnız bu okuma için */
+      try{await window.__fotoDosyaOku(await okuyucuGorseli(m));}finally{window.__veriSiki=false;}
       const st=window.__sonTarama,son=m[m.length-1],bas={fiyat:son.c,saat:saat(son.t)+" mumu kapanışı"};
       if(!st||!st.sonuc||!st.sonuc.length)return{coin,sym,ok:false,hata:(document.getElementById("status")||{}).textContent||"sonuç yok",mum:st?st.mum:0,n:m.length};
       /* 7Ara-s58: yalnız %20 kanal testi YAPILABİLEN formasyonlar değerlendirilir (az mum = değerlendirilemedi) */
@@ -6310,7 +6317,7 @@ function kirpSor(img){
         if(kul)h+='<button data-ekle="'+(k-KADEME_SAYI)+'" style="background:#0e7490;font-size:15px">➕ Bu tabloya coin ekle</button>';
         if(l.length)h+='<button data-tara="'+k+'" style="background:#7c3aed;font-size:18px"'+(ktTaranan>=0?' disabled':'')+'>🔭 '+(k+1)+(kul?'. tabloyu tara':'. kademeyi tara')+'</button>'
           +(tar?'<button data-dur="1" style="background:#b91c1c;font-size:16px">⏹ Durdur</button>':'')
-          +'<div class="small" style="margin-top:4px;color:#9ca3af">Yalnız %'+Math.round(VERI_MIN_ORAN*100)+' ve üstü eşleşmeler gösterilir.</div>'
+          +'<div class="small" style="margin-top:4px;color:#9ca3af">Sıkı mod: kanal payı %15 • kanal içi en az %90 • son bölüm %85 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'</div>'
           +'<div style="margin-top:6px;font-weight:800">'+d.durum+'</div>'
           +'<div>'+ktSonucHtml(k)+'</div></div>';
       }
