@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s87</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s88</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -919,6 +919,14 @@ window.__formasyonSkorEkle=(ad,aralik,dogru)=>{
   return{t:s0.t,d:s0.d};
 };
 /* 8Ara-s85: her yakalamada (aynı mum içinde tekrar sayılmaz) o aralığın puanı +1; 10 → 👑 */
+/* 8Ara-s88: elle düzeltme — skora (t: takip, d: tuttu) ve puana fark ekler */
+window.__formasyonSkorDuzelt=(ad,aralik,dt,dd,dp)=>{
+  const r=references.find(x=>x.name===ad);if(!r)return false;
+  r.skor=r.skor||{};const s0=r.skor[aralik]=r.skor[aralik]||{t:0,d:0};s0.t+=dt;s0.d+=dd;
+  if(dp){r.puan=r.puan||{};r.puan[aralik]=(r.puan[aralik]||0)+dp;
+    if(r.puan[aralik]>=KRAL_PUAN&&!(r.kralAralik&&r.kralAralik[aralik])){r.kralAralik=r.kralAralik||{};r.kralAralik[aralik]=true;r.kralTarih=new Date().toISOString();}}
+  try{saveReferences();}catch(e){}renderReferences();return true;
+};
 window.__formasyonPuanEkle=(ad,aralik)=>{
   const r=references.find(x=>x.name===ad);if(!r)return null;
   r.puan=r.puan||{};r.puan[aralik]=(r.puan[aralik]||0)+1;let yeniKral=false;
@@ -5029,7 +5037,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s87";
+const HZ_SURUM="8Ara-s88";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6572,13 +6580,29 @@ function kirpSor(img){
     $("takipOzet").textContent="• "+bek.length+" bekliyor"+(bt?" • "+dg+"/"+bt+" doğru":"");
     const satir=x=>{const yk=x.yon>0?"▲":"▼",ks=saat(x.t0+6*x.iv*60000);
       return'<div style="padding:5px 0;border-bottom:1px solid #1f2937;font-size:13px"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • '+x.ad+' '+yk
-        +'<br><span class="small">'+fmt(x.fiyat)+' → '+(x.durum==="bekliyor"?('⏳ '+ks+'\'te kontrol'):(fmt(x.son)+' ('+(x.degisim>=0?'+':'')+x.degisim.toFixed(2)+'%) '+(x.durum==="dogru"?'✅':x.durum==="yatay"?'➖ yatay':'❌')+(x.skor?' • tuttu '+x.skor:'')))+(x.puan?' • ⭐ '+x.puan+'/10':'')+(x.kral?' • 👑 KRAL oldu!':'')+'</span></div>';};
+        +'<br><span class="small">'+fmt(x.fiyat)+' → '+(x.durum==="bekliyor"?('⏳ '+ks+'\'te kontrol'):(fmt(x.son)+' ('+(x.degisim>=0?'+':'')+x.degisim.toFixed(2)+'%) '+(x.durum==="dogru"?(x.elle?'✅ (uzun takip)':'✅'):x.durum==="yatay"?'➖ yatay':'❌')+(x.skor?' • tuttu '+x.skor:'')))+(x.puan?' • ⭐ '+x.puan+'/10':'')+(x.kral?' • 👑 KRAL oldu!':'')+'</span></div>';};
     $("takipIcerik").innerHTML=(bek.length?'<div style="font-weight:800">⏳ Bekleyenler</div>'+bek.map(satir).join(""):'')
       +(bit.length?'<div style="font-weight:800;margin-top:6px">📋 Sonuçlananlar (son 15)</div>'+bit.map(satir).join(""):'')
       +(!takip.length?'<div class="small">Henüz kayıt yok. Taramada uyan her eşleşme buraya otomatik girer, formasyona ⭐ puan yazılır; 5 mum dolunca tutup tutmadığı da kendiliğinden yazılır.</div>':'')
       +'<div class="small" style="margin-top:6px;color:#9ca3af">Kontrol sayfa açıkken dakikada bir yapılır; sayfa kapalıysa açıldığında yapılır. Her yakalama formasyona o aralıkta +1 ⭐ puan; 10 puan → o aralık için otomatik 👑. Aynı coin aynı formasyonla 5 mum içinde tekrar yakalanırsa puan verilmez.</div>';
   }
   $("takipBaslik").onclick=()=>{const ic=$("takipIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("takipOk").textContent=ac?"▴":"▾";if(ac)takipKontrol();};
+  /* 8Ara-s88: kullanıcı uzun takipte doğruladı (8 Ara akşam): ARB 15dk SH·QM 11-03 21:15 ▼ ve BLESS 3dk LO·QM 12-07 04:05 ▲ → tuttu, +1.
+     Otomatik takip bunları 5 mumda ❌/➖ yazdıysa düzeltilir; kayıt yoksa skor ve puan +1 eklenir. Bir kez çalışır. */
+  try{if(!localStorage.getItem("skorTohum2")){
+    const duz=[];
+    [["ARBUSDT","SH · QM 11-03 21:15","15m",0.1029],["BLESSUSDT","LO · QM 12-07 04:05","3m",0.01697]].forEach(([sym,ad,ar,son])=>{
+      const x=takip.filter(k=>k.sym===sym&&k.ad===ad&&k.ar===ar).pop();
+      if(!x){duz.push([ad,ar,1,1,1]);return;}
+      if(x.durum==="dogru")return;
+      duz.push([ad,ar,x.durum==="yanlis"?0:1,1,0]);
+      x.durum="dogru";x.elle=true;x.son=son;x.degisim=(son-x.fiyat)/x.fiyat*100;
+    });
+    takipKaydet();
+    let n=0;const uygula=()=>{if(typeof window.__formasyonSkorDuzelt!=="function"){if(++n<60)setTimeout(uygula,500);return;}
+      duz.forEach(d=>window.__formasyonSkorDuzelt(...d));localStorage.setItem("skorTohum2","1");};
+    uygula();
+  }}catch(e){}
   takipCiz();setTimeout(takipKontrol,3000);setInterval(()=>{if(takip.some(x=>x.durum==="bekliyor"))takipKontrol();},60000);
   /* 8Ara-s80: aralık seçici */
   function aralikCiz(){$("aralikSec").innerHTML=ARALIKLAR.map(([a,ad])=>'<button data-ar="'+a+'" style="margin:0;padding:8px 2px;font-size:15px;background:'+(a===ARALIK?'#0e7490':'#374151')+'">'+ad+'</button>').join("");}
