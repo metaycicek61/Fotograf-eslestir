@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s78</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s79</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -556,6 +556,15 @@ document.getElementById("sonucBaslik").onclick=function(){
   <h2>🖼️ Formasyon Kütüphanesi</h2>
   <div id="refs"></div>
   <button id="libBtn" style="display:none;background:#0f766e">📚 Hazır Kütüphaneyi Yükle</button>
+  <!-- 8Ara-s79: 💾 Kütüphane yedeği — tek dosya (Gmail / Dosyalar / iCloud'a gönderilebilir) ve yedekten geri yükleme -->
+  <div style="margin-top:10px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #0e7490">
+    <div style="font-weight:800;font-size:17px">💾 Kütüphane yedeği</div>
+    <div class="small" style="margin-top:4px">Kütüphane yalnız bu telefonun Safari hafızasında durur. Yedek al → dosyayı Gmail'e kendine gönder ya da Dosyalar'a kaydet. Silinirse / telefon değişirse "Yedekten yükle" ile geri gelir.</div>
+    <button id="yedekAl" style="background:#0e7490">💾 Yedek al</button>
+    <button id="yedekYukleBtn" style="background:#374151">📂 Yedekten yükle</button>
+    <input id="yedekDosya" type="file" accept=".json,application/json" style="display:none">
+    <div id="yedekDurum" class="small" style="margin-top:6px;font-weight:800"></div>
+  </div>
   <div style="display:flex;justify-content:center"><button id="clearBtn" style="width:auto;padding:6px 12px;font-size:12px;background:#9ca3af">🗑️ Tüm Referansları Sil</button></div>
   <div id="clearConfirm" style="display:none;margin-top:6px">
     <div class="small" style="text-align:center;margin-bottom:4px">⚠️ Kütüphanedeki <b id="clearCount">0</b> formasyonun tamamı silinecek</div>
@@ -884,6 +893,45 @@ let references=loadReferences();
 updateReferenceCounts();
 /* 8Ara-s68: yalnız GÖSTERİM — kütüphane kartındaki görselin aynısını Veri sonuçlarına verir (okumaya dokunmaz) */
 window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r?refPreview(r):null;};
+/* 8Ara-s79: 💾 kütüphane yedeği — formasyon kayıtları (görsel, kanallar, hedef, adlar) tek JSON dosyası.
+   Okuma/eşleştirme koduna dokunmaz; yalnız kayıtları dışa verir ve aynı biçimde geri ekler. */
+(function(){
+  const $y=id=>document.getElementById(id),durum=t=>{$y("yedekDurum").innerHTML=t;};
+  const temiz=r=>{const c=JSON.parse(JSON.stringify(r));if(c.hazir)delete c.hazir._R;return c;};
+  $y("yedekAl").onclick=async()=>{
+    if(!references.length){durum("Kütüphane boş, yedeklenecek kayıt yok.");return;}
+    const t=new Date(),pad=n=>String(n).padStart(2,"0");
+    const ad="formasyon-kutuphane-"+t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())+"-"+pad(t.getHours())+pad(t.getMinutes())+".json";
+    const veri={tur:"FormasyonOkuyucuYedek",surum:1,tarih:t.toISOString(),siteSurum:(typeof HZ_SURUM!=="undefined"?HZ_SURUM:""),adet:references.length,kayitlar:references.map(temiz),
+      tablolar:(()=>{try{return JSON.parse(localStorage.getItem("veriTablolar")||"null");}catch(e){return null;}})()};
+    const metin=JSON.stringify(veri),boyut=(metin.length/1048576).toFixed(1);
+    const dosya=new File([metin],ad,{type:"application/json"});
+    try{
+      if(navigator.canShare&&navigator.canShare({files:[dosya]})){
+        await navigator.share({files:[dosya],title:"Formasyon kütüphanesi yedeği",text:references.length+" formasyon • "+t.toLocaleString("tr-TR")});
+        durum("✅ Yedek hazırlandı: "+references.length+" formasyon • "+boyut+" MB. (Gmail / Dosyalar seçildiyse oraya gitti.)");return;}
+    }catch(e){if(e&&e.name==="AbortError"){durum("Paylaşım iptal edildi.");return;}}
+    const a=document.createElement("a");a.href=URL.createObjectURL(dosya);a.download=ad;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+    durum("✅ Yedek indirildi: "+ad+" • "+references.length+" formasyon • "+boyut+" MB. Dosyalar → İndirilenler'de; oradan Gmail'e ekleyebilirsin.");
+  };
+  $y("yedekYukleBtn").onclick=()=>$y("yedekDosya").click();
+  $y("yedekDosya").onchange=async e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+    try{
+      const v=JSON.parse(await f.text());
+      const liste=Array.isArray(v)?v:(v&&Array.isArray(v.kayitlar)?v.kayitlar:null);
+      if(!liste)throw new Error("Bu dosya bir kütüphane yedeği değil.");
+      let eklendi=0,atlandi=0;
+      for(const r of liste){if(!r||!r.name||!r.src){atlandi++;continue;}
+        if(references.some(x=>x.name===r.name)){atlandi++;continue;}references.push(r);eklendi++;}
+      try{saveReferences();}catch(err){references.splice(references.length-eklendi,eklendi);throw new Error("Kaydedilemedi (telefon hafızası dolu olabilir): "+(err&&err.message||err));}
+      referenceCache.clear();renderReferences();
+      if(v&&v.tablolar&&!localStorage.getItem("veriTablolar")){try{localStorage.setItem("veriTablolar",JSON.stringify(v.tablolar));}catch(err){}}
+      durum("✅ Yedekten yüklendi: "+eklendi+" formasyon eklendi"+(atlandi?" • "+atlandi+" tanesi zaten vardı (atlandı)":"")+" • toplam "+references.length+".");
+    }catch(err){durum("❌ "+(err&&err.message||err));}
+  };
+})();
 
 let extractor=null;
 let modelLoading=false;
@@ -4921,7 +4969,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s78";
+const HZ_SURUM="8Ara-s79";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
