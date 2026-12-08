@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s73</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s74</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -4758,7 +4758,7 @@ async function scanFormation(){
     renderResults(results);
     /* 7Ara-s57: sonuç özeti salt-okunur dışarı (📡 Veri taraması okur); hiçbir şeyi değiştirmez */
     try{window.__sonTarama={zaman:Date.now(),mum:detected.length,sonuc:results.map(r=>({ad:r.name,skor:r.finalScore||0,sekil:r.shapeScore||0,kanal:r.channelScore||0,
-      k20:r.k20?{ic:r.k20.ic,n:r.k20.n,sonIc:r.k20.sonIc,sonN:r.k20.sonN,hareket:r.k20.hareket,elendi:!!r.k20.elendi,az:!!r.k20.az,hedef:r.k20.hedef?r.k20.hedef.yon:0}:null}))};}catch(e){}
+      k20:r.k20?{ic:r.k20.ic,n:r.k20.n,sonIc:r.k20.sonIc,sonN:r.k20.sonN,dizilim:r.k20.dizilim,dzU:r.k20.dzU,dzN:r.k20.dzN,hareket:r.k20.hareket,elendi:!!r.k20.elendi,az:!!r.k20.az,hedef:r.k20.hedef?r.k20.hedef.yon:0}:null}))};}catch(e){}
     /* s35 (kullanıcı: "çektiğim kareyi görmek istiyorum, Tara'dan sonra kamera canlıya dönüyor"):
        taranan kare sonuç kartında kalır; dokununca büyük açılır */
     try{
@@ -4921,7 +4921,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s73";
+const HZ_SURUM="8Ara-s74";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -5846,6 +5846,7 @@ const SON_BOLUM_ESIK=.85;
 /* 8Ara-s73 (kullanıcı): VERİ TARAMASI için sıkı mod — kanal sapma payı %15 (kayıtlı %20 yerine), kanal içi en az %90.
    Yalnız window.__veriSiki açıkken (Veri taraması sırasında) uygulanır; kamera / Fotoğraf Oku eski ayarla (%20, %80) çalışır. */
 const SIKI_PAY=.15,SIKI_ESIK=.9;
+const DIZILIM_SAPMA=.15; /* 8Ara-s74: mum başına en fazla %15 konum sapması */
 function sonBolumBas(H,n){
   const son=H.kanallar.reduce((a,k)=>k.mumlar[1]>a.mumlar[1]?k:a,H.kanallar[0]);
   let L=n-son.mumlar[0]+1;
@@ -5942,6 +5943,16 @@ function kanal20Kontrol(detected,ref,prepared){
     const sq=Math.abs(dq)<eps?0:Math.sign(dq),sr=Math.abs(dr)<eps?0:Math.sign(dr);
     ht++;if(sq===sr)ha++;else if(sq===0||sr===0)ha+=.5;
   }
+  /* 8Ara-s74 (kullanıcı): DİZİLİM — her mumun gövde ortası, kendi grafiğinin yüksekliğine göre (0–%100) konumlanır;
+     coin mumu formasyondaki karşılığından en fazla %15 saparsa "uydu" sayılır. dizilim = uyan mum oranı.
+     Şimdilik yalnız GÖSTERİM (eleme yok). */
+  let dzU=0,dzN=0;
+  {const mm2=Math.min(m,RR.length-off);
+   if(mm2>1){let ct=Infinity,cb=-Infinity,ft=Infinity,fb=-Infinity;
+     for(let j=0;j<mm2;j++){ct=Math.min(ct,R[j].top);cb=Math.max(cb,R[j].bottom);ft=Math.min(ft,RR[j+off].top);fb=Math.max(fb,RR[j+off].bottom);}
+     const ch_=Math.max(1,cb-ct),fh_=Math.max(1,fb-ft);
+     for(let j=0;j<mm2;j++){const pc=(mid(R[j])-ct)/ch_,pf=(mid(RR[j+off])-ft)/fh_;dzN++;if(Math.abs(pc-pf)<=DIZILIM_SAPMA)dzU++;}}}
+  const dizilim=dzN?dzU/dzN:null;
   const oran=ic/(n-off),hareket=ht?ha/ht:0;
   const skor=clamp(.6*oran+.4*hareket);
   /* 3 Kasım ⭐ ASIL HEDEF: grafiğin son 3 mumu formasyonun hedef yönüyle aynı yöne gitmeli
@@ -5953,7 +5964,7 @@ function kanal20Kontrol(detected,ref,prepared){
     yonUyum=kamYon===null||kamYon===hy;
     hedef={yon:hy,mum:H.hedef.mum};
   }
-  return{n:n-off,nForm:n,eksik:off,ic,oran,hareket,skor,elendi:oran<esik||!yonUyum||sonElendi,kanalElendi:oran<esik,sonIc,sonN,sonElendi,yonUyum,kamYon,hedef,otomatik:!!H.otomatik,tahmin:H.tahmin};
+  return{n:n-off,nForm:n,eksik:off,ic,oran,hareket,skor,elendi:oran<esik||!yonUyum||sonElendi,kanalElendi:oran<esik,sonIc,sonN,sonElendi,dizilim,dzU,dzN,yonUyum,kamYon,hedef,otomatik:!!H.otomatik,tahmin:H.tahmin};
 }
 
 function hedefText(k){
@@ -6290,6 +6301,7 @@ function kirpSor(img){
       h+='<div style="padding:8px;border-radius:10px;background:#111827;margin-bottom:8px;border-left:5px solid '+rk+'">'
         +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
         +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>'
+        +(r.k20.dzN?'<div class="small" style="font-weight:800;color:'+(r.k20.dizilim>=.8?'#4ade80':r.k20.dizilim>=.6?'#fbbf24':'#f87171')+'">🧩 dizilim %'+pctS(r.k20.dizilim)+' ('+r.k20.dzU+'/'+r.k20.dzN+' mum, sapma ≤%15)</div>':'')
         +'<div class="small" style="color:#fde68a">Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra kontrol et</div>'
         +'<div class="small" style="color:#a5b4fc">'+(acikK?'▾ Kütüphane görseli açık (formasyon adına dokun = kapat)':'📚 Formasyon adına dokun = kütüphanedeki görseli yanında gör')+'</div>'
         +'<canvas data-ktg="'+k+'-'+i+'" style="width:100%;margin-top:6px;border-radius:8px;background:#fff"></canvas>'
