@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s84</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s85</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -381,6 +381,9 @@ html,body{overflow-x:hidden;max-width:100%}
     <!-- 8Ara-s80: zaman aralığı seçimi (Binance aralıkları: 5 / 15 / 30 dk) -->
     <div style="margin-top:6px;font-weight:800">⏱️ Mum aralığı</div>
     <div id="aralikSec" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px"></div>
+    <!-- 8Ara-s85: 📒 otomatik takip -->
+    <button id="takipBaslik" style="margin-top:8px;background:#1f2937;font-size:16px">📒 Otomatik takip <span id="takipOzet" style="font-weight:600;color:#9ca3af"></span> <span id="takipOk">▾</span></button>
+    <div id="takipIcerik" style="display:none;padding:8px;border-radius:10px;background:#0b1220;border:1px solid #374151"></div>
     <div id="ktKademeler" style="margin-top:4px"></div>
     <div style="height:1px;background:#374151;margin:14px 0 4px"></div>
     <!-- 8Ara-s64: sabit "Seçili: BTCUSDT" bölümü kaldırıldı; büyük grafik + son 6 mum yalnız listede bir coin satırına dokununca açılır -->
@@ -895,7 +898,27 @@ const clearBtn=document.getElementById("clearBtn");
 let references=loadReferences();
 updateReferenceCounts();
 /* 8Ara-s68: yalnız GÖSTERİM — kütüphane kartındaki görselin aynısını Veri sonuçlarına verir (okumaya dokunmaz) */
-window.__kutuphaneKral=ad=>{const r=references.find(x=>x.name===ad);return !!(r&&r.kral);};
+window.__kutuphaneKral=(ad,aralik)=>{const r=references.find(x=>x.name===ad);return !!(r&&(r.kral||(aralik&&r.kralAralik&&r.kralAralik[aralik])));};
+/* 8Ara-s85: otomatik takip sonucu formasyonun skoruna yazılır; 7 takipte ≥%70 doğru → o aralık için otomatik 👑 */
+window.__formasyonSkorEkle=(ad,aralik,dogru)=>{
+  const r=references.find(x=>x.name===ad);if(!r)return null;
+  r.skor=r.skor||{};const s0=r.skor[aralik]=r.skor[aralik]||{t:0,d:0};s0.t++;if(dogru)s0.d++;
+  try{saveReferences();}catch(e){}renderReferences();
+  return{t:s0.t,d:s0.d};
+};
+/* 8Ara-s85: her yakalamada (aynı mum içinde tekrar sayılmaz) o aralığın puanı +1; 10 → 👑 */
+window.__formasyonPuanEkle=(ad,aralik)=>{
+  const r=references.find(x=>x.name===ad);if(!r)return null;
+  r.puan=r.puan||{};r.puan[aralik]=(r.puan[aralik]||0)+1;let yeniKral=false;
+  if(r.puan[aralik]>=KRAL_PUAN&&!(r.kralAralik&&r.kralAralik[aralik])){r.kralAralik=r.kralAralik||{};r.kralAralik[aralik]=true;r.kralTarih=new Date().toISOString();yeniKral=true;}
+  try{saveReferences();}catch(e){}renderReferences();
+  return{puan:r.puan[aralik],yeniKral};
+};
+/* 8Ara-s85: konuşmada elle takip edilen ilk 4 sonuç bir kez skora işlenir (ad birebir eşleşirse) */
+try{if(!localStorage.getItem("skorTohum1")){
+  [["LO · QM 12-07 04:05","15m",1,1],["LO · QM 12-07 04:05","5m",1,1],["SH · QM 12-07 04:08","3m",1,0],["SH · QM 12-07 04:11","3m",1,0]].forEach(([ad,a,t,d])=>{
+    const r=references.find(x=>x.name===ad);if(r){r.skor=r.skor||{};const q=r.skor[a]=r.skor[a]||{t:0,d:0};q.t+=t;q.d+=d;r.puan=r.puan||{};r.puan[a]=(r.puan[a]||0)+t;}});
+  saveReferences();localStorage.setItem("skorTohum1","1");}}catch(e){}
 window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r?refPreview(r):null;};
 /* 8Ara-s79: 💾 kütüphane yedeği — formasyon kayıtları (görsel, kanallar, hedef, adlar) tek JSON dosyası.
    Okuma/eşleştirme koduna dokunmaz; yalnız kayıtları dışa verir ve aynı biçimde geri ekler. */
@@ -1060,6 +1083,11 @@ function refPreview(ref,mod){
 }
 
 window.refPreview=refPreview;
+/* 8Ara-s85: 📊 otomatik skor — ref.skor = {"15m":{t:takip,d:doğru}}, ref.kralAralik = {"15m":true} (7 takipte ≥%70 → otomatik 👑) */
+const ARALIK_AD={"1m":"1 dk","3m":"3 dk","5m":"5 dk","15m":"15 dk","30m":"30 dk"};
+const KRAL_PUAN=10; /* 8Ara-s85 (kullanıcı): aynı aralıkta her yakalama +1 puan; 10 puan → o aralık için 👑 */
+function kralMi(ref){return !!(ref&&(ref.kral||(ref.kralAralik&&Object.keys(ref.kralAralik).length)));}
+function kralYazi(ref){const a=ref.kralAralik?Object.keys(ref.kralAralik).map(k=>ARALIK_AD[k]||k):[];return a.length?a.join(", "):"";}
 function renderReferences(){
 
   refsEl.innerHTML="";
@@ -1071,11 +1099,11 @@ function renderReferences(){
   }
 
   /* 8Ara-s84: 👑 kral formasyonlar listenin en üstünde (yalnız gösterim sırası; kayıt sırası değişmez) */
-  references.slice().sort((a,b)=>(b.kral?1:0)-(a.kral?1:0)).forEach((ref,index)=>{
+  references.slice().sort((a,b)=>(kralMi(b)?1:0)-(kralMi(a)?1:0)).forEach((ref,index)=>{
 
     const box=document.createElement("div");
     box.className="ref";
-    if(ref.kral)box.style.cssText+=";outline:3px solid #fbbf24;outline-offset:-3px";
+    if(kralMi(ref))box.style.cssText+=";outline:3px solid #fbbf24;outline-offset:-3px";
 
     const img=refPreview(ref);
     img.style.cursor="zoom-in";
@@ -1084,7 +1112,11 @@ function renderReferences(){
     const name=document.createElement("div");
     name.className="refName";
     setNameEl(name,ref.name);
-    if(ref.kral){const t=document.createElement("span");t.textContent=" 👑";name.appendChild(t);}
+    if(kralMi(ref)){const t=document.createElement("span");t.textContent=" 👑"+(kralYazi(ref)?" "+kralYazi(ref):"");name.appendChild(t);}
+    /* 8Ara-s85: alt bilgi — aralıklara göre otomatik skor */
+    const skorEl=document.createElement("div");skorEl.className="small";skorEl.style.cssText="margin-top:2px;color:#cbd5e1";
+    const sk=ref.skor||{},pu=ref.puan||{},ks=Object.keys(ARALIK_AD).filter(k=>(pu[k])||(sk[k]&&sk[k].t));
+    skorEl.textContent=ks.length?("⭐ "+ks.map(k=>ARALIK_AD[k]+": "+(pu[k]||0)+"/"+KRAL_PUAN+" puan"+(sk[k]&&sk[k].t?" ("+sk[k].d+"/"+sk[k].t+" tuttu)":"")).join(" • ")):"⭐ henüz puan yok";
 
     const del=document.createElement("button");
     del.className="refDelete";
@@ -1095,7 +1127,7 @@ function renderReferences(){
     kralBtn.textContent=ref.kral?"👑 Kral • değişmez (dokun = işareti kaldır)":"👑 Kral yap";
     kralBtn.onclick=()=>{ref.kral=!ref.kral;if(ref.kral)ref.kralTarih=new Date().toISOString();saveReferences();renderReferences();
       statusEl.textContent=ref.kral?("👑 "+ref.name+" kral formasyon ilan edildi (silinemez)."):("👑 işareti kaldırıldı: "+ref.name);};
-    if(ref.kral){del.style.display="none";}
+    if(kralMi(ref)){del.style.display="none";}
 
     /* 3 Kasım: tek formasyon silme de iki onaylı: 1) sağda "Emin misin?" 2) solda "Onaylıyor musun?" */
     const onay=document.createElement("div");
@@ -1129,6 +1161,7 @@ function renderReferences(){
 
     box.appendChild(img);
     box.appendChild(name);
+    box.appendChild(skorEl);
     box.appendChild(kralBtn);
     box.appendChild(del);
     box.appendChild(onay);
@@ -1220,7 +1253,7 @@ clearStep1.addEventListener("click",()=>{clearStep1.style.display="none";clearSt
 clearCancel.addEventListener("click",clearReset);
 clearStep2.addEventListener("click",()=>{
   clearReset();
-  references=references.filter(r=>r.kral); /* 8Ara-s84: 👑 kral formasyonlar "Tümünü sil"den korunur */
+  references=references.filter(r=>kralMi(r)); /* 8Ara-s84: 👑 kral formasyonlar "Tümünü sil"den korunur */
 
   saveReferences();
   referenceCache.clear();
@@ -4984,7 +5017,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s84";
+const HZ_SURUM="8Ara-s85";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6346,7 +6379,7 @@ function kirpSor(img){
       window.__sonTarama=null;
       window.__veriSiki=true; /* 8Ara-s73: sıkı mod (kanal payı %15, kanal içi %90) yalnız bu okuma için */
       try{await window.__fotoDosyaOku(await okuyucuGorseli(m));}finally{window.__veriSiki=false;}
-      const st=window.__sonTarama,son=m[m.length-1],bas={fiyat:son.c,saat:saat(son.t)+" mumu kapanışı",aralik:aralikAd(),kontrol:saat(son.t+6*aralikDk()*60000)};
+      const st=window.__sonTarama,son=m[m.length-1],bas={fiyat:son.c,t0:son.t,ar:ARALIK,iv:aralikDk(),saat:saat(son.t)+" mumu kapanışı",aralik:aralikAd(),kontrol:saat(son.t+6*aralikDk()*60000)};
       if(!st||!st.sonuc||!st.sonuc.length)return{coin,sym,ok:false,hata:(document.getElementById("status")||{}).textContent||"sonuç yok",mum:st?st.mum:0,n:m.length};
       /* 7Ara-s58: yalnız %20 kanal testi YAPILABİLEN formasyonlar değerlendirilir (az mum = değerlendirilemedi) */
       const deg=st.sonuc.filter(r=>r.k20&&!r.k20.az),gecen=deg.filter(r=>!r.k20.elendi&&r.skor>=VERI_MIN_ORAN).sort((a,b)=>b.skor-a.skor);
@@ -6395,7 +6428,7 @@ function kirpSor(img){
     ilk.forEach((r,i)=>{const y=yonu(r.ad),rk=y==="LO"?"#4ade80":y==="SH"?"#f87171":"#e5e7eb";
       const anahtar=k+'|'+r.coin+'|'+r.ad,acikK=ktKutAcik.has(anahtar);
       h+='<div style="padding:8px;border-radius:10px;background:#111827;margin-bottom:8px;border-left:5px solid '+rk+'">'
-        +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+((typeof window.__kutuphaneKral==="function"&&window.__kutuphaneKral(r.ad))?'👑 ':'')+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
+        +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+((typeof window.__kutuphaneKral==="function"&&window.__kutuphaneKral(r.ad,r.bas&&r.bas.ar))?'👑 ':'')+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
         +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>'
         +(r.k20.dzN?'<div class="small" style="font-weight:800;color:'+(r.k20.dizilim>=.8?'#4ade80':r.k20.dizilim>=.6?'#fbbf24':'#f87171')+'">🧩 dizilim %'+pctS(r.k20.dizilim)+' ('+r.k20.dzU+'/'+r.k20.dzN+' mum, sapma ≤%15)</div>':'')
         +'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
@@ -6460,9 +6493,10 @@ function kirpSor(img){
         const c=l[i];d.sonuc[c.s]="okunuyor";
         d.durum="🔭 "+(i+1)+"/"+l.length+" • "+c.taban+" okunuyor… • uyan: "+ktUyanlar(k).length;ktCiz();
         d.sonuc[c.s]=await coinOku(c.s,fut);
+        if(d.sonuc[c.s]&&d.sonuc[c.s].ok)takipEkle(d.sonuc[c.s],fut);
         await bekle(300);
       }
-      d.bitti=true;d.saat=saat(Date.now());
+      d.bitti=true;d.saat=saat(Date.now());takipKontrol();
       d.durum=(ktDur?"⏹ Durduruldu":"✅ "+(fut?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe"))+" bitti")+" • "+Object.keys(d.sonuc).length+" coin • "+Math.round((Date.now()-t0)/1000)+" sn • "+d.saat;
     }finally{window.__kirpAtla=false;taraniyor=false;ktTaranan=-1;ktAcik=k;ktCiz();
       const el=$("ktKademeler").querySelector('[data-k="'+k+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
@@ -6479,6 +6513,54 @@ function kirpSor(img){
     if(ktAcik>=FUT0&&!futListe[ktAcik-FUT0]){await futYukle();ktCiz();}
     else if(ktAcik>=0&&!tumListe){await listeYukle();ktCiz();}
   };
+  /* 8Ara-s85: 📒 otomatik takip — uyan her eşleşme kaydedilir; 5 mum dolunca 5. mum kapanışı Binance'ten çekilir,
+     doğru/yanlış formasyonun skoruna (aralık bazında) yazılır. Yön: kartta gösterilen hedef (▲/▼), yoksa LO/SH etiketi. */
+  const TAKIP_KEY="takipKayit";
+  let takip=[];try{takip=JSON.parse(localStorage.getItem(TAKIP_KEY)||"[]");if(!Array.isArray(takip))takip=[];}catch(e){takip=[];}
+  const takipKaydet=()=>{try{localStorage.setItem(TAKIP_KEY,JSON.stringify(takip.slice(-200)));}catch(e){}};
+  function takipEkle(r,fut){
+    if(!r||!r.bas||!r.bas.t0)return;
+    const yon=r.hedef?(r.hedef>0?1:-1):(yonu(r.ad)==="LO"?1:yonu(r.ad)==="SH"?-1:0);if(!yon)return;
+    const iv=r.bas.iv,ar=r.bas.ar,t0=r.bas.t0;
+    /* aynı coin+formasyon+aralık için 5 mum içinde ikinci kayıt açılmaz */
+    if(takip.some(x=>x.sym===r.sym&&x.ad===r.ad&&x.ar===ar&&Math.abs(x.t0-t0)<6*iv*60000))return;
+    const pu=typeof window.__formasyonPuanEkle==="function"?window.__formasyonPuanEkle(r.ad,ar):null;
+    takip.push({sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,durum:"bekliyor",zaman:Date.now(),puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
+    takipKaydet();takipCiz();
+  }
+  let takipCalisiyor=false;
+  async function takipKontrol(){
+    if(takipCalisiyor)return;takipCalisiyor=true;
+    try{
+      for(const x of takip.filter(x=>x.durum==="bekliyor")){
+        if(Date.now()<x.t0+6*x.iv*60000+15000)continue;
+        try{
+          const yol="klines?symbol="+x.sym+"&interval="+x.ar+"&startTime="+(x.t0+x.iv*60000)+"&limit=5";
+          const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);
+          if(!Array.isArray(veri)||veri.length<5)continue;
+          const c5=+veri[4][4],dogru=x.yon>0?c5>x.fiyat:c5<x.fiyat;
+          x.durum=dogru?"dogru":"yanlis";x.son=c5;x.degisim=(c5-x.fiyat)/x.fiyat*100;
+          const sk=typeof window.__formasyonSkorEkle==="function"?window.__formasyonSkorEkle(x.ad,x.ar,dogru):null;
+          if(sk){x.skor=sk.d+"/"+sk.t;}
+          takipKaydet();
+        }catch(e){}
+      }
+    }finally{takipCalisiyor=false;takipCiz();}
+  }
+  function takipCiz(){
+    const bek=takip.filter(x=>x.durum==="bekliyor"),bit=takip.filter(x=>x.durum!=="bekliyor").slice(-15).reverse();
+    const dg=takip.filter(x=>x.durum==="dogru").length,bt=takip.filter(x=>x.durum!=="bekliyor").length;
+    $("takipOzet").textContent="• "+bek.length+" bekliyor"+(bt?" • "+dg+"/"+bt+" doğru":"");
+    const satir=x=>{const yk=x.yon>0?"▲":"▼",ks=saat(x.t0+6*x.iv*60000);
+      return'<div style="padding:5px 0;border-bottom:1px solid #1f2937;font-size:13px"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • '+x.ad+' '+yk
+        +'<br><span class="small">'+fmt(x.fiyat)+' → '+(x.durum==="bekliyor"?('⏳ '+ks+'\'te kontrol'):(fmt(x.son)+' ('+(x.degisim>=0?'+':'')+x.degisim.toFixed(2)+'%) '+(x.durum==="dogru"?'✅':'❌')+(x.skor?' • tuttu '+x.skor:'')))+(x.puan?' • ⭐ '+x.puan+'/10':'')+(x.kral?' • 👑 KRAL oldu!':'')+'</span></div>';};
+    $("takipIcerik").innerHTML=(bek.length?'<div style="font-weight:800">⏳ Bekleyenler</div>'+bek.map(satir).join(""):'')
+      +(bit.length?'<div style="font-weight:800;margin-top:6px">📋 Sonuçlananlar (son 15)</div>'+bit.map(satir).join(""):'')
+      +(!takip.length?'<div class="small">Henüz kayıt yok. Taramada uyan her eşleşme buraya otomatik girer, formasyona ⭐ puan yazılır; 5 mum dolunca tutup tutmadığı da kendiliğinden yazılır.</div>':'')
+      +'<div class="small" style="margin-top:6px;color:#9ca3af">Kontrol sayfa açıkken dakikada bir yapılır; sayfa kapalıysa açıldığında yapılır. Her yakalama formasyona o aralıkta +1 ⭐ puan; 10 puan → o aralık için otomatik 👑. Aynı coin aynı formasyonla 5 mum içinde tekrar yakalanırsa puan verilmez.</div>';
+  }
+  $("takipBaslik").onclick=()=>{const ic=$("takipIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("takipOk").textContent=ac?"▴":"▾";if(ac)takipKontrol();};
+  takipCiz();setTimeout(takipKontrol,3000);setInterval(()=>{if(takip.some(x=>x.durum==="bekliyor"))takipKontrol();},60000);
   /* 8Ara-s80: aralık seçici */
   function aralikCiz(){$("aralikSec").innerHTML=ARALIKLAR.map(([a,ad])=>'<button data-ar="'+a+'" style="margin:0;padding:8px 2px;font-size:15px;background:'+(a===ARALIK?'#0e7490':'#374151')+'">'+ad+'</button>').join("");}
   $("aralikSec").onclick=e=>{const b=e.target.closest("[data-ar]");if(!b||taraniyor)return;ARALIK=b.dataset.ar;try{localStorage.setItem("veriAralik",ARALIK);}catch(_){}
