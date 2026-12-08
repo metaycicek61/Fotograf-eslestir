@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s80</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s81</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -380,7 +380,7 @@ html,body{overflow-x:hidden;max-width:100%}
     <!-- 8Ara-s63: 🔭 Kütüphane Tarayıcı — Veri'nin hemen altında 5 kademe; dokun → coin listesi + Tara -->
     <!-- 8Ara-s80: zaman aralığı seçimi (Binance aralıkları: 5 / 15 / 30 dk) -->
     <div style="margin-top:6px;font-weight:800">⏱️ Mum aralığı</div>
-    <div id="aralikSec" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px"></div>
+    <div id="aralikSec" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px"></div>
     <div id="ktKademeler" style="margin-top:4px"></div>
     <div style="height:1px;background:#374151;margin:14px 0 4px"></div>
     <!-- 8Ara-s64: sabit "Seçili: BTCUSDT" bölümü kaldırıldı; büyük grafik + son 6 mum yalnız listede bir coin satırına dokununca açılır -->
@@ -4972,7 +4972,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s80";
+const HZ_SURUM="8Ara-s81";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -5898,7 +5898,7 @@ const SON_BOLUM_ESIK=.85;
    Yalnız window.__veriSiki açıkken (Veri taraması sırasında) uygulanır; kamera / Fotoğraf Oku eski ayarla (%20, %80) çalışır. */
 const SIKI_PAY=.15,SIKI_ESIK=.9;
 const DIZILIM_SAPMA=.15; /* 8Ara-s74: mum başına en fazla %15 konum sapması */
-const DIZILIM_ESIK=.75; /* 8Ara-s75 (kullanıcı): Veri taramasında (sıkı mod) dizilim eşiği; 8Ara-s78: %80 → %75 (biraz esnetildi) */
+const DIZILIM_ESIK=.77; /* 8Ara-s81: %75 → %77 */ // /* 8Ara-s75 (kullanıcı): Veri taramasında (sıkı mod) dizilim eşiği; 8Ara-s78: %80 → %75 (biraz esnetildi) */
 function sonBolumBas(H,n){
   const son=H.kanallar.reduce((a,k)=>k.mumlar[1]>a.mumlar[1]?k:a,H.kanallar[0]);
   let L=n-son.mumlar[0]+1;
@@ -6170,7 +6170,7 @@ function kirpSor(img){
 (function(){
   const $=id=>document.getElementById(id);
   /* 8Ara-s80: mum aralığı seçilebilir (5m / 15m / 30m); seçim telefonda hatırlanır */
-  const ARALIKLAR=[["5m","5 dk",5],["15m","15 dk",15],["30m","30 dk",30]],ADET=33;
+  const ARALIKLAR=[["1m","1 dk",1],["3m","3 dk",3],["5m","5 dk",5],["15m","15 dk",15],["30m","30 dk",30]],ADET=33;
   let ARALIK="15m";try{const a=localStorage.getItem("veriAralik");if(ARALIKLAR.some(x=>x[0]===a))ARALIK=a;}catch(e){}
   const aralikAd=()=>ARALIKLAR.find(x=>x[0]===ARALIK)[1],aralikDk=()=>ARALIKLAR.find(x=>x[0]===ARALIK)[2];
   const KAYNAKLAR=["https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com"];
@@ -6412,7 +6412,7 @@ function kirpSor(img){
         if(kul)h+='<button data-ekle="'+(k-KADEME_SAYI)+'" style="background:#0e7490;font-size:15px">➕ Bu tabloya coin ekle</button>';
         if(l.length)h+='<button data-tara="'+k+'" style="background:#7c3aed;font-size:18px"'+(ktTaranan>=0?' disabled':'')+'>🔭 '+(fut?(k===FUT0?'Yükselenleri tara':'Düşenleri tara'):(k+1)+(kul?'. tabloyu tara':'. kademeyi tara'))+'</button>'
           +(tar?'<button data-dur="1" style="background:#b91c1c;font-size:16px">⏹ Durdur</button>':'')
-          +'<div class="small" style="margin-top:4px;color:#9ca3af">Sıkı mod: kanal payı %15 • kanal içi en az %90 • son bölüm %85 • dizilim en az %75 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'</div>'
+          +'<div class="small" style="margin-top:4px;color:#9ca3af">Sıkı mod: kanal payı %15 • kanal içi en az %90 • son bölüm %85 • dizilim en az %77 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'</div>'
           +'<div style="margin-top:6px;font-weight:800">'+d.durum+'</div>'
           +'<div>'+ktSonucHtml(k)+'</div></div>';
       }
@@ -6464,7 +6464,7 @@ function kirpSor(img){
     else if(ktAcik>=0&&!tumListe){await listeYukle();ktCiz();}
   };
   /* 8Ara-s80: aralık seçici */
-  function aralikCiz(){$("aralikSec").innerHTML=ARALIKLAR.map(([a,ad])=>'<button data-ar="'+a+'" style="margin:0;padding:8px 2px;font-size:16px;background:'+(a===ARALIK?'#0e7490':'#374151')+'">'+ad+'</button>').join("");}
+  function aralikCiz(){$("aralikSec").innerHTML=ARALIKLAR.map(([a,ad])=>'<button data-ar="'+a+'" style="margin:0;padding:8px 2px;font-size:15px;background:'+(a===ARALIK?'#0e7490':'#374151')+'">'+ad+'</button>').join("");}
   $("aralikSec").onclick=e=>{const b=e.target.closest("[data-ar]");if(!b||taraniyor)return;ARALIK=b.dataset.ar;try{localStorage.setItem("veriAralik",ARALIK);}catch(_){}
     aralikCiz();kt.forEach(d=>{d.sonuc={};d.durum="";d.bitti=false;});ktCiz();
     if(secili&&$("veriBuyuk").style.display!=="none"){$("veriSecili").textContent="📈 "+secili.replace(/USDT$/,"")+" • "+aralikAd();mumCek();}};
