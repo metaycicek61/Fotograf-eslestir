@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s88</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s89</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -1106,6 +1106,8 @@ window.refPreview=refPreview;
 /* 8Ara-s85: 📊 otomatik skor — ref.skor = {"15m":{t:takip,d:doğru}}, ref.kralAralik = {"15m":true} (7 takipte ≥%70 → otomatik 👑) */
 const ARALIK_AD={"1m":"1 dk","3m":"3 dk","5m":"5 dk","15m":"15 dk","30m":"30 dk"};
 const KRAL_PUAN=10; /* 8Ara-s85 (kullanıcı): aynı aralıkta her yakalama +1 puan; 10 puan → o aralık için 👑 */
+/* 8Ara-s89 (kullanıcı): formasyon skoru = tüm aralıklarda "tuttu" sayısı + kullanıcının elle eklediği; kartta "+N" düğmesi, her dokunuş +1, 10 → 👑 */
+function formSkor(ref){const sk=ref&&ref.skor||{};return Object.keys(sk).reduce((t,k)=>t+((sk[k]&&sk[k].d)||0),0)+((ref&&ref.elleSkor)||0);}
 function kralMi(ref){return !!(ref&&(ref.kral||(ref.kralAralik&&Object.keys(ref.kralAralik).length)));}
 function kralYazi(ref){const a=ref.kralAralik?Object.keys(ref.kralAralik).map(k=>ARALIK_AD[k]||k):[];return a.length?a.join(", "):"";}
 function renderReferences(){
@@ -1119,7 +1121,7 @@ function renderReferences(){
   }
 
   /* 8Ara-s84: 👑 kral formasyonlar listenin en üstünde (yalnız gösterim sırası; kayıt sırası değişmez) */
-  references.slice().sort((a,b)=>(kralMi(b)?1:0)-(kralMi(a)?1:0)).forEach((ref,index)=>{
+  references.slice().sort((a,b)=>((kralMi(b)?1:0)-(kralMi(a)?1:0))||(formSkor(b)-formSkor(a))).forEach((ref,index)=>{
 
     const box=document.createElement("div");
     box.className="ref";box.dataset.ad=ref.name;
@@ -1137,6 +1139,22 @@ function renderReferences(){
     const skorEl=document.createElement("div");skorEl.className="small";skorEl.style.cssText="margin-top:2px;color:#cbd5e1";
     const sk=ref.skor||{},pu=ref.puan||{},ks=Object.keys(ARALIK_AD).filter(k=>(pu[k])||(sk[k]&&sk[k].t));
     skorEl.textContent=ks.length?("⭐ "+ks.map(k=>ARALIK_AD[k]+": "+(pu[k]||0)+"/"+KRAL_PUAN+" puan"+(sk[k]&&sk[k].t?" ("+sk[k].d+"/"+sk[k].t+" tuttu)":"")).join(" • ")):"⭐ henüz puan yok";
+
+    /* 8Ara-s89: ➕ skor düğmesi — dokun: +1 (10 olunca 👑 kral); küçük "−" yanlış dokunuşu geri alır */
+    const skorSat=document.createElement("div");skorSat.style.cssText="display:flex;gap:4px;margin-top:4px";
+    const fs=formSkor(ref);
+    const artBtn=document.createElement("button");
+    artBtn.style.cssText="flex:1;margin:0;padding:7px 4px;font-size:15px;font-weight:800;background:"+(fs>=KRAL_PUAN?"#92400e":fs?"#065f46":"#374151");
+    artBtn.textContent="+"+fs+(fs>=KRAL_PUAN?" 👑":" / "+KRAL_PUAN);
+    artBtn.onclick=()=>{ref.elleSkor=(ref.elleSkor||0)+1;const y=formSkor(ref);
+      if(y>=KRAL_PUAN&&!ref.kral){ref.kral=true;ref.kralTarih=new Date().toISOString();statusEl.textContent="👑 "+ref.name+" +"+y+" → KRAL formasyon oldu!";}
+      else statusEl.textContent="⭐ "+ref.name+" → +"+y;
+      saveReferences();renderReferences();if(window.__kutuphaneGoster)window.__kutuphaneGoster(ref.name);};
+    const eksBtn=document.createElement("button");
+    eksBtn.style.cssText="width:44px;margin:0;padding:7px 4px;font-size:15px;background:#4b5563";eksBtn.textContent="−";
+    eksBtn.onclick=()=>{if(!((ref.elleSkor||0)>0)){statusEl.textContent="Geri alınacak elle eklenmiş puan yok.";return;}
+      ref.elleSkor--;saveReferences();renderReferences();statusEl.textContent="↶ "+ref.name+" → +"+formSkor(ref);};
+    skorSat.appendChild(artBtn);skorSat.appendChild(eksBtn);
 
     const del=document.createElement("button");
     del.className="refDelete";
@@ -1181,7 +1199,7 @@ function renderReferences(){
 
     box.appendChild(img);
     box.appendChild(name);
-    box.appendChild(skorEl);
+    box.appendChild(skorEl);box.appendChild(skorSat);
     box.appendChild(kralBtn);
     box.appendChild(del);
     box.appendChild(onay);
@@ -5037,7 +5055,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s88";
+const HZ_SURUM="8Ara-s89";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
