@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s83</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s84</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -895,6 +895,7 @@ const clearBtn=document.getElementById("clearBtn");
 let references=loadReferences();
 updateReferenceCounts();
 /* 8Ara-s68: yalnız GÖSTERİM — kütüphane kartındaki görselin aynısını Veri sonuçlarına verir (okumaya dokunmaz) */
+window.__kutuphaneKral=ad=>{const r=references.find(x=>x.name===ad);return !!(r&&r.kral);};
 window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r?refPreview(r):null;};
 /* 8Ara-s79: 💾 kütüphane yedeği — formasyon kayıtları (görsel, kanallar, hedef, adlar) tek JSON dosyası.
    Okuma/eşleştirme koduna dokunmaz; yalnız kayıtları dışa verir ve aynı biçimde geri ekler. */
@@ -1069,10 +1070,12 @@ function renderReferences(){
     return;
   }
 
-  references.forEach((ref,index)=>{
+  /* 8Ara-s84: 👑 kral formasyonlar listenin en üstünde (yalnız gösterim sırası; kayıt sırası değişmez) */
+  references.slice().sort((a,b)=>(b.kral?1:0)-(a.kral?1:0)).forEach((ref,index)=>{
 
     const box=document.createElement("div");
     box.className="ref";
+    if(ref.kral)box.style.cssText+=";outline:3px solid #fbbf24;outline-offset:-3px";
 
     const img=refPreview(ref);
     img.style.cursor="zoom-in";
@@ -1081,10 +1084,18 @@ function renderReferences(){
     const name=document.createElement("div");
     name.className="refName";
     setNameEl(name,ref.name);
+    if(ref.kral){const t=document.createElement("span");t.textContent=" 👑";name.appendChild(t);}
 
     const del=document.createElement("button");
     del.className="refDelete";
     del.textContent="Sil";
+    /* 8Ara-s84: 👑 KRAL — kullanıcı işaretler; kral formasyon silinemez (önce işaret kaldırılır) */
+    const kralBtn=document.createElement("button");
+    kralBtn.style.cssText="width:100%;margin:4px 0 0;padding:6px 4px;font-size:12px;background:"+(ref.kral?"#92400e":"#374151");
+    kralBtn.textContent=ref.kral?"👑 Kral • değişmez (dokun = işareti kaldır)":"👑 Kral yap";
+    kralBtn.onclick=()=>{ref.kral=!ref.kral;if(ref.kral)ref.kralTarih=new Date().toISOString();saveReferences();renderReferences();
+      statusEl.textContent=ref.kral?("👑 "+ref.name+" kral formasyon ilan edildi (silinemez)."):("👑 işareti kaldırıldı: "+ref.name);};
+    if(ref.kral){del.style.display="none";}
 
     /* 3 Kasım: tek formasyon silme de iki onaylı: 1) sağda "Emin misin?" 2) solda "Onaylıyor musun?" */
     const onay=document.createElement("div");
@@ -1118,6 +1129,7 @@ function renderReferences(){
 
     box.appendChild(img);
     box.appendChild(name);
+    box.appendChild(kralBtn);
     box.appendChild(del);
     box.appendChild(onay);
     box.appendChild(vz);
@@ -1208,7 +1220,7 @@ clearStep1.addEventListener("click",()=>{clearStep1.style.display="none";clearSt
 clearCancel.addEventListener("click",clearReset);
 clearStep2.addEventListener("click",()=>{
   clearReset();
-  references=[];
+  references=references.filter(r=>r.kral); /* 8Ara-s84: 👑 kral formasyonlar "Tümünü sil"den korunur */
 
   saveReferences();
   referenceCache.clear();
@@ -1216,7 +1228,7 @@ clearStep2.addEventListener("click",()=>{
 
   bestResult.style.display="none";
   topMatches.textContent="Henüz tarama yapılmadı.";
-  statusEl.textContent="Referans kütüphanesi temizlendi.";
+  statusEl.textContent="Referans kütüphanesi temizlendi."+(references.length?" 👑 "+references.length+" kral formasyon korundu.":"");
 });
 
 function compressImage(file){
@@ -4972,7 +4984,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s83";
+const HZ_SURUM="8Ara-s84";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6383,7 +6395,7 @@ function kirpSor(img){
     ilk.forEach((r,i)=>{const y=yonu(r.ad),rk=y==="LO"?"#4ade80":y==="SH"?"#f87171":"#e5e7eb";
       const anahtar=k+'|'+r.coin+'|'+r.ad,acikK=ktKutAcik.has(anahtar);
       h+='<div style="padding:8px;border-radius:10px;background:#111827;margin-bottom:8px;border-left:5px solid '+rk+'">'
-        +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
+        +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+((typeof window.__kutuphaneKral==="function"&&window.__kutuphaneKral(r.ad))?'👑 ':'')+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
         +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>'
         +(r.k20.dzN?'<div class="small" style="font-weight:800;color:'+(r.k20.dizilim>=.8?'#4ade80':r.k20.dizilim>=.6?'#fbbf24':'#f87171')+'">🧩 dizilim %'+pctS(r.k20.dizilim)+' ('+r.k20.dzU+'/'+r.k20.dzN+' mum, sapma ≤%15)</div>':'')
         +'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
