@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s85</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s86</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -898,6 +898,18 @@ const clearBtn=document.getElementById("clearBtn");
 let references=loadReferences();
 updateReferenceCounts();
 /* 8Ara-s68: yalnız GÖSTERİM — kütüphane kartındaki görselin aynısını Veri sonuçlarına verir (okumaya dokunmaz) */
+/* 8Ara-s86: sonuç kartından kütüphanedeki kayda git (kütüphaneyi aç, karta kaydır, sarıyla vurgula) / büyük aç */
+window.__kutuphaneGoster=ad=>{
+  const d=document.getElementById("kutDugmeler"),l=document.getElementById("kutListe");
+  if(d&&d.style.display==="none"){d.style.display="block";const o=document.getElementById("kutOk");if(o)o.textContent="▴";}
+  if(l)l.style.display="block";
+  const box=[...document.querySelectorAll("#refs .ref")].find(b=>b.dataset.ad===ad);
+  if(!box)return false;
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+  const eski=box.style.boxShadow;box.style.boxShadow="0 0 0 4px #22d3ee";setTimeout(()=>{box.style.boxShadow=eski;},4000);
+  return true;
+};
+window.__kutuphaneZoom=ad=>{const r=references.find(x=>x.name===ad);if(r)openZoom(r);};
 window.__kutuphaneKral=(ad,aralik)=>{const r=references.find(x=>x.name===ad);return !!(r&&(r.kral||(aralik&&r.kralAralik&&r.kralAralik[aralik])));};
 /* 8Ara-s85: otomatik takip sonucu formasyonun skoruna yazılır; 7 takipte ≥%70 doğru → o aralık için otomatik 👑 */
 window.__formasyonSkorEkle=(ad,aralik,dogru)=>{
@@ -1102,7 +1114,7 @@ function renderReferences(){
   references.slice().sort((a,b)=>(kralMi(b)?1:0)-(kralMi(a)?1:0)).forEach((ref,index)=>{
 
     const box=document.createElement("div");
-    box.className="ref";
+    box.className="ref";box.dataset.ad=ref.name;
     if(kralMi(ref))box.style.cssText+=";outline:3px solid #fbbf24;outline-offset:-3px";
 
     const img=refPreview(ref);
@@ -5017,7 +5029,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s85";
+const HZ_SURUM="8Ara-s86";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6434,7 +6446,9 @@ function kirpSor(img){
         +'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
         +'<div class="small" style="color:#a5b4fc">'+(acikK?'▾ Kütüphane görseli açık (formasyon adına dokun = kapat)':'📚 Formasyon adına dokun = kütüphanedeki görseli yanında gör')+'</div>'
         +'<canvas data-ktg="'+k+'-'+i+'" style="width:100%;margin-top:6px;border-radius:8px;background:#fff"></canvas>'
-        +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div><div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div></div>':'')
+        +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div><div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div>'
+          +'<div style="display:flex;gap:6px;margin-top:6px"><button data-kgit="'+r.ad.replace(/"/g,'&quot;')+'" style="margin:0;padding:8px 4px;font-size:13px;background:#0e7490">📚 Kütüphanede göster</button>'
+          +'<button data-kzoom="'+r.ad.replace(/"/g,'&quot;')+'" style="margin:0;padding:8px 4px;font-size:13px;background:#374151">🔍 Büyük aç</button></div></div>':'')
         +'</div>';});
     if(uyan.length>KT_GOSTER)h+='<div class="small">+'+(uyan.length-KT_GOSTER)+' coin daha uydu (daha düşük oran)</div>';
     return h;
@@ -6504,6 +6518,8 @@ function kirpSor(img){
   $("ktKademeler").onclick=async e=>{
     if(e.target.closest("[data-dur]")){ktDur=true;if(ktTaranan>=0){kt[ktTaranan].durum="⏹ Durduruluyor (bu coin bitince)…";ktCiz();}return;}
     const t=e.target.closest("[data-tara]");if(t){ktTara(+t.dataset.tara);return;}
+    const kg=e.target.closest("[data-kgit]");if(kg){if(!window.__kutuphaneGoster||!window.__kutuphaneGoster(kg.dataset.kgit))kg.textContent="Bulunamadı";return;}
+    const kz=e.target.closest("[data-kzoom]");if(kz){if(window.__kutuphaneZoom)window.__kutuphaneZoom(kz.dataset.kzoom);return;}
     const kb=e.target.closest("[data-kut]");if(kb){const a=kb.dataset.kut;if(ktKutAcik.has(a))ktKutAcik.delete(a);else ktKutAcik.add(a);ktCiz();return;}
     const gr=e.target.closest("[data-gr]");if(gr&&!e.target.closest("[data-cikar]")){const[sy,f]=gr.dataset.gr.split("|");sec(sy,f==="1");return;}
     const cx=e.target.closest("[data-cikar]");if(cx){if(taraniyor)return;const[ti,sy]=cx.dataset.cikar.split("|"),tb=tablolar[+ti],j=tb.indexOf(sy);if(j>=0)tb.splice(j,1);tabloKaydet();ktCiz();if(tumListe)listeCiz();hedefCiz();return;}
