@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s86</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s87</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5029,7 +5029,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s86";
+const HZ_SURUM="8Ara-s87";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6555,9 +6555,12 @@ function kirpSor(img){
           const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);
           if(!Array.isArray(veri)||veri.length<5)continue;
           const c5=+veri[4][4],dogru=x.yon>0?c5>x.fiyat:c5<x.fiyat;
-          x.durum=dogru?"dogru":"yanlis";x.son=c5;x.degisim=(c5-x.fiyat)/x.fiyat*100;
-          const sk=typeof window.__formasyonSkorEkle==="function"?window.__formasyonSkorEkle(x.ad,x.ar,dogru):null;
-          if(sk){x.skor=sk.d+"/"+sk.t;}
+          x.son=c5;x.degisim=(c5-x.fiyat)/x.fiyat*100;
+          /* 8Ara-s87 (kullanıcı ölçüsü: bulunduğu fiyattan beklenen yöne gitti mi?) — %0,05'ten az fark = ➖ yatay, skora sayılmaz */
+          if(Math.abs(x.degisim)<0.05){x.durum="yatay";}
+          else{x.durum=dogru?"dogru":"yanlis";
+            const sk=typeof window.__formasyonSkorEkle==="function"?window.__formasyonSkorEkle(x.ad,x.ar,dogru):null;
+            if(sk){x.skor=sk.d+"/"+sk.t;}}
           takipKaydet();
         }catch(e){}
       }
@@ -6565,11 +6568,11 @@ function kirpSor(img){
   }
   function takipCiz(){
     const bek=takip.filter(x=>x.durum==="bekliyor"),bit=takip.filter(x=>x.durum!=="bekliyor").slice(-15).reverse();
-    const dg=takip.filter(x=>x.durum==="dogru").length,bt=takip.filter(x=>x.durum!=="bekliyor").length;
+    const dg=takip.filter(x=>x.durum==="dogru").length,bt=takip.filter(x=>x.durum==="dogru"||x.durum==="yanlis").length;
     $("takipOzet").textContent="• "+bek.length+" bekliyor"+(bt?" • "+dg+"/"+bt+" doğru":"");
     const satir=x=>{const yk=x.yon>0?"▲":"▼",ks=saat(x.t0+6*x.iv*60000);
       return'<div style="padding:5px 0;border-bottom:1px solid #1f2937;font-size:13px"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • '+x.ad+' '+yk
-        +'<br><span class="small">'+fmt(x.fiyat)+' → '+(x.durum==="bekliyor"?('⏳ '+ks+'\'te kontrol'):(fmt(x.son)+' ('+(x.degisim>=0?'+':'')+x.degisim.toFixed(2)+'%) '+(x.durum==="dogru"?'✅':'❌')+(x.skor?' • tuttu '+x.skor:'')))+(x.puan?' • ⭐ '+x.puan+'/10':'')+(x.kral?' • 👑 KRAL oldu!':'')+'</span></div>';};
+        +'<br><span class="small">'+fmt(x.fiyat)+' → '+(x.durum==="bekliyor"?('⏳ '+ks+'\'te kontrol'):(fmt(x.son)+' ('+(x.degisim>=0?'+':'')+x.degisim.toFixed(2)+'%) '+(x.durum==="dogru"?'✅':x.durum==="yatay"?'➖ yatay':'❌')+(x.skor?' • tuttu '+x.skor:'')))+(x.puan?' • ⭐ '+x.puan+'/10':'')+(x.kral?' • 👑 KRAL oldu!':'')+'</span></div>';};
     $("takipIcerik").innerHTML=(bek.length?'<div style="font-weight:800">⏳ Bekleyenler</div>'+bek.map(satir).join(""):'')
       +(bit.length?'<div style="font-weight:800;margin-top:6px">📋 Sonuçlananlar (son 15)</div>'+bit.map(satir).join(""):'')
       +(!takip.length?'<div class="small">Henüz kayıt yok. Taramada uyan her eşleşme buraya otomatik girer, formasyona ⭐ puan yazılır; 5 mum dolunca tutup tutmadığı da kendiliğinden yazılır.</div>':'')
