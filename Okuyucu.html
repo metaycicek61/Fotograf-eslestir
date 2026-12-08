@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s75</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s76</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -4921,7 +4921,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s75";
+const HZ_SURUM="8Ara-s76";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6131,9 +6131,11 @@ function kirpSor(img){
     if(a>=1)return v.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:4});
     return v.toLocaleString("tr-TR",{maximumSignificantDigits:4});};
   const saat=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
-  async function getir(yol,zaman){
+  /* 8Ara-s76: Futures (USDⓈ-M vadeli) herkese açık piyasa verisi */
+  const FKAYNAKLAR=["https://fapi.binance.com","https://fapi1.binance.com","https://fapi2.binance.com"];
+  async function getir(yol,zaman,kaynaklar){
     const hatalar=[];
-    for(const k of KAYNAKLAR){
+    for(const k of (kaynaklar||KAYNAKLAR)){
       const ac=new AbortController(),zt=setTimeout(()=>ac.abort(),zaman||8000);
       try{const r=await fetch(k+yol,{cache:"no-store",signal:ac.signal});if(!r.ok)throw new Error("HTTP "+r.status);
         return {veri:await r.json(),kaynak:k.replace("https://","")};}
@@ -6199,11 +6201,13 @@ function kirpSor(img){
   const onbellek={};
   const HAVUZ=81; /* 7Ara-s58: tarama havuzu 80 mum (en uzun formasyon 76; okuyucu 85'e kadar hatasız). 8Ara-s60: 81 çekilir, açık (kapanmamış) son mum atılır → 80 kapanmış mum */
   const kapanmis=m=>m.filter(k=>Date.now()>k.kapanis).slice(-80);
-  async function mumlar(sym,taze){
-    if(!taze&&onbellek[sym]&&Date.now()-onbellek[sym].zaman<60000)return onbellek[sym].m;
-    const {veri}=await getir("/api/v3/klines?symbol="+sym+"&interval="+ARALIK+"&limit="+HAVUZ);
+  async function mumlar(sym,taze,fut){
+    const ak=(fut?"F:":"")+sym;
+    if(!taze&&onbellek[ak]&&Date.now()-onbellek[ak].zaman<60000)return onbellek[ak].m;
+    const {veri}=fut?await getir("/fapi/v1/klines?symbol="+sym+"&interval="+ARALIK+"&limit="+HAVUZ,8000,FKAYNAKLAR)
+                    :await getir("/api/v3/klines?symbol="+sym+"&interval="+ARALIK+"&limit="+HAVUZ);
     const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]}));
-    onbellek[sym]={m,zaman:Date.now()};return m;
+    onbellek[ak]={m,zaman:Date.now()};return m;
   }
   function tikla(sym){
     const t=tablolar[hedef],i=t.indexOf(sym);
@@ -6266,10 +6270,10 @@ function kirpSor(img){
   /* 8Ara-s71 (kullanıcı): Veri taramasında en düşük eşleşme oranı %75 — altı gösterilmez (kamera etkilenmez) */
   const VERI_MIN_ORAN=.75;
   /* 8Ara-s61: tek coin okuma (Seçilenleri Tara ve Kütüphane Tarayıcı ortak kullanır; okuyucuya aynı yoldan gider) */
-  async function coinOku(sym){
+  async function coinOku(sym,fut){
     const coin=sym.replace(/USDT$/,"");
     try{
-      const m=kapanmis(await mumlar(sym,true)); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
+      const m=kapanmis(await mumlar(sym,true,fut)); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
       window.__sonTarama=null;
       window.__veriSiki=true; /* 8Ara-s73: sıkı mod (kanal payı %15, kanal içi %90) yalnız bu okuma için */
       try{await window.__fotoDosyaOku(await okuyucuGorseli(m));}finally{window.__veriSiki=false;}
@@ -6287,10 +6291,23 @@ function kirpSor(img){
   /* 8Ara-s63: 🔭 Kütüphane Tarayıcı — Veri'nin hemen altında 5 kademe (açılır satır).
      Kademeye dokun → coin listesi + Tara açılır. Her kademenin sonucu AYRI saklanır;
      1. kademe bitince 2. ve 3. taranır, öncekilerin sonucu kaybolmaz. Elenenler gösterilmez. */
-  const KADEME=20,KADEME_SAYI=5,KT_GOSTER=5,KT_TOPLAM=KADEME_SAYI+3; /* 8Ara-s66: 6.–8. satır = kullanıcı tabloları */
+  const KADEME=20,KADEME_SAYI=5,KT_GOSTER=5,KT_TOPLAM=KADEME_SAYI+3+2; /* 8Ara-s66: 5–7 = kullanıcı tabloları; 8Ara-s76: 8 = Futures yükselenler, 9 = Futures düşenler */
+  const FUT0=KADEME_SAYI+3,KT_SIRA=[0,1,2,3,4,FUT0,FUT0+1,5,6,7];
+  const futListe=[null,null];let futHata="",futYukleniyor=false;
+  async function futYukle(){
+    if(futYukleniyor)return;futYukleniyor=true;futHata="";
+    try{const {veri}=await getir("/fapi/v1/ticker/24hr",15000,FKAYNAKLAR);
+      const l=veri.filter(t=>/^[A-Z0-9]+USDT$/.test(t.symbol)&&+t.quoteVolume>=FUT_MIN_HACIM).map(t=>({s:t.symbol,taban:t.symbol.slice(0,-4),deg:+t.priceChangePercent,hacim:+t.quoteVolume}))
+        .filter(c=>!STABIL.has(c.taban)&&!kriptoDegil(c)&&!(c.taban.length>=3&&HISSE.has(c.taban))); /* Futures'ta hisse kontratları "B"siz (TSLA…) */
+      futListe[0]=l.filter(c=>c.deg>0).sort((a,b)=>b.deg-a.deg).slice(0,KADEME);
+      futListe[1]=l.filter(c=>c.deg<0).sort((a,b)=>a.deg-b.deg).slice(0,KADEME);
+    }catch(e){futHata="❌ Futures verisine ulaşılamadı: "+((e.hatalar||[e.message]).join(" • "));}
+    finally{futYukleniyor=false;}
+  }
+  const FUT_MIN_HACIM=1e6; /* 24 sa hacmi 1 milyon USDT altı (çok sığ) kontratlar listeye girmez */
   const kt=Array.from({length:KT_TOPLAM},()=>({sonuc:{},durum:"",bitti:false,saat:""}));
   let ktAcik=-1,ktTaranan=-1,ktDur=false;const ktKutAcik=new Set(); /* 8Ara-s68: kütüphane görseli açık olan sonuçlar */
-  function ktCoinler(k){if(k>=KADEME_SAYI)return tablolar[k-KADEME_SAYI].map(s=>({s,taban:s.replace(/USDT$/,"")}));return tumListe?tumListe.slice(k*KADEME,(k+1)*KADEME):[];}
+  function ktCoinler(k){if(k>=FUT0)return futListe[k-FUT0]||[];if(k>=KADEME_SAYI)return tablolar[k-KADEME_SAYI].map(s=>({s,taban:s.replace(/USDT$/,"")}));return tumListe?tumListe.slice(k*KADEME,(k+1)*KADEME):[];}
   function ktUyanlar(k){return Object.values(kt[k].sonuc).filter(r=>r&&r.ok).sort((a,b)=>b.skor-a.skor);}
   function ktSonucHtml(k){
     const uyan=ktUyanlar(k),ilk=uyan.slice(0,KT_GOSTER),madalya=["🥇","🥈","🥉","4.","5."],bitti=kt[k].bitti;
@@ -6313,11 +6330,12 @@ function kirpSor(img){
   }
   function ktCiz(){
     const el=$("ktKademeler");if(!el)return;
-    el.innerHTML=Array.from({length:KT_TOPLAM},(_,k)=>{
-      const kul=k>=KADEME_SAYI,etiket=kul?((k+1)+'. tablo <span style="font-weight:600;color:#9ca3af">• '+tablolar[k-KADEME_SAYI].length+'/'+TABLO_MAX+' coin</span>'):((k+1)+'. kademe <span style="font-weight:600;color:#9ca3af">• '+(k*KADEME+1)+'–'+((k+1)*KADEME)+'</span>');
+    el.innerHTML=KT_SIRA.map(k=>{
+      const fut=k>=FUT0,kul=k>=KADEME_SAYI&&!fut,etiket=fut?((k===FUT0?'📈 Futures yükselenler':'📉 Futures düşenler')+' <span style="font-weight:600;color:#9ca3af">• ilk 20</span>'):kul?((k+1)+'. tablo <span style="font-weight:600;color:#9ca3af">• '+tablolar[k-KADEME_SAYI].length+'/'+TABLO_MAX+' coin</span>'):((k+1)+'. kademe <span style="font-weight:600;color:#9ca3af">• '+(k*KADEME+1)+'–'+((k+1)*KADEME)+'</span>');
       const acik=k===ktAcik,d=kt[k],uyanN=ktUyanlar(k).length,tar=k===ktTaranan;
       const ozet=tar?'🧠 taranıyor…':d.bitti?('✅ '+d.saat+' • '+uyanN+' uyan'):'';
-      let h=(k===KADEME_SAYI?'<div style="margin:12px 0 2px;font-weight:800;color:#22d3ee">⭐ Benim tablolarım</div>':'')+'<div style="margin-top:6px;border-radius:12px;border:1px solid '+(acik?'#7c3aed':'#374151')+';background:#0b1220;overflow:hidden">'
+      let h=(k===KADEME_SAYI?'<div style="margin:12px 0 2px;font-weight:800;color:#22d3ee">⭐ Benim tablolarım</div>':'')
+        +(k===FUT0?'<div style="margin:12px 0 2px;font-weight:800;color:#fbbf24">⚡ Futures (vadeli, 24 sa değişime göre)</div>':'')+'<div style="margin-top:6px;border-radius:12px;border:1px solid '+(acik?'#7c3aed':'#374151')+';background:#0b1220;overflow:hidden">'
         +'<div data-k="'+k+'" style="display:flex;justify-content:space-between;align-items:center;padding:12px;cursor:pointer;background:'+(acik?'#2e1065':'#111827')+'">'
         +'<b style="font-size:17px">'+(acik?'▾':'▸')+' '+etiket+'</b>'
         +'<span style="font-size:13px;color:'+(uyanN?'#4ade80':'#9ca3af')+'">'+ozet+'</span></div>';
@@ -6325,10 +6343,11 @@ function kirpSor(img){
         const l=ktCoinler(k);
         h+='<div style="padding:10px">';
         h+=l.length?('<div style="display:flex;flex-wrap:wrap;gap:5px">'+l.map(c=>{const r=d.sonuc[c.s],ok=r&&r.ok,ok2=r==="okunuyor";
-            return'<span style="padding:4px 8px;border-radius:8px;font-size:13px;font-weight:700;background:'+(ok?'#14532d':ok2?'#4c1d95':'#1f2937')+';color:'+(ok?'#4ade80':'#e5e7eb')+'">'+c.taban+(kul?' <span data-cikar="'+(k-KADEME_SAYI)+'|'+c.s+'" style="color:#f87171;padding-left:4px">✕</span>':'')+'</span>';}).join("")+'</div>')
-          :(kul?'<div class="small">Bu tablo boş.</div>':'<div class="small">Coin listesi yükleniyor…</div>');
+            return'<span style="padding:4px 8px;border-radius:8px;font-size:13px;font-weight:700;background:'+(ok?'#14532d':ok2?'#4c1d95':'#1f2937')+';color:'+(ok?'#4ade80':'#e5e7eb')+'">'+c.taban+(fut?' <span style="font-size:11px;color:'+(c.deg>=0?'#4ade80':'#f87171')+'">'+(c.deg>=0?'+':'')+c.deg.toFixed(1)+'%</span>':'')+(kul?' <span data-cikar="'+(k-KADEME_SAYI)+'|'+c.s+'" style="color:#f87171;padding-left:4px">✕</span>':'')+'</span>';}).join("")+'</div>')
+          :(fut?'<div class="small">'+(futHata||'Futures listesi yükleniyor…')+'</div>':kul?'<div class="small">Bu tablo boş.</div>':'<div class="small">Coin listesi yükleniyor…</div>');
+        if(fut)h+='<div class="small" style="margin-top:4px;color:#9ca3af">Liste her taramada Binance Futures\'tan yeniden çekilir (hızlı değişir).</div>';
         if(kul)h+='<button data-ekle="'+(k-KADEME_SAYI)+'" style="background:#0e7490;font-size:15px">➕ Bu tabloya coin ekle</button>';
-        if(l.length)h+='<button data-tara="'+k+'" style="background:#7c3aed;font-size:18px"'+(ktTaranan>=0?' disabled':'')+'>🔭 '+(k+1)+(kul?'. tabloyu tara':'. kademeyi tara')+'</button>'
+        if(l.length)h+='<button data-tara="'+k+'" style="background:#7c3aed;font-size:18px"'+(ktTaranan>=0?' disabled':'')+'>🔭 '+(fut?(k===FUT0?'Yükselenleri tara':'Düşenleri tara'):(k+1)+(kul?'. tabloyu tara':'. kademeyi tara'))+'</button>'
           +(tar?'<button data-dur="1" style="background:#b91c1c;font-size:16px">⏹ Durdur</button>':'')
           +'<div class="small" style="margin-top:4px;color:#9ca3af">Sıkı mod: kanal payı %15 • kanal içi en az %90 • son bölüm %85 • dizilim en az %80 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'</div>'
           +'<div style="margin-top:6px;font-weight:800">'+d.durum+'</div>'
@@ -6352,18 +6371,21 @@ function kirpSor(img){
   async function ktTara(k){
     if(taraniyor)return;const d=kt[k];
     if(typeof window.__fotoDosyaOku!=="function"){d.durum="❌ Okuyucu hazır değil, sayfayı yenile.";ktCiz();return;}
-    await listeYukle();const l=ktCoinler(k);if(!l.length){d.durum="❌ Coin listesi alınamadı.";ktCiz();return;}
+    const fut=k>=FUT0;
+    if(fut){d.durum="⚡ Futures listesi Binance'ten çekiliyor…";ktCiz();await futYukle();if(futHata){d.durum=futHata;ktCiz();return;}}
+    else await listeYukle();
+    const l=ktCoinler(k).slice();if(!l.length){d.durum="❌ Coin listesi alınamadı.";ktCiz();return;}
     taraniyor=true;ktDur=false;ktTaranan=k;d.sonuc={};d.bitti=false;
     window.__kirpAtla=true;const t0=Date.now();
     try{
       for(let i=0;i<l.length&&!ktDur;i++){
         const c=l[i];d.sonuc[c.s]="okunuyor";
         d.durum="🔭 "+(i+1)+"/"+l.length+" • "+c.taban+" okunuyor… • uyan: "+ktUyanlar(k).length;ktCiz();
-        d.sonuc[c.s]=await coinOku(c.s);
+        d.sonuc[c.s]=await coinOku(c.s,fut);
         await bekle(300);
       }
       d.bitti=true;d.saat=saat(Date.now());
-      d.durum=(ktDur?"⏹ Durduruldu":"✅ "+(k+1)+(k>=KADEME_SAYI?". tablo":". kademe")+" bitti")+" • "+Object.keys(d.sonuc).length+" coin • "+Math.round((Date.now()-t0)/1000)+" sn • "+d.saat;
+      d.durum=(ktDur?"⏹ Durduruldu":"✅ "+(fut?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe"))+" bitti")+" • "+Object.keys(d.sonuc).length+" coin • "+Math.round((Date.now()-t0)/1000)+" sn • "+d.saat;
     }finally{window.__kirpAtla=false;taraniyor=false;ktTaranan=-1;ktAcik=k;ktCiz();
       const el=$("ktKademeler").querySelector('[data-k="'+k+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
   }
@@ -6374,7 +6396,9 @@ function kirpSor(img){
     const cx=e.target.closest("[data-cikar]");if(cx){if(taraniyor)return;const[ti,sy]=cx.dataset.cikar.split("|"),tb=tablolar[+ti],j=tb.indexOf(sy);if(j>=0)tb.splice(j,1);tabloKaydet();ktCiz();if(tumListe)listeCiz();hedefCiz();return;}
     const ek=e.target.closest("[data-ekle]");if(ek){hedef=+ek.dataset.ekle;tabloKaydet();const ic=$("listeIcerik");ic.style.display="block";$("listeOk").textContent="▴";hedefCiz();await listeYukle();listeCiz();$("listeBaslik").scrollIntoView({behavior:"smooth",block:"start"});return;}
     const b=e.target.closest("[data-k]");if(!b)return;
-    const k=+b.dataset.k;ktAcik=ktAcik===k?-1:k;ktCiz();if(ktAcik>=0&&!tumListe){await listeYukle();ktCiz();}
+    const k=+b.dataset.k;ktAcik=ktAcik===k?-1:k;ktCiz();
+    if(ktAcik>=FUT0&&!futListe[ktAcik-FUT0]){await futYukle();ktCiz();}
+    else if(ktAcik>=0&&!tumListe){await listeYukle();ktCiz();}
   };
   ktCiz();
 })();
