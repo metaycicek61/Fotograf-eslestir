@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s90</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s91</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -566,6 +566,13 @@ document.getElementById("sonucBaslik").onclick=function(){
   <h2>🖼️ Formasyon Kütüphanesi</h2>
   <div id="refs"></div>
   <button id="libBtn" style="display:none;background:#0f766e">📚 Hazır Kütüphaneyi Yükle</button>
+  <!-- 8Ara-s91: 📐 klasik formasyonlar — kütüphaneyle karşılaştırılır; aynı olan eklenmez (silinmez de), farklı olan eklenir -->
+  <div style="margin-top:10px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #7c3aed">
+    <div style="font-weight:800;font-size:17px">📐 Klasik formasyonlar</div>
+    <div class="small" style="margin-top:4px">Kaynaklı 18 şema (kahve fincanı, ikili dip/tepe, OBO, üçgenler, bayrak, flama, dikdörtgen, takoz). Kütüphanede aynısı varsa eklenmez ve mevcut kayıt silinmez; yalnız farklı olanlar eklenir.</div>
+    <button id="klasikBtn" style="background:#7c3aed">📐 Karşılaştır ve ekle</button>
+    <div id="klasikDurum" class="small" style="margin-top:6px"></div>
+  </div>
   <!-- 8Ara-s79: 💾 Kütüphane yedeği — tek dosya (Gmail / Dosyalar / iCloud'a gönderilebilir) ve yedekten geri yükleme -->
   <div style="margin-top:10px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #0e7490">
     <div style="font-weight:800;font-size:17px">💾 Kütüphane yedeği</div>
@@ -1276,6 +1283,37 @@ document.getElementById("libBtn").addEventListener("click",async()=>{
     console.error(err);
     statusEl.textContent="Kütüphane yüklenemedi: "+(err&&err.message||err);
   }
+});
+
+/* 8Ara-s91: 📐 klasik formasyonlar — ad (LO/SH + tür) ve görsel aynılığıyla kütüphaneyle karşılaştırılır.
+   Aynı olan eklenmez, mevcut kayıt SİLİNMEZ; farklı olan {name,src} olarak eklenir (Görsel Ekle ile aynı yol). */
+document.getElementById("klasikBtn").addEventListener("click",async()=>{
+  const D=document.getElementById("klasikDurum");D.textContent="Klasik formasyonlar kütüphaneyle karşılaştırılıyor…";
+  const tr=t=>String(t||"").toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ş/g,"s").replace(/ç/g,"c").replace(/ö/g,"o").replace(/ü/g,"u");
+  const yon=t=>{const m=tr(t).match(/^\s*(lo|sh)\b|^(lo|sh)[_\s·-]/);return m?(m[1]||m[2]):"";};
+  const anahtar=t=>tr(t).replace(/^\s*(lo|sh)/,"").replace(/[^a-z]/g,"").replace(/(donus|devam|klasik)$/,"").replace(/^(w|m)$/,"");
+  const ayniMi=(it,r)=>{if(r.name===it.ad)return true;if(yon(r.name)!==it.ad.slice(0,2).toLowerCase())return false;
+    const a=anahtar(it.ad).replace(/(w|m)$/,""),b=anahtar(r.name).replace(/(w|m)$/,""),c=anahtar(it.eski);
+    return !!b&&(b===a||b===c||(b.length>=6&&(a.includes(b)||b.includes(a)||c.includes(b)||b.includes(c))));};
+  try{
+    const base="formasyonlar/klasik/";
+    const list=await (await fetch(base+"liste.json",{cache:"no-store"})).json();
+    const eklenen=[],ayni=[];
+    for(const it of list){
+      const blob=await (await fetch(base+it.dosya,{cache:"no-store"})).blob();
+      const src=await compressImage(new File([blob],it.dosya,{type:blob.type||"image/png"}));
+      const var_=references.find(r=>r.src===src||ayniMi(it,r));
+      if(var_){ayni.push({it,r:var_,src});continue;}
+      references.push({name:it.ad,src,klasik:true});eklenen.push(it.ad);
+    }
+    if(eklenen.length){saveReferences();referenceCache.clear();renderReferences();}
+    let h='<div style="font-weight:800;color:#34d399">✅ Eklendi: '+eklenen.length+'</div>'+(eklenen.length?'<div>'+eklenen.join(" • ")+'</div>':'');
+    h+='<div style="font-weight:800;color:#fbbf24;margin-top:8px">🟰 Kütüphanede zaten var (eklenmedi, silinmedi): '+ayni.length+'</div>';
+    ayni.forEach(({it,r,src})=>{h+='<div style="margin-top:6px;padding:6px;border:1px solid #374151;border-radius:8px"><div style="font-weight:700">'+it.ad+' ↔ <span style="color:#93c5fd">'+r.name+'</span></div>'
+      +'<div style="display:flex;gap:6px;margin-top:4px"><div style="flex:1;text-align:center"><img src="'+src+'" style="width:100%;border-radius:6px;background:#fff"><div class="small">yeni şema</div></div>'
+      +'<div style="flex:1;text-align:center"><img src="'+r.src+'" style="width:100%;border-radius:6px;background:#fff"><div class="small">kütüphanedeki</div></div></div></div>';});
+    D.innerHTML=h;statusEl.textContent="📐 Klasik: "+eklenen.length+" eklendi, "+ayni.length+" zaten vardı • toplam "+references.length+" referans.";
+  }catch(err){console.error(err);D.textContent="Klasik formasyonlar yüklenemedi: "+(err&&err.message||err);}
 });
 
 /* 3 Kasım: tümünü silme iki ayrı onayla: 1) sağda "Emin misin?" 2) solda "Onaylıyor musun?" */
@@ -5059,7 +5097,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s90";
+const HZ_SURUM="8Ara-s91";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
