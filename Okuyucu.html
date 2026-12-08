@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s89</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s90</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -395,7 +395,11 @@ html,body{overflow-x:hidden;max-width:100%}
       <div id="veriDurum" style="margin-top:8px;font-weight:800"></div>
       <canvas id="veriTuval" style="width:100%;margin-top:8px;border-radius:10px;background:#fff;display:none"></canvas>
       <div id="veriTablo" style="margin-top:8px"></div>
-      <button id="veriCek" style="background:#0891b2;font-size:16px">🔄 Yenile</button>
+      <div id="smcOzet" style="display:none;margin-top:6px;font-size:13px;line-height:1.45"></div>
+      <div style="display:flex;gap:6px">
+        <button id="veriCek" style="flex:1;background:#0891b2;font-size:16px">🔄 Yenile</button>
+        <button id="veriSmc" style="flex:1;background:#374151;font-size:16px">🧠 SMC</button>
+      </div>
     </div>
     <!-- 8Ara-s66: coin listesi kendi başlığı altında (açılır); kutucuk = seçili tabloya (6/7/8) ekle -->
     <button id="listeBaslik" style="margin-top:12px;background:#1f2937;font-size:18px">🪙 Binance coin listesi <span id="listeOk">▾</span></button>
@@ -5055,7 +5059,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s89";
+const HZ_SURUM="8Ara-s90";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6300,6 +6304,7 @@ function kirpSor(img){
     x.strokeStyle=rk;x.setLineDash([4,3]);x.beginPath();x.moveTo(0,ys);x.lineTo(gen,ys);x.stroke();x.setLineDash([]);
     x.fillStyle=rk;x.fillRect(gen+1,ys-8,sag-2,16);x.fillStyle="#fff";x.font="bold 10px sans-serif";x.fillText(fmt(son.c),gen+4,ys+4);
     x.fillStyle="#6b7280";x.font="10px sans-serif";x.fillText(saat(m[0].t),2,H-6);x.fillText(saat(son.t),Math.max(2,gen-30),H-6);
+    return{x,Y,adim,gen,ust,yuk,W,H};
   }
   function tablo(m){
     const s=m.slice(-6).reverse();
@@ -6309,16 +6314,95 @@ function kirpSor(img){
       h+='<tr><td>'+saat(q.t)+'</td><td>'+fmt(q.o)+'</td><td>'+fmt(q.h)+'</td><td>'+fmt(q.l)+'</td><td style="color:'+r+';font-weight:700">'+fmt(q.c)+'</td></tr>';});
     $("veriTablo").innerHTML=h+'</table>';
   }
+
+  /* 8Ara-s90: 🧠 SMC katmanı — yalnız çizim (okuma/eşleştirme koduna dokunmaz). Genel kabul gören SMC tanımları:
+     • Salınım (swing) tepe/dip: pivot — her iki yanında 5 mumdan yüksek/alçak (LuxAlgo "internal" uzunluğu 5).
+     • Kırılım KAPANIŞLA: son kırılmamış tepenin üstünde kapanış = yukarı kırılım; önceki yön aşağıysa CHoCH, aynı yöndeyse BOS (dip için tersi).
+     • Order Block: kırılımı yapan bacakta (kırılan tepeden kırılım mumuna kadar) en düşük dipli mum = talep OB (arz için en yüksek tepeli mum);
+       sonra fiyat bloğun ötesinde kapanış yaparsa blok "tükenmiş" sayılır, çizilmez.
+     • Likidite süpürme: fitil son salınım dibinin altına (tepenin üstüne) iner ama mum yine içeride kapanır.
+     • EQH/EQL (eşit tepe/dip): ardışık iki salınım tepesi/dibi arası fark ≤ 0,1 × ATR(14).
+     • Premium/Discount: görünen aralığın %50'si denge; üstü premium (pahalı), altı discount (ucuz). */
+  const SMC_L=5;
+  function smcAnaliz(m){
+    const n=m.length,L=SMC_L,ph=[],pl=[];
+    let atr=0;for(let i=1;i<n;i++)atr+=Math.max(m[i].h-m[i].l,Math.abs(m[i].h-m[i-1].c),Math.abs(m[i].l-m[i-1].c));atr/=Math.max(1,n-1);
+    for(let i=L;i<n-L;i++){let H=true,Lo=true;
+      for(let j=i-L;j<=i+L;j++){if(j===i)continue;if(j<i?m[j].h>m[i].h:m[j].h>=m[i].h)H=false;if(j<i?m[j].l<m[i].l:m[j].l<=m[i].l)Lo=false;}
+      if(H)ph.push({i,v:m[i].h});if(Lo)pl.push({i,v:m[i].l});}
+    const yapi=[],supur=[],ob=[];let trend=0,sonH=null,sonL=null;
+    for(let i=0;i<n;i++){
+      ph.forEach(p=>{if(p.i+L===i)sonH={...p,kir:false,sup:false};});
+      pl.forEach(p=>{if(p.i+L===i)sonL={...p,kir:false,sup:false};});
+      const k=m[i];
+      if(sonH&&!sonH.kir&&i>sonH.i){
+        if(k.c>sonH.v){yapi.push({tip:trend<0?"CHoCH":"BOS",yon:1,a:sonH.i,b:i,v:sonH.v});trend=1;sonH.kir=true;
+          let j=sonH.i;for(let q=sonH.i;q<=i;q++)if(m[q].l<m[j].l)j=q;ob.push({yon:1,i:j,ust:m[j].h,alt:m[j].l,b:i});}
+        else if(k.h>sonH.v&&!sonH.sup){supur.push({yon:-1,a:sonH.i,b:i,v:sonH.v});sonH.sup=true;}}
+      if(sonL&&!sonL.kir&&i>sonL.i){
+        if(k.c<sonL.v){yapi.push({tip:trend>0?"CHoCH":"BOS",yon:-1,a:sonL.i,b:i,v:sonL.v});trend=-1;sonL.kir=true;
+          let j=sonL.i;for(let q=sonL.i;q<=i;q++)if(m[q].h>m[j].h)j=q;ob.push({yon:-1,i:j,ust:m[j].h,alt:m[j].l,b:i});}
+        else if(k.l<sonL.v&&!sonL.sup){supur.push({yon:1,a:sonL.i,b:i,v:sonL.v});sonL.sup=true;}}
+    }
+    const aktifOb=ob.filter(o=>!m.slice(o.b+1).some(k=>o.yon>0?k.c<o.alt:k.c>o.ust));
+    const esit=[];const tol=0.1*atr;
+    for(let q=1;q<ph.length;q++)if(Math.abs(ph[q].v-ph[q-1].v)<=tol)esit.push({tip:"EQH",a:ph[q-1].i,b:ph[q].i,v:Math.max(ph[q].v,ph[q-1].v)});
+    for(let q=1;q<pl.length;q++)if(Math.abs(pl[q].v-pl[q-1].v)<=tol)esit.push({tip:"EQL",a:pl[q-1].i,b:pl[q].i,v:Math.min(pl[q].v,pl[q-1].v)});
+    const hi=Math.max(...m.map(k=>k.h)),lo=Math.min(...m.map(k=>k.l));
+    return{ph,pl,yapi,supur,ob:aktifOb,esit,trend,denge:(hi+lo)/2,hi,lo};
+  }
+  function smcCiz(m,o){
+    const A=smcAnaliz(m),{x,Y,adim,gen}=o,X=i=>i*adim+adim/2,YES="#16a34a",KIR="#dc2626";
+    x.save();x.font="bold 10px sans-serif";
+    /* etiketler üst üste binmesin: çakışırsa 12 px kaydır, yer yoksa yazma */
+    const kutu=[],etiket=(t,ex,ey,r)=>{const w=x.measureText(t).width+4;ex=Math.max(2,Math.min(gen-w,ex));
+      for(const d of [0,-12,12,-24,24]){const yy=ey+d,R=[ex-2,yy-10,ex+w,yy+2];
+        if(!kutu.some(k=>R[0]<k[2]&&R[2]>k[0]&&R[1]<k[3]&&R[3]>k[1])){kutu.push(R);x.fillStyle="rgba(255,255,255,0.85)";x.fillRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);x.fillStyle=r;x.fillText(t,ex,yy);return;}}};
+    /* premium / discount */
+    const yd=Y(A.denge);x.fillStyle="rgba(239,68,68,0.05)";x.fillRect(0,Y(A.hi),gen,yd-Y(A.hi));x.fillStyle="rgba(34,197,94,0.05)";x.fillRect(0,yd,gen,Y(A.lo)-yd);
+    x.strokeStyle="#9ca3af";x.setLineDash([2,4]);x.beginPath();x.moveTo(0,yd);x.lineTo(gen,yd);x.stroke();x.setLineDash([]);
+    etiket("Denge %50",2,yd-3,"#6b7280");etiket("Premium",2,Y(A.hi)+10,"#9ca3af");etiket("Discount",2,Y(A.lo)-4,"#9ca3af");
+    /* order block (son 2'şer, tükenmemiş) */
+    [1,-1].forEach(yn=>A.ob.filter(b=>b.yon===yn).slice(-2).forEach(b=>{const x0=X(b.i)-adim/2;
+      x.fillStyle=yn>0?"rgba(22,163,74,0.18)":"rgba(220,38,38,0.18)";x.fillRect(x0,Y(b.ust),gen-x0,Y(b.alt)-Y(b.ust));
+      x.strokeStyle=yn>0?YES:KIR;x.lineWidth=1;x.strokeRect(x0,Y(b.ust),gen-x0,Y(b.alt)-Y(b.ust));
+      etiket(yn>0?"OB talep":"OB arz",x0+3,yn>0?Y(b.alt)-3:Y(b.ust)+11,yn>0?YES:KIR);}));
+    /* EQH / EQL */
+    A.esit.slice(-2).forEach(e=>{x.strokeStyle="#2563eb";x.setLineDash([1,3]);x.lineWidth=1.5;x.beginPath();x.moveTo(X(e.a),Y(e.v));x.lineTo(X(e.b),Y(e.v));x.stroke();x.setLineDash([]);
+      etiket(e.tip,X(e.b)+3,Y(e.v)+(e.tip==="EQH"?-3:10),"#2563eb");});
+    /* BOS / CHoCH (son 4) */
+    A.yapi.slice(-3).forEach(e=>{const r=e.yon>0?YES:KIR;x.strokeStyle=r;x.lineWidth=1.5;if(e.tip==="BOS")x.setLineDash([5,3]);
+      x.beginPath();x.moveTo(X(e.a),Y(e.v));x.lineTo(X(e.b),Y(e.v));x.stroke();x.setLineDash([]);
+      const t=e.tip+(e.yon>0?" ↑":" ↓"),w=x.measureText(t).width;etiket(t,(X(e.a)+X(e.b))/2-w/2,e.yon>0?Y(e.v)-4:Y(e.v)+11,r);});
+    /* likidite süpürme (son 2) */
+    A.supur.slice(-1).forEach(e=>{x.strokeStyle="#f59e0b";x.setLineDash([3,3]);x.lineWidth=1.2;x.beginPath();x.moveTo(X(e.a),Y(e.v));x.lineTo(X(e.b),Y(e.v));x.stroke();x.setLineDash([]);
+      etiket("$ süpürme",X(e.b)-25,e.yon>0?Y(m[e.b].l)+12:Y(m[e.b].h)-5,"#b45309");});
+    x.restore();
+    /* özet */
+    const sy=A.yapi[A.yapi.length-1],son=m[m.length-1].c;
+    const bolge=son>A.denge?"Premium (aralığın üst yarısı)":"Discount (aralığın alt yarısı)";
+    const talep=A.ob.filter(b=>b.yon>0).slice(-1)[0],arz=A.ob.filter(b=>b.yon<0).slice(-1)[0];
+    const sp=A.supur[A.supur.length-1];
+    $("smcOzet").innerHTML='🧠 <b>SMC</b> • '+(sy?('son yapı: <b style="color:'+(sy.yon>0?'#34d399':'#f87171')+'">'+sy.tip+(sy.yon>0?' ↑':' ↓')+'</b> ('+saat(m[sy.b].t)+') → yön <b>'+(sy.yon>0?'yukarı (LO)':'aşağı (SH)')+'</b>'):'kırılım yok (yatay)')
+      +'<br>Fiyat: '+bolge
+      +(talep?'<br>Talep OB: '+fmt(talep.alt)+' – '+fmt(talep.ust):'')+(arz?'<br>Arz OB: '+fmt(arz.alt)+' – '+fmt(arz.ust):'')
+      +(sp?'<br>Son süpürme: '+(sp.yon>0?'alttaki likidite ($ dip) ':'üstteki likidite ($ tepe) ')+saat(m[sp.b].t):'')
+      +'<div class="small" style="color:#9ca3af;margin-top:4px">Kurallar (genel kabul): salınım = 5+5 mum pivot • kırılım kapanışla (aynı yön BOS, yön dönüşü CHoCH) • OB = kırılım bacağının en uç mumu, ötesinde kapanış olunca silinir • süpürme = fitil geçer, kapanış içeride • EQH/EQL ≤ 0,1×ATR • denge = aralığın %50\'si. Yatırım tavsiyesi değildir.</div>';
+    $("smcOzet").style.display="block";
+  }
+  let smcAcik=false;
+  $("veriSmc").onclick=()=>{smcAcik=!smcAcik;$("veriSmc").style.background=smcAcik?"#7c3aed":"#374151";$("veriSmc").textContent=smcAcik?"🧠 SMC açık":"🧠 SMC";if(!smcAcik)$("smcOzet").style.display="none";if(secili)mumCek();};
   async function mumCek(){
     const d=$("veriDurum");d.textContent=secili+" için Binance'ten isteniyor…";$("veriTablo").innerHTML="";
     try{
       /* 8Ara-s83: Futures coinleri (B2 gibi) için vadeli veri */
-      const {veri,kaynak}=seciliFut?await getir("/fapi/v1/klines?symbol="+secili+"&interval="+ARALIK+"&limit="+ADET,8000,FKAYNAKLAR)
-                                   :await getir("/api/v3/klines?symbol="+secili+"&interval="+ARALIK+"&limit="+ADET);
+      const {veri,kaynak}=seciliFut?await getir("/fapi/v1/klines?symbol="+secili+"&interval="+ARALIK+"&limit="+(smcAcik?120:ADET),8000,FKAYNAKLAR)
+                                   :await getir("/api/v3/klines?symbol="+secili+"&interval="+ARALIK+"&limit="+(smcAcik?120:ADET));
       if(!Array.isArray(veri)||!veri.length)throw Object.assign(new Error("boş"),{hatalar:["boş yanıt"]});
       const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]})),son=m[m.length-1],acik=Date.now()<son.kapanis;
       d.innerHTML="✅ "+secili+" • "+m.length+" mum • kaynak: "+kaynak+"<br>Son fiyat: <b>"+fmt(son.c)+"</b> • son mum "+saat(son.t)+(acik?" (henüz kapanmadı, kesikli çerçeve)":"");
-      ciz(m);tablo(m);
+      const olc=ciz(m,null,smcAcik?380:null);tablo(m);
+      if(smcAcik){try{smcCiz(m,olc);}catch(e){$("smcOzet").textContent="SMC çizilemedi: "+e.message;$("smcOzet").style.display="block";}}
     }catch(e){
       $("veriTuval").style.display="none";
       d.innerHTML="❌ "+secili+" verisine ulaşılamadı.<br><span class='small'>"+((e.hatalar||[e.message]).join("<br>"))+"</span>";
