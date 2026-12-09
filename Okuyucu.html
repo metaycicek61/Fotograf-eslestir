@@ -341,7 +341,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 8Ara-s93</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s94</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -930,6 +930,41 @@ window.__formasyonSkorEkle=(ad,aralik,dogru)=>{
   return{t:s0.t,d:s0.d};
 };
 /* 8Ara-s85: her yakalamada (aynı mum içinde tekrar sayılmaz) o aralığın puanı +1; 10 → 👑 */
+/* 9Ara-s94: 🎯 FORMASYON BİTİŞİ (kullanıcı: "öncelik bitiş noktası; yakalanan formasyonun değerleri okunup formasyondaki değer ve LO/SH oranına göre bitiş değeri eşleştirme ekranında sunulsun"; "bitmeden biraz önce bilgi versin").
+   oran = formasyonun beklenen hareketi / formasyonun boyu (en yüksek − en düşük).
+   1) Devamı kayıtlı formasyonlarda: devam mumlarında yön lehine gidilen EN UÇ nokta (hzTahmin yukari/asagi) ve kaçıncı mumda olduğu.
+   2) Devamı olmayan şemalarda: kaynaklardaki ölçülü hareket kuralı, şemanın kendi pivotlarından hesaplandı (araclar/formasyon_ciz, NOTLAR 9 Ara). */
+const BITIS_KURAL={
+  "LO · QM 12-07 04:05":[.42,"BOS+OB: OB dibi + itki bacağı kadar"],
+  "SH · QM 12-07 04:08":[.42,"BOS+OB: OB tepesi − itki bacağı kadar"],
+  "SH · QM 12-07 04:09":[.42,"BOS+OB: OB tepesi − itki bacağı kadar"],
+  "LO · QM 12-07 03:41":[.52,"kahve fincanı: fincan derinliği kadar"],
+  "LO · QM 12-07 04:06":[.52,"kahve fincanı: fincan derinliği kadar"],
+  "LO · QM 12-07 04:07":[.51,"ters OBO: baş–boyun mesafesi kadar"],
+  "LO · QM 12-07 04:08":[.51,"ters OBO: baş–boyun mesafesi kadar"],
+  "SH · QM 12-07 04:10":[.41,"kelebek: AD bacağının %61,8'i (TP2)"],
+  "SH · QM 12-07 04:11":[.51,"OBO: baş–boyun mesafesi kadar"],
+  "LO · QM 12-09 03:15":[.47,"SMC: kaynaktaki hedef çizgisi (önceki tepe)"]
+};
+const BITIS_TUR=[ /* klasik şemalar (ad içindeki türe göre; SH'ler LO'nun aynası) */
+  [/kahve fincan/i,.35,"fincan derinliği kadar"],[/ikili (dip|tepe)/i,.375,"dip/tepe–boyun mesafesi kadar"],
+  [/obo/i,.45,"baş–boyun mesafesi kadar"],[/(yükselen|alçalan) üçgen/i,.40,"üçgenin en geniş yeri kadar"],
+  [/simetrik üçgen/i,.43,"üçgenin en geniş yeri kadar"],[/bayra/i,.68,"direk boyu kadar"],[/flama/i,.53,"direk boyu kadar"],
+  [/dikdörtgen/i,.17,"bant yüksekliği kadar"],[/düşen takoz/i,.70,"takozun başladığı seviyeye"],[/yükselen takoz/i,.13,"takozun başladığı seviyeye"]
+];
+window.__formasyonBitis=ad=>{
+  const r=references.find(x=>x.name===ad);if(!r)return null;
+  const lo=/^\s*LO\b/i.test(ad),h=r.hazir,dv=h&&h.devam,t=h&&h.tahmin;
+  if(dv&&dv.length>=3&&t){
+    const ac=c=>c.direction>0?c.bodyBottom:c.bodyTop,c0=ac(dv[0]);
+    const ex=dv.map(c=>lo?c0-c.top:c.bottom-c0),mx=Math.max(...ex),uc=ex.indexOf(mx)+1,yak=ex.findIndex(e=>e>=.8*mx)+1;
+    const oran=(lo?t.yukari:t.asagi)/100;
+    if(oran>.05)return{oran,uc,yak,kural:"formasyonun kendi devamı ("+dv.length+" mum)"};
+  }
+  if(BITIS_KURAL[ad])return{oran:BITIS_KURAL[ad][0],kural:BITIS_KURAL[ad][1]};
+  for(const[re,o,k]of BITIS_TUR)if(re.test(ad))return{oran:o,kural:k};
+  return null;
+};
 /* 8Ara-s88: elle düzeltme — skora (t: takip, d: tuttu) ve puana fark ekler */
 window.__formasyonSkorDuzelt=(ad,aralik,dt,dd,dp)=>{
   const r=references.find(x=>x.name===ad);if(!r)return false;
@@ -5104,7 +5139,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="8Ara-s93";
+const HZ_SURUM="9Ara-s94";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6587,6 +6622,21 @@ function kirpSor(img){
   let ktAcik=-1,ktTaranan=-1,ktDur=false;const ktKutAcik=new Set(); /* 8Ara-s68: kütüphane görseli açık olan sonuçlar */
   function ktCoinler(k){if(k>=FUT0)return futListe[k-FUT0]||[];if(k>=KADEME_SAYI)return tablolar[k-KADEME_SAYI].map(s=>({s,taban:s.replace(/USDT$/,"")}));return tumListe?tumListe.slice(k*KADEME,(k+1)*KADEME):[];}
   function ktUyanlar(k){return Object.values(kt[k].sonuc).filter(r=>r&&r.ok).sort((a,b)=>b.skor-a.skor);}
+  /* 9Ara-s94: 🎯 bitiş satırı — eşleşen penceredeki gerçek fiyat boyu × formasyonun bitiş oranı */
+  function bitisHtml(r){
+    try{
+      const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad);if(!B||!r.m||!r.bas)return"";
+      const n=Math.min(r.m.length,(r.k20&&r.k20.n)||r.m.length),w=r.m.slice(-n);
+      const H=Math.max(...w.map(k=>k.h))-Math.min(...w.map(k=>k.l)),lo=yonu(r.ad)!=="SH",s0=r.bas.fiyat,sg=lo?1:-1;
+      const son=s0+sg*B.oran*H,yak=s0+sg*.8*B.oran*H,yz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
+      const dk=r.bas.iv||15,sureY=x=>x*dk>=60?(x*dk/60).toFixed(1).replace(".",",")+" sa":(x*dk)+" dk";
+      const sure=B.uc?(" • ⏱️ uç ~"+B.uc+". mum (≈"+sureY(B.uc)+")"+(B.yak?", %80'e ~"+B.yak+". mum":"")):"";
+      return '<div style="margin:4px 0;padding:6px 8px;border-radius:8px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'">'
+        +'<div style="font-size:15px;font-weight:800;color:#fbbf24">⚠️ Yaklaşan bitiş: '+fmt(yak)+' <span style="font-size:12px;color:#d1d5db">('+yz((yak-s0)/s0)+')</span></div>'
+        +'<div class="small" style="color:#e5e7eb">🎯 Formasyon sonu ≈ '+fmt(son)+' ('+yz((son-s0)/s0)+') • hareket = boyun %'+Math.round(B.oran*100)+'\'i'+sure+'</div>'
+        +'<div class="small" style="color:#9ca3af">kural: '+B.kural+' • boy '+fmt(H)+' ('+n+' mum)</div></div>';
+    }catch(e){return"";}
+  }
   function ktSonucHtml(k){
     const uyan=ktUyanlar(k),ilk=uyan.slice(0,KT_GOSTER),madalya=["🥇","🥈","🥉","4.","5."],bitti=kt[k].bitti;
     if(!Object.keys(kt[k].sonuc).length)return"";
@@ -6598,7 +6648,7 @@ function kirpSor(img){
         +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+((typeof window.__kutuphaneKral==="function"&&window.__kutuphaneKral(r.ad,r.bas&&r.bas.ar))?'👑 ':'')+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
         +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>'
         +(r.k20.dzN?'<div class="small" style="font-weight:800;color:'+(r.k20.dizilim>=.8?'#4ade80':r.k20.dizilim>=.6?'#fbbf24':'#f87171')+'">🧩 dizilim %'+pctS(r.k20.dizilim)+' ('+r.k20.dzU+'/'+r.k20.dzN+' mum, sapma ≤%15)</div>':'')
-        +'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
+        +bitisHtml(r)+'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
         +'<div class="small" style="color:#a5b4fc">'+(acikK?'▾ Kütüphane görseli açık (formasyon adına dokun = kapat)':'📚 Formasyon adına dokun = kütüphanedeki görseli yanında gör')+'</div>'
         +'<canvas data-ktg="'+k+'-'+i+'" style="width:100%;margin-top:6px;border-radius:8px;background:#fff"></canvas>'
         +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div><div style="font-size:15px;font-weight:800;color:#fde68a;margin:-2px 0 4px">⏱️ '+(r.bas&&r.bas.aralik||'15 dk')+' • Başlangıç '+(r.bas?fmt(r.bas.fiyat)+' ('+String(r.bas.saat||'').replace(' mumu kapanışı','')+')':'')+'</div><div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div>'
