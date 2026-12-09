@@ -333,6 +333,8 @@ html,body{overflow-x:hidden;max-width:100%}
 #veriCard{overflow:hidden;max-width:100%;box-sizing:border-box}
 #veriCard canvas,#veriCard img{max-width:100%}
 #ktKademeler [data-kut]{overflow-wrap:anywhere}
+/* 9Ara-s95: iPhone'da tek dokunuş hemen çalışsın (çift dokunma yakınlaştırması beklenmesin) */
+#veriCard,#veriCard *{touch-action:manipulation}
 </style>
 </head>
 
@@ -341,7 +343,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s94</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s95</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5139,7 +5141,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="9Ara-s94";
+const HZ_SURUM="9Ara-s95";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6620,6 +6622,7 @@ function kirpSor(img){
   const FUT_MIN_HACIM=1e6; /* 24 sa hacmi 1 milyon USDT altı (çok sığ) kontratlar listeye girmez */
   const kt=Array.from({length:KT_TOPLAM},()=>({sonuc:{},durum:"",bitti:false,saat:""}));
   let ktAcik=-1,ktTaranan=-1,ktDur=false;const ktKutAcik=new Set(); /* 8Ara-s68: kütüphane görseli açık olan sonuçlar */
+  const KUT_ONIZ_H=150,kutOnizOnb=new Map(); /* 9Ara-s95: küçük + önbellekli kütüphane önizlemesi */
   function ktCoinler(k){if(k>=FUT0)return futListe[k-FUT0]||[];if(k>=KADEME_SAYI)return tablolar[k-KADEME_SAYI].map(s=>({s,taban:s.replace(/USDT$/,"")}));return tumListe?tumListe.slice(k*KADEME,(k+1)*KADEME):[];}
   function ktUyanlar(k){return Object.values(kt[k].sonuc).filter(r=>r&&r.ok).sort((a,b)=>b.skor-a.skor);}
   /* 9Ara-s94: 🎯 bitiş satırı — eşleşen penceredeki gerçek fiyat boyu × formasyonun bitiş oranı */
@@ -6686,8 +6689,14 @@ function kirpSor(img){
       return h+'</div>';}).join("");
     if(ktAcik>=0)ktUyanlar(ktAcik).slice(0,KT_GOSTER).forEach((r,i)=>{const cv=el.querySelector('[data-ktg="'+ktAcik+'-'+i+'"]');if(cv&&r.m)miniCiz(r.m.slice(-Math.max(ADET,r.k20.n)),cv);
       const yer=el.querySelector('[data-kutyer="'+ktAcik+'-'+i+'"]');
-      if(yer){const g=typeof window.__kutuphaneOnizleme==="function"?window.__kutuphaneOnizleme(r.ad):null;
-        if(g){g.style.width="100%";g.style.display="block";g.style.maxHeight="300px";g.style.objectFit="contain";yer.appendChild(g);}else yer.innerHTML='<div class="small" style="padding:8px;color:#374151">Bu formasyon kütüphanede bulunamadı (silinmiş ya da adı değişmiş olabilir).</div>';}});
+      if(yer){ /* 9Ara-s95: önizleme küçük (≤150 px) ve önbellekli — ikinci açılış anında */
+        const stil=g=>{g.style.width="100%";g.style.display="block";g.style.maxHeight=KUT_ONIZ_H+"px";g.style.objectFit="contain";};
+        if(kutOnizOnb.has(r.ad)){const im=document.createElement("img");im.src=kutOnizOnb.get(r.ad);stil(im);yer.appendChild(im);}
+        else{const g=typeof window.__kutuphaneOnizleme==="function"?window.__kutuphaneOnizleme(r.ad):null;
+          if(g){stil(g);yer.appendChild(g);
+            if(g.tagName==="CANVAS"){let n=0;const al=()=>{if(g.width>10&&g.height>10){try{kutOnizOnb.set(r.ad,g.toDataURL("image/jpeg",.85));}catch(e){}}else if(++n<40)setTimeout(al,100);};setTimeout(al,100);}
+            else if(g.src)kutOnizOnb.set(r.ad,g.src);}
+          else yer.innerHTML='<div class="small" style="padding:8px;color:#374151">Bu formasyon kütüphanede bulunamadı (silinmiş ya da adı değişmiş olabilir).</div>';}}});
   }
   function ktTabloCiz(){ktCiz();}
   /* 8Ara-s65: küçük grafikler (ekrana 5 tane sığsın); grafiğe 2 kez dokun → büyür / küçülür */
