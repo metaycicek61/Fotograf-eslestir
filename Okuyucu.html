@@ -335,6 +335,7 @@ html,body{overflow-x:hidden;max-width:100%}
 #ktKademeler [data-kut]{overflow-wrap:anywhere}
 /* 9Ara-s95: iPhone'da tek dokunuş hemen çalışsın (çift dokunma yakınlaştırması beklenmesin) */
 #veriCard,#veriCard *{touch-action:manipulation}
+#veriCard details>summary::-webkit-details-marker{display:none}
 </style>
 </head>
 
@@ -343,7 +344,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s95</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s96</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5141,7 +5142,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="9Ara-s95";
+const HZ_SURUM="9Ara-s96";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6634,10 +6635,11 @@ function kirpSor(img){
       const son=s0+sg*B.oran*H,yak=s0+sg*.8*B.oran*H,yz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
       const dk=r.bas.iv||15,sureY=x=>x*dk>=60?(x*dk/60).toFixed(1).replace(".",",")+" sa":(x*dk)+" dk";
       const sure=B.uc?(" • ⏱️ uç ~"+B.uc+". mum (≈"+sureY(B.uc)+")"+(B.yak?", %80'e ~"+B.yak+". mum":"")):"";
-      return '<div style="margin:4px 0;padding:6px 8px;border-radius:8px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'">'
-        +'<div style="font-size:15px;font-weight:800;color:#fbbf24">⚠️ Yaklaşan bitiş: '+fmt(yak)+' <span style="font-size:12px;color:#d1d5db">('+yz((yak-s0)/s0)+')</span></div>'
-        +'<div class="small" style="color:#e5e7eb">🎯 Formasyon sonu ≈ '+fmt(son)+' ('+yz((son-s0)/s0)+') • hareket = boyun %'+Math.round(B.oran*100)+'\'i'+sure+'</div>'
-        +'<div class="small" style="color:#9ca3af">kural: '+B.kural+' • boy '+fmt(H)+' ('+n+' mum)</div></div>';
+      /* 9Ara-s96 (kullanıcı): "Yaklaşan bitiş" satırı hep görünsün, ayrıntılar dokununca açılsın */
+      return '<details style="margin:4px 0;padding:6px 8px;border-radius:8px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'">'
+        +'<summary style="list-style:none;cursor:pointer;font-size:15px;font-weight:800;color:#fbbf24">⚠️ Yaklaşan bitiş: '+fmt(yak)+' <span style="font-size:12px;color:#d1d5db">('+yz((yak-s0)/s0)+')</span> <span style="font-size:12px;color:#9ca3af;font-weight:600">▸ ayrıntı</span></summary>'
+        +'<div class="small" style="color:#e5e7eb;margin-top:4px">🎯 Formasyon sonu ≈ '+fmt(son)+' ('+yz((son-s0)/s0)+') • hareket = boyun %'+Math.round(B.oran*100)+'\'i'+sure+'</div>'
+        +'<div class="small" style="color:#9ca3af">kural: '+B.kural+' • boy '+fmt(H)+' ('+n+' mum)</div></details>';
     }catch(e){return"";}
   }
   function ktSonucHtml(k){
