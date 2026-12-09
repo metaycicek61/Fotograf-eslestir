@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s103</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s104</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5179,7 +5179,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="9Ara-s103";
+const HZ_SURUM="10Ara-s104";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6699,6 +6699,29 @@ function kirpSor(img){
     if((yak-s0)*sg<=0||(yak-son)*sg>0){yak=s0+sg*B.oran*boy;if((yak-son)*sg>0)yak=s0+.8*(son-s0);geri=true;}
     return{B,n,H,s0,lo,yak,son,boy,taban,aciklama:"boy "+fmt(boy)+" × %"+Math.round(B.oran*100)+" (en düşük) • taban "+fmt(taban)+(geri?" (kırılım fiyatı; formasyon ölçüsü başlangıcın gerisinde kalmıştı)":"")};
   }
+  /* 10Ara-s104 (kullanıcı onayı): TREND ETİKETİ — yalnız bilgi, hiçbir sonucu elemez.
+     Devam formasyonları (bayrak/flama/üçgen/dikdörtgen/QM): pencere başı ↔ sonu kapanış ortalaması → yön formasyonla aynı mı.
+     Dönüş formasyonları (dip/tepe/takoz: fincan, OBO, ikili dip/tepe, takoz): son salınım tepesi/dibi kapanışla geçildi mi (CHoCH). */
+  function trendHesap(r){
+    if(!r||!r.m||!r.bas)return null;
+    const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad),tip=B&&B.tip;
+    const n=Math.min(r.m.length,(r.k20&&r.k20.n)||r.m.length),w=r.m.slice(-n),lo=yonu(r.ad)!=="SH",s0=r.bas.fiyat;
+    if(n<8)return null;
+    if(tip==="dip"||tip==="tepe"||tip==="takoz"){
+      let iP=-1;for(let i=n-3;i>=2;i--){const v=lo?w[i].h:w[i].l,ok=[-2,-1,1,2].every(d=>lo?w[i+d].h<=v:w[i+d].l>=v);if(ok){iP=i;break;}}
+      if(iP<0)return{ik:"➖",renk:"#9ca3af",yazi:"Dönüş formasyonu • salınım "+(lo?"tepesi":"dibi")+" bulunamadı"};
+      const sv=lo?w[iP].h:w[iP].l,gecti=lo?s0>sv:s0<sv;
+      return gecti?{ik:"✅",renk:"#4ade80",yazi:"Dönüş teyitli • son "+(lo?"tepe ":"dip ")+fmt(sv)+(lo?" üstünde":" altında")+" kapanış"}
+                  :{ik:"⚠️",renk:"#fbbf24",yazi:"Dönüş teyidi yok • "+(lo?"LO için ":"SH için ")+fmt(sv)+(lo?" üstünde":" altında")+" kapanış gerekli"};
+    }
+    const q=Math.max(2,Math.round(n*.2)),ort=a=>a.reduce((t,k)=>t+k.c,0)/a.length,bas=ort(w.slice(0,q)),son=ort(w.slice(-q));
+    const H=Math.max(...w.map(k=>k.h))-Math.min(...w.map(k=>k.l)),d=H>0?(son-bas)/H:0;
+    if(Math.abs(d)<.25)return{ik:"➖",renk:"#9ca3af",yazi:"Pencere yatay • trend yönü belirsiz"};
+    return (d>0)===lo?{ik:"✅",renk:"#4ade80",yazi:"Trendle uyumlu ("+(d>0?"yükselen":"düşen")+" pencere)"}
+                     :{ik:"⚠️",renk:"#fbbf24",yazi:"Trende ters ("+(d>0?"yükselen":"düşen")+" pencere) • kısa tepki olabilir"};
+  }
+  function trendHtml(r,buyuk){try{const T=trendHesap(r);if(!T)return"";
+    return '<div style="font-size:'+(buyuk?15:13)+'px;font-weight:800;color:'+T.renk+';margin:2px 0 4px">'+T.ik+' '+T.yazi+'</div>';}catch(e){return"";}}
   const bitisYz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
   function bitisKisa(r){
     try{const X=bitisHesap(r);if(!X)return"";
@@ -6727,10 +6750,10 @@ function kirpSor(img){
         +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+((typeof window.__kutuphaneKral==="function"&&window.__kutuphaneKral(r.ad,r.bas&&r.bas.ar))?'👑 ':'')+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
         +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>'
         +(r.k20.dzN?'<div class="small" style="font-weight:800;color:'+(r.k20.dizilim>=.8?'#4ade80':r.k20.dizilim>=.6?'#fbbf24':'#f87171')+'">🧩 dizilim %'+pctS(r.k20.dizilim)+' ('+r.k20.dzU+'/'+r.k20.dzN+' mum, sapma ≤%15)</div>':'')
-        +bitisHtml(r)+'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
+        +trendHtml(r)+bitisHtml(r)+'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
         +'<div class="small" style="color:#a5b4fc">'+(acikK?'▾ Kütüphane görseli açık (formasyon adına dokun = kapat)':'📚 Formasyon adına dokun = kütüphanedeki görseli yanında gör')+'</div>'
         +'<canvas data-ktg="'+k+'-'+i+'" style="width:100%;margin-top:6px;border-radius:8px;background:#fff"></canvas>'
-        +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div><div style="font-size:15px;font-weight:800;color:#fde68a;margin:-2px 0 4px">⏱️ '+(r.bas&&r.bas.aralik||'15 dk')+' • Başlangıç '+(r.bas?fmt(r.bas.fiyat)+' ('+String(r.bas.saat||'').replace(' mumu kapanışı','')+')':'')+'</div>'+bitisKisa(r)+'<div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div>'
+        +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div><div style="font-size:15px;font-weight:800;color:#fde68a;margin:-2px 0 4px">⏱️ '+(r.bas&&r.bas.aralik||'15 dk')+' • Başlangıç '+(r.bas?fmt(r.bas.fiyat)+' ('+String(r.bas.saat||'').replace(' mumu kapanışı','')+')':'')+'</div>'+bitisKisa(r)+trendHtml(r,1)+'<div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div>'
           +'<div style="display:flex;gap:6px;margin-top:6px"><button data-kgit="'+r.ad.replace(/"/g,'&quot;')+'" style="margin:0;padding:8px 4px;font-size:13px;background:#0e7490">📚 Kütüphanede göster</button>'
           +'<button data-kzoom="'+r.ad.replace(/"/g,'&quot;')+'" style="margin:0;padding:8px 4px;font-size:13px;background:#374151">🔍 Büyük aç</button></div></div>':'')
         +'</div>';});
