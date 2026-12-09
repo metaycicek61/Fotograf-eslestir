@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s99</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s100</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -950,12 +950,31 @@ const BITIS_KURAL={
   "SH · QM 12-07 04:11":[.51,"OBO: baş–boyun mesafesi kadar"],
   "LO · QM 12-09 03:15":[.47,"SMC: kaynaktaki hedef çizgisi (önceki tepe)"]
 };
-const BITIS_TUR=[ /* klasik şemalar (ad içindeki türe göre; SH'ler LO'nun aynası) */
-  [/kahve fincan/i,.35,"fincan derinliği kadar"],[/ikili (dip|tepe)/i,.375,"dip/tepe–boyun mesafesi kadar"],
-  [/obo/i,.45,"baş–boyun mesafesi kadar"],[/(yükselen|alçalan) üçgen/i,.40,"üçgenin en geniş yeri kadar"],
-  [/simetrik üçgen/i,.43,"üçgenin en geniş yeri kadar"],[/bayra/i,.68,"direk boyu kadar"],[/flama/i,.53,"direk boyu kadar"],
-  [/dikdörtgen/i,.17,"bant yüksekliği kadar"],[/düşen takoz/i,.70,"takozun başladığı seviyeye"],[/yükselen takoz/i,.13,"takozun başladığı seviyeye"]
+/* 9Ara-s100 (kullanıcı): klasik formasyonlarda hedef, formasyonun KENDİ boyundan (kaynak tanımı) ölçülür:
+   yaklaşan bitiş = taban ± boy × EN DÜŞÜK hedef oranı (Bulkowski ölçü kuralı % ve TechCharts 2017–2026 başarı %'sinin küçüğü; likidite süpürmesi için temkinli),
+   formasyon sonu = taban ± boy × 1 (tam ölçülü hareket; takozda takozun başladığı seviye). tip: dip | tepe | konsol | bayrak | takoz */
+const BITIS_TUR=[ /* [ad deseni, yön (LO/SH/""), tip, en düşük oran, kural, kaynak] */
+  [/ters kahve fincan/i,"SH","tepe",.62,"ters fincan: derinlik (tepe→ağız) aşağı","Bulkowski %62"],
+  [/kahve fincan/i,"LO","dip",.57,"fincan: derinlik (dip→sağ ağız) yukarı","Bulkowski %61 • TechCharts %56,9"],
+  [/ikili dip/i,"LO","dip",.65,"ikili dip: dip→boyun mesafesi yukarı","Bulkowski %65–73"],
+  [/ikili tepe/i,"SH","tepe",.43,"ikili tepe: tepe→boyun mesafesi aşağı","Bulkowski %43–64"],
+  [/ters obo/i,"LO","dip",.57,"ters OBO: baş→boyun mesafesi yukarı","Bulkowski %71 • TechCharts %56,7"],
+  [/obo/i,"SH","tepe",.47,"OBO: baş→boyun mesafesi aşağı","Bulkowski %51 • TechCharts %47,2"],
+  [/yükselen üçgen/i,"LO","konsol",.59,"üçgen yüksekliği yukarı","Bulkowski %70 • TechCharts %58,7"],
+  [/alçalan üçgen/i,"SH","konsol",.50,"üçgen yüksekliği aşağı","Bulkowski %50 • TechCharts %51"],
+  [/simetrik üçgen/i,"LO","konsol",.57,"üçgen yüksekliği yukarı","Bulkowski %58 • TechCharts %57,2"],
+  [/simetrik üçgen/i,"SH","konsol",.36,"üçgen yüksekliği aşağı","Bulkowski %36 • TechCharts %57,2"],
+  [/bayra/i,"","bayrak",.46,"direk boyu (bayrak dibinden/tepesinden)","Bulkowski %46"],
+  [/flama/i,"LO","bayrak",.35,"direk boyu (flama dibinden)","Bulkowski %35"],
+  [/flama/i,"SH","bayrak",.32,"direk boyu (flama tepesinden)","Bulkowski %32"],
+  [/dikdörtgen/i,"LO","konsol",.62,"bant yüksekliği yukarı","Bulkowski %78–79 • TechCharts %62,4"],
+  [/dikdörtgen/i,"SH","konsol",.54,"bant yüksekliği aşağı","Bulkowski %54–55 • TechCharts %62,4"],
+  [/düşen takoz/i,"LO","takoz",.62,"takoz yüksekliği; sonu = takozun en yüksek tepesi","Bulkowski %62"],
+  [/yükselen takoz/i,"SH","takoz",.32,"takoz yüksekliği; sonu = takozun en düşük dibi","Bulkowski %32"]
 ];
+/* QM adıyla kaydedilmiş Claude şemaları (9 Ara kimlik tespiti) → klasik türleri */
+const BITIS_TAKMA={"LO · QM 12-07 03:41":"LO kahve fincanı","LO · QM 12-07 04:06":"LO kahve fincanı",
+  "LO · QM 12-07 04:07":"LO ters obo","LO · QM 12-07 04:08":"LO ters obo","SH · QM 12-07 04:11":"SH obo"};
 window.__formasyonBitis=ad=>{
   const r=references.find(x=>x.name===ad);if(!r)return null;
   const lo=/^\s*LO\b/i.test(ad),h=r.hazir,dv=h&&h.devam,t=h&&h.tahmin;
@@ -965,8 +984,9 @@ window.__formasyonBitis=ad=>{
     const oran=(lo?t.yukari:t.asagi)/100;
     if(oran>.05)return{oran,uc,yak,kural:"formasyonun kendi devamı ("+dv.length+" mum)"};
   }
+  {const ad2=BITIS_TAKMA[ad]||ad,y=lo?"LO":"SH";
+   for(const[re,yy,tip,o,k,kay]of BITIS_TUR)if(re.test(ad2)&&(!yy||yy===y))return{tip,oran:o,kural:k,kaynak:kay};}
   if(BITIS_KURAL[ad])return{oran:BITIS_KURAL[ad][0],kural:BITIS_KURAL[ad][1]};
-  for(const[re,o,k]of BITIS_TUR)if(re.test(ad))return{oran:o,kural:k};
   return null;
 };
 /* 8Ara-s88: elle düzeltme — skora (t: takip, d: tuttu) ve puana fark ekler */
@@ -5146,7 +5166,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="9Ara-s99";
+const HZ_SURUM="9Ara-s100";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6638,28 +6658,43 @@ function kirpSor(img){
   function ktUyanlar(k){return Object.values(kt[k].sonuc).filter(r=>r&&r.ok).sort((a,b)=>b.skor-a.skor);}
   /* 9Ara-s94: 🎯 bitiş satırı — eşleşen penceredeki gerçek fiyat boyu × formasyonun bitiş oranı */
   /* 9Ara-s97: kütüphane başlığındaki başlangıç satırının altına da kısa "⚠️ Yaklaşan bitiş" (kullanıcı) */
+  /* 9Ara-s100: bitiş hesabı tek yerde. Klasiklerde formasyonun kendi boyu (kaynak tanımı), diğerlerinde s94 oranı. */
+  function bitisHesap(r){
+    const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad);if(!B||!r.m||!r.bas)return null;
+    const n=Math.min(r.m.length,(r.k20&&r.k20.n)||r.m.length),w=r.m.slice(-n),lo=yonu(r.ad)!=="SH",s0=r.bas.fiyat,sg=lo?1:-1;
+    const H=Math.max(...w.map(k=>k.h))-Math.min(...w.map(k=>k.l));
+    if(!B.tip){return{B,n,H,s0,lo,yak:s0+sg*.8*B.oran*H,son:s0+sg*B.oran*H,boy:H,taban:s0,aciklama:"hareket = boyun %"+Math.round(B.oran*100)+"'i"};}
+    const e=Math.max(3,n-2),ar=w.slice(0,e),mx=(a,b)=>{let i=a;for(let q=a;q<b;q++)if(ar[q].h>ar[i].h)i=q;return i;},mn=(a,b)=>{let i=a;for(let q=a;q<b;q++)if(ar[q].l<ar[i].l)i=q;return i;};
+    let boy,taban,son=null;
+    if(B.tip==="dip"){const iL=mn(0,e),iN=mx(iL,e);boy=ar[iN].h-ar[iL].l;taban=ar[iN].h;}
+    else if(B.tip==="tepe"){const iH=mx(0,e),iN=mn(iH,e);boy=ar[iH].h-ar[iN].l;taban=ar[iN].l;}
+    else if(B.tip==="bayrak"){
+      if(lo){const iH=mx(0,e),iA=mn(0,iH+1);boy=ar[iH].h-ar[iA].l;taban=ar[mn(iH,e)].l;}
+      else{const iL=mn(0,e),iA=mx(0,iL+1);boy=ar[iA].h-ar[iL].l;taban=ar[mx(iL,e)].h;}}
+    else if(B.tip==="konsol"){
+      const hi=ar[mx(0,e)].h,lw=ar[mn(0,e)].l,thr=lo?lw+.75*(hi-lw):hi-.75*(hi-lw);
+      let s1=ar.findIndex(k=>lo?k.h>=thr:k.l<=thr);if(s1<0||e-s1<3)s1=0;
+      const H2=ar[mx(s1,e)].h,L2=ar[mn(s1,e)].l;boy=H2-L2;taban=lo?H2:L2;}
+    else{ /* takoz */ const hi=ar[mx(0,e)].h,lw=ar[mn(0,e)].l;boy=hi-lw;taban=s0;son=lo?hi:lw;}
+    if(son===null)son=taban+sg*boy;
+    let yak=taban+sg*B.oran*boy;if(B.tip==="takoz"&&(yak-son)*sg>0)yak=s0+.8*(son-s0);
+    return{B,n,H,s0,lo,yak,son,boy,taban,aciklama:"boy "+fmt(boy)+" × %"+Math.round(B.oran*100)+" (en düşük) • taban "+fmt(taban)};
+  }
+  const bitisYz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
   function bitisKisa(r){
-    try{
-      const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad);if(!B||!r.m||!r.bas)return"";
-      const n=Math.min(r.m.length,(r.k20&&r.k20.n)||r.m.length),w=r.m.slice(-n);
-      const H=Math.max(...w.map(k=>k.h))-Math.min(...w.map(k=>k.l)),lo=yonu(r.ad)!=="SH",s0=r.bas.fiyat,yak=s0+(lo?1:-1)*.8*B.oran*H;
-      const yz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
-      return '<div style="font-size:15px;font-weight:800;color:#fbbf24;margin:-2px 0 4px">⚠️ Yaklaşan bitiş '+fmt(yak)+' ('+yz((yak-s0)/s0)+')</div>';
+    try{const X=bitisHesap(r);if(!X)return"";
+      return '<div style="font-size:15px;font-weight:800;color:#fbbf24;margin:-2px 0 4px">⚠️ Yaklaşan bitiş '+fmt(X.yak)+' ('+bitisYz((X.yak-X.s0)/X.s0)+')</div>';
     }catch(e){return"";}
   }
   function bitisHtml(r){
-    try{
-      const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad);if(!B||!r.m||!r.bas)return"";
-      const n=Math.min(r.m.length,(r.k20&&r.k20.n)||r.m.length),w=r.m.slice(-n);
-      const H=Math.max(...w.map(k=>k.h))-Math.min(...w.map(k=>k.l)),lo=yonu(r.ad)!=="SH",s0=r.bas.fiyat,sg=lo?1:-1;
-      const son=s0+sg*B.oran*H,yak=s0+sg*.8*B.oran*H,yz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
+    try{const X=bitisHesap(r);if(!X)return"";const B=X.B,lo=X.lo,s0=X.s0;
       const dk=r.bas.iv||15,sureY=x=>x*dk>=60?(x*dk/60).toFixed(1).replace(".",",")+" sa":(x*dk)+" dk";
       const sure=B.uc?(" • ⏱️ uç ~"+B.uc+". mum (≈"+sureY(B.uc)+")"+(B.yak?", %80'e ~"+B.yak+". mum":"")):"";
       /* 9Ara-s96 (kullanıcı): "Yaklaşan bitiş" satırı hep görünsün, ayrıntılar dokununca açılsın */
       return '<details style="margin:4px 0;padding:6px 8px;border-radius:8px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'">'
-        +'<summary style="list-style:none;cursor:pointer;font-size:15px;font-weight:800;color:#fbbf24">⚠️ Yaklaşan bitiş: '+fmt(yak)+' <span style="font-size:12px;color:#d1d5db">('+yz((yak-s0)/s0)+')</span> <span style="font-size:12px;color:#9ca3af;font-weight:600">▸ ayrıntı</span></summary>'
-        +'<div class="small" style="color:#e5e7eb;margin-top:4px">🎯 Formasyon sonu ≈ '+fmt(son)+' ('+yz((son-s0)/s0)+') • hareket = boyun %'+Math.round(B.oran*100)+'\'i'+sure+'</div>'
-        +'<div class="small" style="color:#9ca3af">kural: '+B.kural+' • boy '+fmt(H)+' ('+n+' mum)</div></details>';
+        +'<summary style="list-style:none;cursor:pointer;font-size:15px;font-weight:800;color:#fbbf24">⚠️ Yaklaşan bitiş: '+fmt(X.yak)+' <span style="font-size:12px;color:#d1d5db">('+bitisYz((X.yak-s0)/s0)+')</span> <span style="font-size:12px;color:#9ca3af;font-weight:600">▸ ayrıntı</span></summary>'
+        +'<div class="small" style="color:#e5e7eb;margin-top:4px">🎯 Formasyon sonu ≈ '+fmt(X.son)+' ('+bitisYz((X.son-s0)/s0)+') • '+X.aciklama+sure+'</div>'
+        +'<div class="small" style="color:#9ca3af">kural: '+B.kural+(B.kaynak?' • kaynak: '+B.kaynak:'')+' • '+X.n+' mum</div></details>';
     }catch(e){return"";}
   }
   function ktSonucHtml(k){
