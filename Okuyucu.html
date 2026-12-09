@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s98</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s99</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5146,7 +5146,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="9Ara-s98";
+const HZ_SURUM="9Ara-s99";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6179,6 +6179,12 @@ function kanal20Kontrol(detected,ref,prepared){
      const ch_=Math.max(1,cb-ct),fh_=Math.max(1,fb-ft);
      for(let j=0;j<mm2;j++){const pc=(mid(R[j])-ct)/ch_,pf=(mid(RR[j+off])-ft)/fh_;dzN++;if(Math.abs(pc-pf)<=DIZILIM_SAPMA)dzU++;}}}
   const dizilim=dzN?dzU/dzN:null,dizilimElendi=siki&&dizilim!==null&&dizilim<DIZILIM_ESIK;
+  /* 9Ara-s99 (kullanıcı): "formasyon kütüphaneye eklediğim SON MUMLARI dikkate almak zorunda; son mumlar önemli".
+     Veri taramasında (sıkı mod) formasyonun son 2 mumunun yönü (kırılım mumları) coinin son 2 mumuyla aynı olmalı; değilse elenir. */
+  let sonMum=null,sonMumElendi=false;
+  {const k=2;if(siki&&R.length>=k&&RR.length>=k){let u=0,t=0;
+     for(let j=1;j<=k;j++){const f=RR[RR.length-j].direction,c=R[Math.min(m,R.length)-j].direction;if(!f)continue;t++;if(Math.sign(c)===Math.sign(f))u++;}
+     sonMum={u,t};sonMumElendi=t>0&&u<t;}}
   const oran=ic/(n-off),hareket=ht?ha/ht:0;
   const skor=clamp(.6*oran+.4*hareket);
   /* 3 Kasım ⭐ ASIL HEDEF: grafiğin son 3 mumu formasyonun hedef yönüyle aynı yöne gitmeli
@@ -6190,7 +6196,7 @@ function kanal20Kontrol(detected,ref,prepared){
     yonUyum=kamYon===null||kamYon===hy;
     hedef={yon:hy,mum:H.hedef.mum};
   }
-  return{n:n-off,nForm:n,eksik:off,ic,oran,hareket,skor,elendi:oran<esik||!yonUyum||sonElendi||dizilimElendi,kanalElendi:oran<esik,sonIc,sonN,sonElendi,dizilim,dzU,dzN,dizilimElendi,yonUyum,kamYon,hedef,otomatik:!!H.otomatik,tahmin:H.tahmin};
+  return{n:n-off,nForm:n,eksik:off,ic,oran,hareket,skor,elendi:oran<esik||!yonUyum||sonElendi||dizilimElendi||sonMumElendi,sonMum,sonMumElendi,kanalElendi:oran<esik,sonIc,sonN,sonElendi,dizilim,dzU,dzN,dizilimElendi,yonUyum,kamYon,hedef,otomatik:!!H.otomatik,tahmin:H.tahmin};
 }
 
 function hedefText(k){
@@ -6698,7 +6704,7 @@ function kirpSor(img){
         if(kul)h+='<button data-ekle="'+(k-KADEME_SAYI)+'" style="background:#0e7490;font-size:15px">➕ Bu tabloya coin ekle</button>';
         if(l.length)h+='<button data-tara="'+k+'" style="background:#7c3aed;font-size:18px"'+(ktTaranan>=0?' disabled':'')+'>🔭 '+(fut?(k===FUT0?'Yükselenleri tara':'Düşenleri tara'):(k+1)+(kul?'. tabloyu tara':'. kademeyi tara'))+'</button>'
           +(tar?'<button data-dur="1" style="background:#b91c1c;font-size:16px">⏹ Durdur</button>':'')
-          +'<div class="small" style="margin-top:4px;color:#9ca3af">Sıkı mod: kanal payı %15 • kanal içi en az %90 • son bölüm %85 • dizilim en az %77 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'</div>'
+          +'<div class="small" style="margin-top:4px;color:#9ca3af">Sıkı mod: kanal payı %15 • kanal içi en az %90 • son bölüm %85 • dizilim en az %77 • son 2 mum yönü formasyonla aynı • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'</div>'
           +'<div style="margin-top:6px;font-weight:800">'+d.durum+'</div>'
           +'<div>'+ktSonucHtml(k)+'</div></div>';
       }
