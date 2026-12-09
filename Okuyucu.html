@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s102</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 9Ara-s103</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -956,8 +956,8 @@ const BITIS_KURAL={
 const BITIS_TUR=[ /* [ad deseni, yön (LO/SH/""), tip, en düşük oran, kural, kaynak] */
   [/ters kahve fincan/i,"SH","tepe",.62,"ters fincan: derinlik (tepe→ağız) aşağı","Bulkowski %62"],
   [/kahve fincan/i,"LO","dip",.57,"fincan: derinlik (dip→sağ ağız) yukarı","Bulkowski %61 • TechCharts %56,9"],
-  [/ikili dip/i,"LO","dip",.65,"ikili dip: dip→boyun mesafesi yukarı","Bulkowski %65–73"],
-  [/ikili tepe/i,"SH","tepe",.43,"ikili tepe: tepe→boyun mesafesi aşağı","Bulkowski %43–64"],
+  [/[iİ]kili dip/i,"LO","dip",.65,"ikili dip: dip→boyun mesafesi yukarı","Bulkowski %65–73"],
+  [/[iİ]kili tepe/i,"SH","tepe",.43,"ikili tepe: tepe→boyun mesafesi aşağı","Bulkowski %43–64"],
   [/ters obo/i,"LO","dip",.57,"ters OBO: baş→boyun mesafesi yukarı","Bulkowski %71 • TechCharts %56,7"],
   [/obo/i,"SH","tepe",.47,"OBO: baş→boyun mesafesi aşağı","Bulkowski %51 • TechCharts %47,2"],
   [/yükselen üçgen/i,"LO","konsol",.59,"üçgen yüksekliği yukarı","Bulkowski %70 • TechCharts %58,7"],
@@ -5179,7 +5179,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="9Ara-s102";
+const HZ_SURUM="9Ara-s103";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6694,6 +6694,9 @@ function kirpSor(img){
     let geri=false;if(son===null&&(taban+sg*B.oran*boy-s0)*sg<=0){taban=s0;geri=true;}
     if(son===null)son=taban+sg*boy;
     let yak=taban+sg*B.oran*boy;if(B.tip==="takoz"&&(yak-son)*sg>0)yak=s0+.8*(son-s0);
+    /* 9Ara-s102b: tüm tipler için son güvence — sonu ve yaklaşan HER ZAMAN başlangıçtan formasyon yönünde (LO yukarı, SH aşağı), yaklaşan sonudan önce */
+    if((son-s0)*sg<=0){son=s0+sg*boy;geri=true;}
+    if((yak-s0)*sg<=0||(yak-son)*sg>0){yak=s0+sg*B.oran*boy;if((yak-son)*sg>0)yak=s0+.8*(son-s0);geri=true;}
     return{B,n,H,s0,lo,yak,son,boy,taban,aciklama:"boy "+fmt(boy)+" × %"+Math.round(B.oran*100)+" (en düşük) • taban "+fmt(taban)+(geri?" (kırılım fiyatı; formasyon ölçüsü başlangıcın gerisinde kalmıştı)":"")};
   }
   const bitisYz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
