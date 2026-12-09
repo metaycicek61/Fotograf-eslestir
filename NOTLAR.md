@@ -949,3 +949,4 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 9 Aralık 05:36 ANTB 15 dk SH 04:08 ▼ 115,38 → 114,45 (−%0,8; 05:00/05:15/05:30 üç kırmızı mum; OB testi 115,9'da bitti) 🟢 yön tuttu, yaklaşan bitiş ~113,0 henüz değil.
 - 9 Aralık 05:37 ZK 15 dk Ayı flaması ▼ 0,00611 → 0,0061 (−%0,2): 0,00617'ye tepki bitti, 05:15/05:30 kırmızı, dip 0,00609 ⏳🟢 (hedef ~0,00593).
 - 9 Aralık 05:37 MMT 15 dk SH 04:08 ▼ 0,1046 → 0,1039 (−%0,7); 05:30 dibi 0,1036 = yaklaşan bitiş ~0,1036 ✅ DEĞDİ (sonu ~0,1034 henüz değil). Not: 05:00'da fitil 0,1057 (bozulma sınırı 0,1055'in üstü) ama kapanış 0,1048 — kapanış esaslı ölçü doğru çıktı.
+- 9 Aralık 05:38 APR 15 dk Ayı flaması ▼ 0,02308 → 0,02265 (−%1,9; 04:45–05:30 dört kırmızı, dip 0,0226) 🟢 yön tuttu, yaklaşan bitiş ~0,0217 (−%4,2 kaldı). 05:38 KARNE (mola sonrası 5): ZEC ✅ hedef, MMT ✅ yaklaşan bitişe değdi, APR 🟢 −%1,9, ANTB 🟢 −%0,8, ZK ⏳🟢 −%0,2 — 5/5 doğru yönde.
