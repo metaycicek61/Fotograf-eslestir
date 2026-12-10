@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s126</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s127</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s126";
+const HZ_SURUM="10Ara-s127";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6944,7 +6944,7 @@ function kirpSor(img){
   }
   function ktCiz(){
     const el=$("ktKademeler");if(!el)return;
-    el.innerHTML='<div style="display:flex;align-items:center;gap:6px;margin:2px 0 6px"><span class="small" style="font-weight:800;white-space:nowrap">📱 Tarama boyu (bu cihaz):</span>'
+    el.innerHTML=otoHtml()+'<div style="display:flex;align-items:center;gap:6px;margin:2px 0 6px"><span class="small" style="font-weight:800;white-space:nowrap">📱 Tarama boyu (bu cihaz):</span>'
       +[20,10,5].map(n=>'<button data-parcaboy="'+n+'" style="margin:0;padding:6px 0;font-size:14px;background:'+(n===PARCA?'#0e7490':'#374151')+'"'+(ktTaranan>=0?' disabled':'')+'>'+n+'</button>').join("")+'</div>'
       +KT_SIRA.map(k=>{
       const fut=k>=FUT0,kul=k>=KADEME_SAYI&&!fut,etiket=fut?((k===FUT0?'📈 Futures yükselenler':'📉 Futures düşenler')+' <span style="font-weight:600;color:#9ca3af">• ilk 20</span>'):kul?((k+1)+'. tablo <span style="font-weight:600;color:#9ca3af">• '+tablolar[k-KADEME_SAYI].length+'/'+TABLO_MAX+' coin</span>'):((k+1)+'. kademe <span style="font-weight:600;color:#9ca3af">• '+(k*KADEME+1)+'–'+((k+1)*KADEME)+'</span>');
@@ -7029,14 +7029,58 @@ function kirpSor(img){
       d.durum=(ktDur?"⏹ Durduruldu":"✅ "+(fut?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe"))+" bitti")+(parcali?" ("+(parca*PARCA+1)+"–"+Math.min(tumL.length,(parca+1)*PARCA)+". coinler)":"")+" • "+l.length+" coin • "+Math.round((Date.now()-t0)/1000)+" sn • "+d.saat;
       if(parcali)d.parca[parca]=d.saat;
     }finally{window.__kirpAtla=false;taraniyor=false;ktTaranan=-1;ktAcik=k;ktCiz();try{const st=document.getElementById("status");if(st&&document.body.classList.contains("veriModu"))st.textContent="📡 Veri taraması bitti • sonuçlar Veri bölümünde.";}catch(e){}
-      const el=$("ktKademeler").querySelector('[data-k="'+k+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
+      if(!oto.calisiyor){const el=$("ktKademeler").querySelector('[data-k="'+k+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}}
   }
+  /* 10Ara-s127 (kullanıcı): "🤖 AI modu" — bu cihazda (tablet) her 15 dakikada bir, mum kapanışından ~30 sn sonra kendiliğinden
+     tur atar: Futures yükselen/düşen, 1–5. kademe, 6–8. tablolar sırayla taranır (okuma/eşleştirme aynı), sonra 🔁 devam kontrolü
+     (2. eşleşme + izlenenler). Tur 15 dakikadan uzun sürerse bir sonraki tur bitişten sonraki ilk kapanışta başlar.
+     Açık/kapalı bu cihazda saklanır (sayfa yenilenince devam eder). Ekran kilidi: Wake Lock (destekleyen tarayıcıda) ekran açık tutulur. */
+  const oto={acik:localStorage.getItem("otoMod")==="1",calisiyor:false,zamanlayici:null,sonraki:0,son:null,kayit:[],kilit:null,adim:""};
+  try{oto.kayit=JSON.parse(localStorage.getItem("otoKayit")||"[]");}catch(_){oto.kayit=[];}
+  async function otoKilit(){try{if(oto.acik&&"wakeLock" in navigator&&document.visibilityState==="visible"&&!oto.kilit){oto.kilit=await navigator.wakeLock.request("screen");oto.kilit.addEventListener("release",()=>{oto.kilit=null;});}}catch(_){oto.kilit=null;}}
+  function otoPlanla(){clearTimeout(oto.zamanlayici);if(!oto.acik)return;
+    const P=15*60000,simdi=Date.now();oto.sonraki=Math.floor(simdi/P)*P+P+30000;
+    oto.zamanlayici=setTimeout(otoTur,oto.sonraki-simdi);ktCiz();}
+  async function otoTur(){
+    if(!oto.acik||oto.calisiyor)return;
+    if(taraniyor){clearTimeout(oto.zamanlayici);oto.zamanlayici=setTimeout(otoTur,20000);return;} /* elle tarama sürüyorsa bekle */
+    oto.calisiyor=true;const t0=Date.now(),once=new Set(takip.map(x=>x.sym+"|"+x.ad+"|"+x.t0));let uyanT=0;
+    try{
+      const sira=[FUT0,FUT0+1,0,1,2,3,4,KADEME_SAYI,KADEME_SAYI+1,KADEME_SAYI+2];
+      for(const k of sira){if(!oto.acik)break;
+        if(k>=KADEME_SAYI&&k<FUT0&&!tablolar[k-KADEME_SAYI].length)continue;
+        oto.adim=k>=FUT0?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe");ktCiz();
+        await ktTara(k,null);uyanT+=ktUyanlar(k).length;await bekle(500);}
+      if(oto.acik){oto.adim="🔁 devam kontrolü";ktCiz();try{await devamKontrol();}catch(_){}}
+    }finally{
+      const yeni=takip.filter(x=>!once.has(x.sym+"|"+x.ad+"|"+x.t0)).length,ady=takip.filter(x=>x.durum==="aday").length,izl=takip.filter(x=>AKTIF.has(x.durum)).length;
+      oto.son={t:t0,sure:Math.round((Date.now()-t0)/60000),uyan:uyanT,yeni,ady,izl};
+      oto.kayit.unshift(oto.son);oto.kayit=oto.kayit.slice(0,12);try{localStorage.setItem("otoKayit",JSON.stringify(oto.kayit));}catch(_){}
+      oto.calisiyor=false;oto.adim="";otoPlanla();try{takipCiz();}catch(_){}ktCiz();}
+  }
+  function otoAc(ac){oto.acik=ac;try{localStorage.setItem("otoMod",ac?"1":"0");}catch(_){}
+    if(ac){otoKilit();otoTur();} else{clearTimeout(oto.zamanlayici);try{oto.kilit&&oto.kilit.release();}catch(_){}oto.kilit=null;if(oto.calisiyor)ktDur=true;}
+    ktCiz();}
+  document.addEventListener("pointerdown",()=>{if(oto.acik&&!oto.kilit)otoKilit().then(()=>{if(oto.kilit)ktCiz();});},{passive:true}); /* bazı tarayıcılar kilit için dokunuş ister */
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!oto.acik)return;otoKilit();
+    if(!oto.calisiyor&&Date.now()>oto.sonraki+5000)otoTur();});
+  function otoHtml(){
+    let h='<div style="margin:2px 0 8px;padding:8px 10px;border-radius:10px;border:1px solid '+(oto.acik?'#22c55e':'#374151')+';background:'+(oto.acik?'#052e16':'#111827')+'">'
+      +'<div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px;flex:1">🤖 AI modu (bu cihaz) • '+(oto.acik?'<span style="color:#4ade80">AÇIK</span>':'<span style="color:#9ca3af">KAPALI</span>')+'</b>'
+      +'<button data-oto="'+(oto.acik?0:1)+'" style="width:auto;margin:0;padding:8px 14px;font-size:14px;background:'+(oto.acik?'#b91c1c':'#15803d')+'">'+(oto.acik?'⏹ Durdur':'▶️ Başlat')+'</button></div>';
+    if(oto.acik)h+='<div class="small" style="margin-top:4px;color:#d1fae5">'+(oto.calisiyor?'🔭 Tur sürüyor: '+(oto.adim||'…'):'⏳ Sonraki tur '+saat(oto.sonraki)+' (15 dk mum kapanışından sonra)')
+      +' • ekran '+(oto.kilit?'açık tutuluyor 🔆':('wakeLock' in navigator?'kilidi alınamadı':'kilidi desteklenmiyor')+' — ekran kapanırsa tarama durur')+'</div>';
+    else h+='<div class="small" style="margin-top:4px;color:#9ca3af">Başlatınca her 15 dakikada bir tüm listeler kendiliğinden taranır, sonra 2. eşleşme ve izlenenler kontrol edilir. Sayfa ve ekran açık kalmalı (şarja tak).</div>';
+    if(oto.kayit.length)h+='<div class="small" style="margin-top:4px;color:#cbd5e1">'+oto.kayit.slice(0,4).map(k=>'• '+saat(k.t)+' turu: '+k.sure+' dk • '+k.uyan+' uyan • '+k.yeni+' yeni → 🧪 '+k.ady+' bekleyen • 👁️ '+k.izl+' izlenen').join('<br>')+'</div>';
+    return h+'</div>';}
+  if(oto.acik)setTimeout(()=>{otoKilit();if(Date.now()-((oto.kayit[0]||{}).t||0)>15*60000)otoTur();else otoPlanla();},3000);
   /* s125: ayrıntı kutusu — parmak kalkınca aç/kapa (iOS'ta kayan kutuda click düşebiliyor); yerleşik aç/kapa kapatıldı */
   $("ktKademeler").addEventListener("pointerup",e=>{const sm=e.target.closest("details[data-ayr]>summary");if(!sm)return;
     const d=sm.parentElement,k=d.dataset.ayr;if(ayrAcik.has(k)){ayrAcik.delete(k);d.open=false;}else{ayrAcik.add(k);d.open=true;}});
   $("ktKademeler").addEventListener("click",e=>{if(e.target.closest("details[data-ayr]>summary"))e.preventDefault();});
   $("ktKademeler").onclick=async e=>{
     if(e.target.closest("[data-dur]")){ktDur=true;if(ktTaranan>=0){kt[ktTaranan].durum="⏹ Durduruluyor (bu coin bitince)…";ktCiz();}return;}
+    const ob=e.target.closest("[data-oto]");if(ob){otoAc(ob.dataset.oto==="1");return;}
     const pb=e.target.closest("[data-parcaboy]");if(pb){if(taraniyor)return;PARCA=+pb.dataset.parcaboy;try{localStorage.setItem("taramaBoyu",PARCA);}catch(_){}ktCiz();return;}
     const t=e.target.closest("[data-tara]");if(t){ktTara(+t.dataset.tara,t.dataset.parca!=null?+t.dataset.parca:null);return;}
     const kg=e.target.closest("[data-kgit]");if(kg){if(!window.__kutuphaneGoster||!window.__kutuphaneGoster(kg.dataset.kgit))kg.textContent="Bulunamadı";return;}
