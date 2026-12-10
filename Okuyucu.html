@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s124</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s125</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s124";
+const HZ_SURUM="10Ara-s125";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6827,6 +6827,7 @@ function kirpSor(img){
       ciz(b,yer.querySelector("canvas"),110);
     }).catch(()=>{yer.innerHTML='<div class="small" style="color:#f87171">BTC grafiği alınamadı.</div>';});
   }
+  const ayrAcik=new Set(); /* s125 */
   const bitisYz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
   function bitisKisa(r){
     try{const X=bitisHesap(r);if(!X)return"";
@@ -6838,7 +6839,10 @@ function kirpSor(img){
       const dk=r.bas.iv||15,sureY=x=>x*dk>=60?(x*dk/60).toFixed(1).replace(".",",")+" sa":(x*dk)+" dk";
       const sure=B.uc?(" • ⏱️ uç ~"+B.uc+". mum (≈"+sureY(B.uc)+")"+(B.yak?", %80'e ~"+B.yak+". mum":"")):"";
       /* 9Ara-s96 (kullanıcı): "Yaklaşan bitiş" satırı hep görünsün, ayrıntılar dokununca açılsın */
-      return '<details style="margin:4px 0;padding:6px 8px;border-radius:8px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'">'
+      /* 10Ara-s125 (kullanıcı: iPhone'da "ayrıntı" kutusu açılmıyor — üstteki CANLI kutu her saniye yenilenip kaydığı için
+         dokunuş kayboluyordu): açık/kapalı durumu ayrıca saklanır, parmak kalkınca (pointerup) değişir, yenilemede korunur */
+      const ayrK=String(r.coin)+"|"+r.ad;
+      return '<details data-ayr="'+ayrK.replace(/"/g,'&quot;')+'"'+(ayrAcik.has(ayrK)?' open':'')+' style="margin:4px 0;padding:6px 8px;border-radius:8px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'">'
         +'<summary style="list-style:none;cursor:pointer;font-size:15px;font-weight:800;color:#fbbf24">⚠️ Yaklaşan bitiş: '+fmt(X.yak)+' <span style="font-size:12px;color:#d1d5db">('+bitisYz((X.yak-s0)/s0)+')</span> <span style="font-size:12px;color:#9ca3af;font-weight:600">▸ ayrıntı</span></summary>'
         +'<div class="small" style="color:#e5e7eb;margin-top:4px">🎯 Formasyon sonu ≈ '+fmt(X.son)+' ('+bitisYz((X.son-s0)/s0)+') • '+X.aciklama+sure+'</div>'
         +'<div class="small" style="color:#9ca3af">kural: '+B.kural+(B.kaynak?' • kaynak: '+B.kaynak:'')+' • '+X.n+' mum</div></details>';
@@ -6901,10 +6905,11 @@ function kirpSor(img){
       const kp=st.kapanan.slice(-8),kpLeh=kp.filter(q=>(q.c>=q.o)===lo).length;
       const kpSat=kp.length?'<div class="small" style="color:#cbd5e1">🕯️ Başlangıçtan sonra kapanan: '+kp.map(q=>q.c>=q.o?"🟢":"🔴").join("")+' • formasyon yönünde '+kpLeh+'/'+kp.length+'</div>':'';
       const eski=Date.now()-st.zaman>15000;
-      yer.innerHTML='<div style="margin:4px 0;padding:6px 8px;border-radius:8px;background:#0b1220;border:1px solid '+(lehte?'#16a34a':'#dc2626')+'">'
+      const yeniH='<div style="margin:4px 0;padding:6px 8px;border-radius:8px;background:#0b1220;border:1px solid '+(lehte?'#16a34a':'#dc2626')+'">'
         +'<div style="font-size:15px;font-weight:800;color:'+(lehte?'#4ade80':'#f87171')+'">🔴 CANLI '+fmt(fy)+' • başlangıca göre '+yz(deg)+(eski?' <span style="color:#9ca3af;font-size:12px">(bağlantı bekleniyor)</span>':'')+'</div>'
         +'<div class="small" style="color:#e5e7eb">🕯️ Açık mum '+saat(a.t)+' '+(yesil?'🟢':'🔴')+' '+yz(ar)+' • kapanışa '+kalanY(a.kapanis-Date.now())+((yesil===lo)?' • formasyon yönünde':' • formasyona TERS')+'</div>'
         +hedefSat+kpSat+'</div>';
+      if(yer.__h!==yeniH){yer.__h=yeniH;yer.innerHTML=yeniH;}
       const cv=el.querySelector('[data-ktg="'+ktAcik+'-'+i+'"]');
       if(cv&&r.m){const N=Math.max(ADET,r.k20.n),taban=r.m.slice(-N),ek=st.kapanan.filter(q=>q.t>taban[taban.length-1].t),
         acik=a.t>((ek.length?ek[ek.length-1]:taban[taban.length-1]).t)?[a]:[];miniCiz(taban.concat(ek,acik).slice(-N),cv);}
@@ -7026,6 +7031,10 @@ function kirpSor(img){
     }finally{window.__kirpAtla=false;taraniyor=false;ktTaranan=-1;ktAcik=k;ktCiz();try{const st=document.getElementById("status");if(st&&document.body.classList.contains("veriModu"))st.textContent="📡 Veri taraması bitti • sonuçlar Veri bölümünde.";}catch(e){}
       const el=$("ktKademeler").querySelector('[data-k="'+k+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
   }
+  /* s125: ayrıntı kutusu — parmak kalkınca aç/kapa (iOS'ta kayan kutuda click düşebiliyor); yerleşik aç/kapa kapatıldı */
+  $("ktKademeler").addEventListener("pointerup",e=>{const sm=e.target.closest("details[data-ayr]>summary");if(!sm)return;
+    const d=sm.parentElement,k=d.dataset.ayr;if(ayrAcik.has(k)){ayrAcik.delete(k);d.open=false;}else{ayrAcik.add(k);d.open=true;}});
+  $("ktKademeler").addEventListener("click",e=>{if(e.target.closest("details[data-ayr]>summary"))e.preventDefault();});
   $("ktKademeler").onclick=async e=>{
     if(e.target.closest("[data-dur]")){ktDur=true;if(ktTaranan>=0){kt[ktTaranan].durum="⏹ Durduruluyor (bu coin bitince)…";ktCiz();}return;}
     const pb=e.target.closest("[data-parcaboy]");if(pb){if(taraniyor)return;PARCA=+pb.dataset.parcaboy;try{localStorage.setItem("taramaBoyu",PARCA);}catch(_){}ktCiz();return;}
