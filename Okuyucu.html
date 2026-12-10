@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s120</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s121</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s120";
+const HZ_SURUM="10Ara-s121";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6993,9 +6993,19 @@ function kirpSor(img){
         const c=l[i];d.sonuc[c.s]="okunuyor";
         d.durum="🔭 "+(i+1)+"/"+l.length+" • "+c.taban+" okunuyor… • uyan: "+ktUyanlar(k).length;ktCiz();
         d.sonuc[c.s]=await coinOku(c.s,fut);
-        if(d.sonuc[c.s]&&d.sonuc[c.s].ok)takipEkle(d.sonuc[c.s],fut);
         await bekle(300);
       }
+      /* 10Ara-s121 (kullanıcı: "tarama bittiği anda canlı fiyattan işlem yapar; karşılaştırmada son 2 biten mum esas"):
+         eşleşme tam mumlarla bulundu; tarama BİTİNCE uyanların canlı fiyatı yeniden çekilir → başlangıç (bitiş %, takip girişi) bu fiyat. */
+      const uyan=Object.values(d.sonuc).filter(r=>r&&r.ok);
+      if(uyan.length){d.durum="💹 Tarama bitti • "+uyan.length+" uyanın canlı fiyatı alınıyor…";ktCiz();
+        await Promise.all(uyan.map(async r=>{try{
+          const {veri}=fut?await getir("/fapi/v1/klines?symbol="+r.sym+"&interval="+ARALIK+"&limit=1",8000,FKAYNAKLAR)
+                          :await getir("/api/v3/klines?symbol="+r.sym+"&interval="+ARALIK+"&limit=1");
+          const c=veri&&veri.length?+veri[veri.length-1][4]:NaN;
+          if(isFinite(c)&&c>0)r.bas={...r.bas,fiyat:c,canli:true,saat:"canlı "+saat(Date.now())+" (tarama sonu)"};
+        }catch(_){}}));}
+      uyan.forEach(r=>takipEkle(r,fut));
       d.bitti=true;d.saat=saat(Date.now());takipCiz();
       d.durum=(ktDur?"⏹ Durduruldu":"✅ "+(fut?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe"))+" bitti")+" • "+Object.keys(d.sonuc).length+" coin • "+Math.round((Date.now()-t0)/1000)+" sn • "+d.saat;
     }finally{window.__kirpAtla=false;taraniyor=false;ktTaranan=-1;ktAcik=k;ktCiz();try{const st=document.getElementById("status");if(st&&document.body.classList.contains("veriModu"))st.textContent="📡 Veri taraması bitti • sonuçlar Veri bölümünde.";}catch(e){}
