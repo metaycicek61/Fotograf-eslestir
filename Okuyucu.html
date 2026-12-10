@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s130</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s131</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s130";
+const HZ_SURUM="10Ara-s131";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -7112,7 +7112,8 @@ function kirpSor(img){
     const iv=r.bas.iv,ar=r.bas.ar,t0=r.bas.t0;
     /* aynı coin+formasyon+aralık için 5 mum içinde ikinci kayıt açılmaz */
     if(takip.some(x=>x.sym===r.sym&&x.ad===r.ad&&x.ar===ar&&Math.abs(x.t0-t0)<6*iv*60000))return;
-    const pu=typeof window.__formasyonPuanEkle==="function"?window.__formasyonPuanEkle(r.ad,ar):null;
+    /* 10Ara-s131 (kullanıcı): ⭐ puan yakalamada VERİLMEZ; yalnız İzlenenler'de 🎯 hedefe ulaşınca verilir */
+    const pu=null;
     let yak=null;try{const X=bitisHesap(r);if(X&&isFinite(X.yak))yak=X.yak;}catch(e){}
     /* 10Ara-s126 (kullanıcı): 1. eşleşme (tarama) aynen kalır; uyan coin önce "🧪 2. eşleşme (sıkı)" listesine girer.
        Başlangıçtan sonra bir TAM mum teyit seviyesinin ötesinde kapanırsa (formasyon devam ediyor) İzlenenler'e geçer;
@@ -7160,6 +7161,8 @@ function kirpSor(img){
     const mx=xs.reduce((a,b)=>a+b,0)/N,my=ys.reduce((a,b)=>a+b,0)/N;let sxy=0,sxx=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2;});
     const eg=sxx?sxy/sxx:0,ks=my-eg*mx;let up=-Infinity,dn=Infinity;seg.forEach((k,i)=>{const l=eg*xs[i]+ks;up=Math.max(up,k.h-l);dn=Math.min(dn,k.l-l);});
     const g=up-dn;return{t0,P,eg,ks,ust:up+KANAL_PAY*g,alt:dn-KANAL_PAY*g};}
+  /* s131 (kullanıcı: "yığılma olmasın"): 2. eşleşmede silinen / elenen / İzlenenler'e geçen coin 1. eşleşme (tarama) listesinden de kalkar */
+  function birinciSil(x){try{let d=0;kt.forEach(K=>{const r=K.sonuc&&K.sonuc[x.sym];if(r&&r.ok&&r.ad===x.ad){K.sonuc[x.sym]={coin:r.coin,sym:x.sym,ok:false,etiket:"2. eşleşmeye aktarıldı"};d++;}});if(d)ktCiz();}catch(_){}}
   const kanalDeg=(K,t)=>{const x=(t-K.t0)/K.P,l=K.eg*x+K.ks;return{ust:l+K.ust,alt:l+K.alt};};
   let adaySilinen=[];try{adaySilinen=JSON.parse(localStorage.getItem("adaySilinen")||"[]");}catch(_){adaySilinen=[];}
   let devamCalisiyor=false;
@@ -7188,7 +7191,7 @@ function kirpSor(img){
         if(x.kanal&&disT>=ADAY_DIS){/* kanal dışı ters 3 mum → otomatik sil */
           adaySilinen.unshift({coin:x.coin,ad:x.ad,t:Date.now(),y:Math.round(tersY*100)/100});adaySilinen=adaySilinen.slice(0,10);
           try{localStorage.setItem("adaySilinen",JSON.stringify(adaySilinen));}catch(_){}
-          const i=takip.indexOf(x);if(i>=0)takip.splice(i,1);takipKaydet();takipCiz();continue;}
+          const i=takip.indexOf(x);if(i>=0)takip.splice(i,1);birinciSil(x);takipKaydet();takipCiz();continue;}
         const kanalOk=x.kanal&&(lehK||tam.length>=ADAY_BEKLE);
         if(r2Ters){x.durum="elendi2";x.sebep="yeniden taramada ters formasyon: "+x.r2.ad;}
         else if(kanalOk&&!gec){x.durum="izleniyor";x.teyitT=(lehK||tam[Math.min(tam.length,ADAY_BEKLE)-1]).t;x.teyitC=(lehK||tam[Math.min(tam.length,ADAY_BEKLE)-1]).c;x.gecis=lehK?"kanalı formasyon yönünde kırdı":ADAY_BEKLE+" mum kanal içinde kaldı";
@@ -7197,6 +7200,7 @@ function kirpSor(img){
           x.durum="izleniyor";x.teyitT=gec.t;x.teyitC=gec.c;x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;}
         else if(!x.kanal&&tam.length>=ADAY_MAX){x.durum="elendi2";x.sebep=ADAY_MAX+" tam mumda teyit gelmedi";}
         else if(!x.kanal&&s2.length===2&&ters===2&&(fy-x.fiyat)*x.yon<0){x.durum="elendi2";x.sebep="son 2 tam mum ters, fiyat ters";}
+        if(x.durum!=="aday")birinciSil(x);
         takipKaydet();takipCiz();
       }catch(e){}}
     for(const x of takip.filter(x=>AKTIF.has(x.durum))){
@@ -7209,7 +7213,8 @@ function kirpSor(img){
         const eniyi=sonra.length?(x.yon>0?Math.max(...sonra.map(k=>k.h)):Math.min(...sonra.map(k=>k.l))):x.fiyat;
         const s2=tam.slice(-2),ters=s2.filter(k=>(k.c>=k.o?1:-1)!==x.yon).length;
         x.anlik=fy;x.degisim=deg*100;x.eniyi=eniyi;x.mumlar=tam.slice(-8).map(k=>k.c>=k.o?1:-1);x.tamN=tam.length;x.son2Ters=ters;x.kontrol=Date.now();
-        if(x.yak!=null&&(x.yon>0?eniyi>=x.yak:eniyi<=x.yak))x.durum="hedef";
+        if(x.yak!=null&&(x.yon>0?eniyi>=x.yak:eniyi<=x.yak)){x.durum="hedef";
+          if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
         else if(s2.length===2&&ters===2&&lehte<0)x.durum="bozuldu";
         else if(lehte>=0)x.durum="devam";
         else x.durum="zayif";
