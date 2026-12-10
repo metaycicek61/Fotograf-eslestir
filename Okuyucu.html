@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s106</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s107</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5179,7 +5179,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s106";
+const HZ_SURUM="10Ara-s107";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6722,6 +6722,41 @@ function kirpSor(img){
   }
   function trendHtml(r,buyuk){try{const T=trendHesap(r);if(!T)return"";
     return '<div style="font-size:'+(buyuk?15:13)+'px;font-weight:800;color:'+T.renk+';margin:2px 0 4px">'+T.ik+' '+T.yazi+'</div>';}catch(e){return"";}}
+  /* 10Ara-s107 (kullanıcı): eşleşme kutusunda aynı aralıkta, aynı zamana kadar BTC grafiği + BTC ile aynı yönde mi uyarısı (yalnız bilgi, eleme yok) */
+  const btcOnb=new Map();
+  function btcGetir(ar,iv,t0,n){const ak=ar+"|"+t0+"|"+n;
+    if(!btcOnb.has(ak))btcOnb.set(ak,getir("/api/v3/klines?symbol=BTCUSDT&interval="+ar+"&endTime="+(t0+iv*60000-1)+"&limit="+n)
+      .then(({veri})=>veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]}))).catch(e=>{btcOnb.delete(ak);throw e;}));
+    return btcOnb.get(ak);}
+  function btcKiyas(r,b){
+    const lo=yonu(r.ad)!=="SH",n=b.length,q=Math.max(3,Math.round(n*.25));
+    const H=Math.max(...b.map(k=>k.h))-Math.min(...b.map(k=>k.l)),d=H>0?(b[n-1].c-b[n-1-q].c)/H:0;
+    const yon=Math.abs(d)<.15?0:(d>0?1:-1);
+    const cm=new Map(r.m.map(k=>[k.t,k.c]));let xs=[],ys=[];
+    for(let j=1;j<n;j++){const a0=cm.get(b[j-1].t),a1=cm.get(b[j].t);if(a0&&a1){xs.push(a1/a0-1);ys.push(b[j].c/b[j-1].c-1);}}
+    let kor=null;if(xs.length>=8){const mx=xs.reduce((t,v)=>t+v,0)/xs.length,my=ys.reduce((t,v)=>t+v,0)/ys.length;
+      let sxy=0,sx=0,sy=0;xs.forEach((x,j)=>{sxy+=(x-mx)*(ys[j]-my);sx+=(x-mx)**2;sy+=(ys[j]-my)**2;});kor=sx&&sy?sxy/Math.sqrt(sx*sy):null;}
+    const pd=(b[n-1].c-b[0].c)/b[0].c,sd=(b[n-1].c-b[n-1-q].c)/b[n-1-q].c,yz=v=>(v>=0?"+":"")+(v*100).toFixed(2).replace(".",",")+"%";
+    const korY=kor===null?"":" • benzerlik %"+Math.round(Math.max(0,kor)*100);
+    const ayni=yon!==0&&(yon>0)===lo;
+    const sonuc=yon===0?{ik:"➖",renk:"#9ca3af",yazi:"BTC son bölümde yatay • formasyon coine özgü olabilir"}
+      :ayni?{ik:"⚠️",renk:"#fbbf24",yazi:"BTC de AYNI YÖNDE ("+(yon>0?"▲":"▼")+") • formasyon BTC hareketine bağlı olabilir"}
+      :{ik:"🟢",renk:"#4ade80",yazi:"BTC TERS YÖNDE ("+(yon>0?"▲":"▼")+") • formasyon coine özgü"};
+    return{...sonuc,detay:"BTC pencere "+yz(pd)+" • son "+q+" mum "+yz(sd)+korY};
+  }
+  function btcDoldur(yer,r){
+    if(!r||!r.bas||!r.bas.t0||!r.m){yer.innerHTML="";return;}
+    const ar=r.bas.ar||"15m",iv=r.bas.iv||15,n=Math.max(33,(r.k20&&r.k20.n)||33);
+    yer.innerHTML='<div class="small" style="font-weight:800;color:#fde68a">₿ BTC • '+(r.bas.aralik||ar)+' • aynı zaman aralığı (yükleniyor…)</div>';
+    btcGetir(ar,iv,r.bas.t0,n).then(b0=>{const b=(b0||[]).filter(k=>k.t<=r.bas.t0).slice(-n);if(b.length<8){yer.innerHTML='<div class="small">BTC verisi yetersiz.</div>';return;}
+      const K=btcKiyas(r,b);
+      yer.innerHTML='<div class="small" style="font-weight:800;color:#fde68a">₿ BTC • '+(r.bas.aralik||ar)+' • '+saat(b[0].t)+'–'+saat(b[b.length-1].t)+' (formasyonla aynı aralık)</div>'
+        +'<canvas style="width:100%;margin-top:4px;border-radius:8px;background:#fff"></canvas>'
+        +'<div style="font-size:15px;font-weight:800;color:'+K.renk+';margin-top:4px">'+K.ik+' '+K.yazi+'</div>'
+        +'<div class="small" style="color:#cbd5e1">'+K.detay+'</div>';
+      miniCiz(b,yer.querySelector("canvas"));
+    }).catch(()=>{yer.innerHTML='<div class="small" style="color:#f87171">BTC grafiği alınamadı.</div>';});
+  }
   const bitisYz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
   function bitisKisa(r){
     try{const X=bitisHesap(r);if(!X)return"";
@@ -6753,7 +6788,7 @@ function kirpSor(img){
         +trendHtml(r)+bitisHtml(r)+'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
         +'<div class="small" style="color:#a5b4fc">'+(acikK?'▾ Kütüphane görseli açık (formasyon adına dokun = kapat)':'📚 Formasyon adına dokun = kütüphanedeki görseli yanında gör')+'</div>'
         +'<canvas data-ktg="'+k+'-'+i+'" style="width:100%;margin-top:6px;border-radius:8px;background:#fff"></canvas>'
-        +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div><div style="font-size:15px;font-weight:800;color:#fde68a;margin:-2px 0 4px">⏱️ '+(r.bas&&r.bas.aralik||'15 dk')+' • Başlangıç '+(r.bas?fmt(r.bas.fiyat)+' ('+String(r.bas.saat||'').replace(' mumu kapanışı','')+')':'')+'</div>'+bitisKisa(r)+trendHtml(r,1)+'<div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div>'
+        +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div><div style="font-size:15px;font-weight:800;color:#fde68a;margin:-2px 0 4px">⏱️ '+(r.bas&&r.bas.aralik||'15 dk')+' • Başlangıç '+(r.bas?fmt(r.bas.fiyat)+' ('+String(r.bas.saat||'').replace(' mumu kapanışı','')+')':'')+'</div>'+bitisKisa(r)+trendHtml(r,1)+'<div data-btcyer="'+k+'-'+i+'" style="margin:4px 0 6px"></div><div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div>'
           +'<div style="display:flex;gap:6px;margin-top:6px"><button data-kgit="'+r.ad.replace(/"/g,'&quot;')+'" style="margin:0;padding:8px 4px;font-size:13px;background:#0e7490">📚 Kütüphanede göster</button>'
           +'<button data-kzoom="'+r.ad.replace(/"/g,'&quot;')+'" style="margin:0;padding:8px 4px;font-size:13px;background:#374151">🔍 Büyük aç</button></div></div>':'')
         +'</div>';});
@@ -6787,6 +6822,7 @@ function kirpSor(img){
       }
       return h+'</div>';}).join("");
     if(ktAcik>=0)ktUyanlar(ktAcik).slice(0,KT_GOSTER).forEach((r,i)=>{const cv=el.querySelector('[data-ktg="'+ktAcik+'-'+i+'"]');if(cv&&r.m)miniCiz(r.m.slice(-Math.max(ADET,r.k20.n)),cv);
+      {const by=el.querySelector('[data-btcyer="'+ktAcik+'-'+i+'"]');if(by)btcDoldur(by,r);}
       const yer=el.querySelector('[data-kutyer="'+ktAcik+'-'+i+'"]');
       if(yer){ /* 9Ara-s95: önizleme küçük (≤150 px) ve önbellekli — ikinci açılış anında */
         const stil=g=>{g.style.width="100%";g.style.display="block";g.style.maxHeight=KUT_ONIZ_H+"px";g.style.objectFit="contain";};
