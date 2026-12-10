@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s111</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s112</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5179,7 +5179,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s111";
+const HZ_SURUM="10Ara-s112";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6780,7 +6780,7 @@ function kirpSor(img){
   function canliAnahtar(r){return (r.fut?"F:":"S:")+r.sym+"|"+(r.bas&&r.bas.ar||"15m");}
   function canliBaglan(st){
     if(st.ws&&(st.ws.readyState===0||st.ws.readyState===1))return;
-    const yol=st.sym.toLowerCase()+"@kline_"+st.ar,url=(st.fut?"wss://fstream.binance.com/ws/":"wss://data-stream.binance.vision/ws/")+yol;
+    const yol=st.sym.toLowerCase()+"@kline_"+st.ar,url=(st.fut?"wss://fstream.binance.com/market/ws/":"wss://data-stream.binance.vision/ws/")+yol;
     let ws;try{ws=new WebSocket(url);}catch(e){st.durum="bağlanamadı";return;}
     st.ws=ws;st.durum="bağlanıyor";
     ws.onopen=()=>{st.durum="canlı";st.deneme=0;};
@@ -7034,8 +7034,8 @@ function kirpSor(img){
       const hedefS=x.yak!=null?(' • 🎯 '+fmt(x.yak)+(x.anlik!=null&&x.durum!=="hedef"?' (kalan '+yz((x.yak-x.anlik)/x.anlik*100)+')':'')):'';
       const mumS=x.mumlar&&x.mumlar.length?'<br><span class="small">🕯️ '+x.tamN+' tam mum: '+x.mumlar.map(v=>v>0?"🟢":"🔴").join("")+(x.son2Ters!=null?' • son 2: '+(2-x.son2Ters)+'/2 yönünde':'')+(x.eniyi!=null?' • en iyi '+fmt(x.eniyi):'')+'</span>':'';
       return'<div style="padding:6px 0;border-bottom:1px solid #1f2937;font-size:13px"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • '+x.ad+' '+yk
-        +(AKTIF.has(x.durum)?'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div>':'')
-        +'<br><span class="small">'+saat(x.t0)+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>'
+        +(AKTIF.has(x.durum)?'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div>':'<br>')
+        +'<span class="small">'+saat(x.t0)+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>'
         +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+'</span>'+(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':'')+mumS+'</div>';};
     $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?'⏳ Kontrol ediliyor…':'🔁 Devamı kontrol et ('+akt.length+')')+'</button>'
       +(akt.length?'<div style="font-weight:800">👁️ İzlenenler</div>'+akt.slice().reverse().map(satir).join(""):'<div class="small">İzlenen coin yok. Taramada uyan her eşleşme buraya kendiliğinden girer.</div>')
