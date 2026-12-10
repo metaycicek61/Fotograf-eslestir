@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s119</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s120</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s119";
+const HZ_SURUM="10Ara-s120";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6676,11 +6676,16 @@ function kirpSor(img){
   async function coinOku(sym,fut){
     const coin=sym.replace(/USDT$/,"");
     try{
-      const m=kapanmis(await mumlar(sym,true,fut)); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
+      const ham=await mumlar(sym,true,fut),m=kapanmis(ham); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
+      /* 10Ara-s120 (kullanıcı, LQTY: "fiyat okurken canlı fiyatı okumalı, son 15 dk mumun fiyatını değil"):
+         eşleştirme yine TAM mumlarla; BAŞLANGIÇ FİYATI = tarama anındaki canlı fiyat (açık mumun son fiyatı).
+         Yaklaşan bitiş / takip / kalan % bu fiyattan. t0 (BTC, devam kontrolü) son tam mum olarak kalır. */
+      const acikM=ham.filter(k=>Date.now()<=k.kapanis).pop();
       window.__sonTarama=null;
       window.__veriSiki=true; /* 8Ara-s73: sıkı mod (kanal payı %15, kanal içi %90) yalnız bu okuma için */
       try{await window.__fotoDosyaOku(await okuyucuGorseli(m));}finally{window.__veriSiki=false;}
-      const st=window.__sonTarama,son=m[m.length-1],bas={fiyat:son.c,t0:son.t,ar:ARALIK,iv:aralikDk(),saat:saat(son.t)+" mumu kapanışı",aralik:aralikAd(),kontrol:saat(son.t+6*aralikDk()*60000)};
+      const st=window.__sonTarama,son=m[m.length-1],canliF=acikM&&isFinite(acikM.c)?acikM.c:null,
+        bas={fiyat:canliF!=null?canliF:son.c,kapanisF:son.c,canli:canliF!=null,t0:son.t,ar:ARALIK,iv:aralikDk(),saat:canliF!=null?"canlı "+saat(Date.now()):saat(son.t)+" mumu kapanışı",aralik:aralikAd(),kontrol:saat(son.t+6*aralikDk()*60000)};
       if(!st||!st.sonuc||!st.sonuc.length)return{coin,sym,ok:false,hata:(document.getElementById("status")||{}).textContent||"sonuç yok",mum:st?st.mum:0,n:m.length};
       /* 7Ara-s58: yalnız %20 kanal testi YAPILABİLEN formasyonlar değerlendirilir (az mum = değerlendirilemedi) */
       const deg=st.sonuc.filter(r=>r.k20&&!r.k20.az),gecen=deg.filter(r=>!r.k20.elendi&&r.skor>=VERI_MIN_ORAN).sort((a,b)=>b.skor-a.skor);
