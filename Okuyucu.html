@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s128</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s129</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s128";
+const HZ_SURUM="10Ara-s129";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -7148,6 +7148,10 @@ function kirpSor(img){
   /* 10Ara-s109 (kullanıcı): 5 mumda kendiliğinden ✅/❌ yazma ve skora işleme KALDIRILDI (kütüphane verisine dokunulmaz; puanı kullanıcı verir).
      Yerine "🔁 Devamı kontrol et": izlenen coinler kendi dakikasıyla taranır — eşleştirmedeki gibi TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). */
   const AKTIF=new Set(["bekliyor","izleniyor","devam","zayif"]),BITEN=new Set(["hedef","bozuldu","dogru","yanlis","yatay","elendi2"]),ADAY_MAX=8;
+  /* 10Ara-s129 (kullanıcı): 2. eşleşmede devam etmeyen ve ilk eşleşme fiyatından formasyonun TERSİNE %X giden coin otomatik SİLİNİR
+     (Bitenler'e de düşmez). X bu cihazda seçilir (1 / 2 / 3, varsayılan 2). */
+  let ADAY_SIL=+(localStorage.getItem("adaySilYuzde")||2);if(![1,2,3].includes(ADAY_SIL))ADAY_SIL=2;
+  let adaySilinen=[];try{adaySilinen=JSON.parse(localStorage.getItem("adaySilinen")||"[]");}catch(_){adaySilinen=[];}
   let devamCalisiyor=false;
   async function devamKontrol(){
     if(devamCalisiyor)return;devamCalisiyor=true;takipCiz();
@@ -7166,7 +7170,11 @@ function kirpSor(img){
         if(sonTam&&x.r2T!==sonTam&&x.ar===ARALIK&&!taraniyor){taraniyor=true;const kirpEski=window.__kirpAtla;window.__kirpAtla=true;
           try{const R=await coinOku(x.sym,x.fut);x.r2T=sonTam;x.r2=R&&R.ok?{ad:R.ad,yon:yonu(R.ad),skor:R.skor}:{yok:true,etiket:R&&(R.etiket||R.hata)||"uyan yok"};}
           catch(_){}finally{taraniyor=false;window.__kirpAtla=kirpEski;}}
-        const r2Ters=x.r2&&x.r2.yon&&x.r2.yon!==yonu(x.ad);
+        const r2Ters=x.r2&&x.r2.yon&&x.r2.yon!==yonu(x.ad),ilk=x.ilkFiyat||x.fiyat,tersY=(fy-ilk)/ilk*x.yon*100;
+        if(!gec&&tersY<=-ADAY_SIL){/* s129: otomatik sil */
+          adaySilinen.unshift({coin:x.coin,ad:x.ad,t:Date.now(),y:Math.round(tersY*100)/100});adaySilinen=adaySilinen.slice(0,10);
+          try{localStorage.setItem("adaySilinen",JSON.stringify(adaySilinen));}catch(_){}
+          const i=takip.indexOf(x);if(i>=0)takip.splice(i,1);takipKaydet();takipCiz();continue;}
         if(r2Ters){x.durum="elendi2";x.sebep="yeniden taramada ters formasyon: "+x.r2.ad;}
         else if(gec){/* teyit geldi → İzlenenler; giriş = şimdiki canlı fiyat, sayım teyit mumundan sonra */
           x.durum="izleniyor";x.teyitT=gec.t;x.teyitC=gec.c;x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;}
@@ -7233,11 +7241,15 @@ function kirpSor(img){
         +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+(x.durum==="elendi2"&&x.sebep?' ('+x.sebep+')':'')+'</span>'+(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':'')+mumS
         +'<div style="text-align:right;margin-top:4px"><button data-tsil="'+ri+'" style="display:inline-block;width:auto;margin:0;padding:6px 12px;font-size:13px;background:#7f1d1d">🗑 Takipten çık</button></div></div>';};
     $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?'⏳ Kontrol ediliyor…':'🔁 Devamı kontrol et ('+(ady.length+akt.length)+')')+'</button>'
-      +(ady.length?'<div style="font-weight:800;color:#c4b5fd">🧪 2. Eşleşme (sıkı) • teyit bekleyenler</div><div class="small" style="color:#9ca3af;margin-bottom:2px">Taramada uyan coin önce burada bekler. Teyit seviyesinin ötesinde TAM mum kapanışı gelince İzlenenler\'e geçer (giriş = o anki canlı fiyat); '+ADAY_MAX+' mumda gelmezse elenir. 🔁 ile kontrol edilir.</div>'+ady.slice().reverse().map(satir).join(""):'')
+      +'<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><span class="small" style="font-weight:800;color:#c4b5fd;white-space:nowrap">🗑 2. eşleşmede ters gidişte sil:</span>'
+        +[1,2,3].map(n=>'<button data-adaysil="'+n+'" style="margin:0;padding:5px 0;font-size:13px;background:'+(n===ADAY_SIL?'#6d28d9':'#374151')+'">%'+n+'</button>').join("")+'</div>'
+      +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 Otomatik silinenler: '+adaySilinen.slice(0,5).map(k=>k.coin+' ('+saat(k.t)+', '+String(k.y).replace(".",",")+'%)').join(" • ")+'</div>':'')
+      +(ady.length?'<div style="font-weight:800;color:#c4b5fd">🧪 2. Eşleşme (sıkı) • teyit bekleyenler</div><div class="small" style="color:#9ca3af;margin-bottom:2px">Taramada uyan coin önce burada bekler. Her yeni mumda yeniden taranır. Teyit seviyesinin ötesinde TAM mum kapanışı gelirse ve yeniden tarama ters değilse doğrudan İzlenenler\'e geçer (giriş = o anki canlı fiyat). Teyit gelmeden ilk eşleşme fiyatından ters yönde %'+ADAY_SIL+' giderse otomatik silinir; '+ADAY_MAX+' mumda gelmezse elenir. 🔁 ile (AI modunda kendiliğinden) kontrol edilir.</div>'+ady.slice().reverse().map(satir).join(""):'')
       +(akt.length?'<div style="font-weight:800">👁️ İzlenenler</div>'+akt.slice().reverse().map(satir).join(""):'<div class="small">İzlenen coin yok. Taramada uyan her eşleşme buraya kendiliğinden girer.</div>')
       +(bit.length?'<div style="font-weight:800;margin-top:8px">📋 Bitenler (son 15)</div>'+bit.map(satir).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Bitenleri temizle</button>':'')
       +'<div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve fiyat ters • 🎯 yaklaşan bitiş görüldü. Puanlar otomatik değişmez; kütüphanede +1 / ❌ −1 ile sen verirsin.</div>';
     const b=$("devamBtn");if(b)b.onclick=()=>devamKontrol();
+    $("takipIcerik").querySelectorAll("[data-adaysil]").forEach(e=>e.onclick=()=>{ADAY_SIL=+e.dataset.adaysil;try{localStorage.setItem("adaySilYuzde",ADAY_SIL);}catch(_){}takipCiz();});
     /* 10Ara-s118 (kullanıcı: "kütüphanede aramak zor"): formasyon adına dokun → kütüphane açılır, o karta kaydırılır, vurgulanır */
     $("takipIcerik").querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{const ok=typeof window.__kutuphaneGoster==="function"&&window.__kutuphaneGoster(e.dataset.kgit);
       if(!ok){e.insertAdjacentHTML("afterend",'<div class="small" style="color:#fbbf24">Bu formasyon kütüphanede bulunamadı (silinmiş ya da adı değişmiş olabilir).</div>');e.onclick=null;}});
