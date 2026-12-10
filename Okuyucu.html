@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s112</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s113</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5179,7 +5179,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s112";
+const HZ_SURUM="10Ara-s113";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6783,7 +6783,7 @@ function kirpSor(img){
     const yol=st.sym.toLowerCase()+"@kline_"+st.ar,url=(st.fut?"wss://fstream.binance.com/market/ws/":"wss://data-stream.binance.vision/ws/")+yol;
     let ws;try{ws=new WebSocket(url);}catch(e){st.durum="bağlanamadı";return;}
     st.ws=ws;st.durum="bağlanıyor";
-    ws.onopen=()=>{st.durum="canlı";st.deneme=0;};
+    ws.onopen=()=>{st.durum="canlı";st.deneme=0;setTimeout(()=>{if(!st.acik)canliRest(st);},3000);};
     ws.onmessage=e=>{try{const k=JSON.parse(e.data).k;if(!k)return;
       const m={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v,kapanis:k.T};st.acik=m;st.zaman=Date.now();
       if(m.t>st.t0){st.maxH=Math.max(st.maxH,m.h);st.minL=Math.min(st.minL,m.l);}
@@ -6791,6 +6791,17 @@ function kirpSor(img){
       canliPlanla();}catch(_){}};
     ws.onclose=()=>{st.durum="koptu";if(st.istenen){st.deneme=(st.deneme||0)+1;setTimeout(()=>{if(st.istenen&&document.visibilityState==="visible")canliBaglan(st);},Math.min(30000,2000*st.deneme));}};
     ws.onerror=()=>{try{ws.close();}catch(_){}}; }
+  /* 10Ara-s113: az işlem gören coinde akış sessiz kalabilir (işlem yoksa Binance kline göndermez) → REST ile son mum (20 sn'de bir) */
+  function canliRest(st){
+    if(st.restBekle||!st.istenen)return;st.restBekle=true;
+    const yol="klines?symbol="+st.sym+"&interval="+st.ar+"&limit=3";
+    (st.fut?getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):getir("/api/v3/"+yol)).then(({veri})=>{
+      if(!Array.isArray(veri)||!veri.length)return;
+      veri.forEach(k=>{const m={t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]};
+        if(m.t>st.t0){st.maxH=Math.max(st.maxH,m.h);st.minL=Math.min(st.minL,m.l);}
+        if(Date.now()>m.kapanis&&m.t>st.t0&&!st.kapanan.some(q=>q.t===m.t)){st.kapanan.push(m);st.kapanan.sort((a,b)=>a.t-b.t);}
+        st.acik=m;});
+      st.zaman=Date.now();canliPlanla();}).catch(()=>{}).finally(()=>{st.restBekle=false;});}
   function canliAc(key,sym,fut,ar,t0,kaynak){let st=canli.get(key);
     if(!st){st={sym,fut:!!fut,ar:ar||"15m",t0,maxH:-Infinity,minL:Infinity,kapanan:[],istenen:true,kaynak};canli.set(key,st);}
     st.istenen=true;canliBaglan(st);if(!canliSaat)canliSaat=setInterval(canliPlanla,1000);return st;}
@@ -6801,7 +6812,7 @@ function kirpSor(img){
     if(!canliSaat)canliSaat=setInterval(canliPlanla,1000);
     return st;}
   let canliBekle=false;
-  function canliPlanla(){if(canliBekle)return;canliBekle=true;requestAnimationFrame(()=>{canliBekle=false;canliCiz();try{takipCanliCiz();}catch(_){}});}
+  function canliPlanla(){canli.forEach(st=>{if(st.istenen&&st.durum==="canlı"&&Date.now()-(st.zaman||0)>20000)canliRest(st);});if(canliBekle)return;canliBekle=true;requestAnimationFrame(()=>{canliBekle=false;canliCiz();try{takipCanliCiz();}catch(_){}});}
   const kalanY=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return d+":"+String(s).padStart(2,"0");};
   function canliCiz(){
     if(ktAcik<0)return;const el=$("ktKademeler");if(!el)return;
