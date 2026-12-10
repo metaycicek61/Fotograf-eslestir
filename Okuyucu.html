@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s110</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s111</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5179,7 +5179,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s110";
+const HZ_SURUM="10Ara-s111";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6791,14 +6791,17 @@ function kirpSor(img){
       canliPlanla();}catch(_){}};
     ws.onclose=()=>{st.durum="koptu";if(st.istenen){st.deneme=(st.deneme||0)+1;setTimeout(()=>{if(st.istenen&&document.visibilityState==="visible")canliBaglan(st);},Math.min(30000,2000*st.deneme));}};
     ws.onerror=()=>{try{ws.close();}catch(_){}}; }
+  function canliAc(key,sym,fut,ar,t0,kaynak){let st=canli.get(key);
+    if(!st){st={sym,fut:!!fut,ar:ar||"15m",t0,maxH:-Infinity,minL:Infinity,kapanan:[],istenen:true,kaynak};canli.set(key,st);}
+    st.istenen=true;canliBaglan(st);if(!canliSaat)canliSaat=setInterval(canliPlanla,1000);return st;}
   function canliBaslat(r){
     if(!r||!r.ok||!r.bas||!r.sym)return null;const key=canliAnahtar(r);let st=canli.get(key);
-    if(!st){st={sym:r.sym,fut:!!r.fut,ar:r.bas.ar||"15m",t0:r.bas.t0,maxH:-Infinity,minL:Infinity,kapanan:[],istenen:true};canli.set(key,st);}
+    if(!st){st={sym:r.sym,fut:!!r.fut,ar:r.bas.ar||"15m",t0:r.bas.t0,maxH:-Infinity,minL:Infinity,kapanan:[],istenen:true,kaynak:"kt"};canli.set(key,st);}
     st.istenen=true;canliBaglan(st);
     if(!canliSaat)canliSaat=setInterval(canliPlanla,1000);
     return st;}
   let canliBekle=false;
-  function canliPlanla(){if(canliBekle)return;canliBekle=true;requestAnimationFrame(()=>{canliBekle=false;canliCiz();});}
+  function canliPlanla(){if(canliBekle)return;canliBekle=true;requestAnimationFrame(()=>{canliBekle=false;canliCiz();try{takipCanliCiz();}catch(_){}});}
   const kalanY=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return d+":"+String(s).padStart(2,"0");};
   function canliCiz(){
     if(ktAcik<0)return;const el=$("ktKademeler");if(!el)return;
@@ -6827,7 +6830,7 @@ function kirpSor(img){
   }
   function canliEsitle(){ /* yalnız görünen eşleşmeler canlı; diğerleri kapanır */
     const iste=new Set();if(ktAcik>=0)ktUyanlar(ktAcik).slice(0,KT_GOSTER).forEach(r=>{const st=canliBaslat(r);if(st)iste.add(canliAnahtar(r));});
-    canli.forEach((st,key)=>{if(!iste.has(key)){st.istenen=false;try{st.ws&&st.ws.close();}catch(_){}canli.delete(key);}});
+    canli.forEach((st,key)=>{if(st.kaynak==="kt"&&!iste.has(key)){st.istenen=false;try{st.ws&&st.ws.close();}catch(_){}canli.delete(key);}});
     if(!canli.size&&canliSaat){clearInterval(canliSaat);canliSaat=null;}
     canliCiz();}
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")canli.forEach(st=>{if(st.istenen)canliBaglan(st);});});
@@ -7000,6 +7003,26 @@ function kirpSor(img){
       }catch(e){}}
     }finally{devamCalisiyor=false;takipCiz();}
   }
+  /* 10Ara-s111 (kullanıcı): İzlenenler'e canlı fiyat — yalnız Takip bölümü açıkken; karar vermez (değerlendirme 🔁 ile) */
+  function takipCanliAnahtar(x){return "T|"+(x.fut?"F:":"S:")+x.sym+"|"+x.ar+"|"+x.t0;}
+  function takipCanliEsitle(){
+    const acik=$("takipIcerik")&&$("takipIcerik").style.display!=="none",iste=new Set();
+    if(acik)takip.filter(x=>AKTIF.has(x.durum)).forEach(x=>{const k=takipCanliAnahtar(x);iste.add(k);canliAc(k,x.sym,x.fut,x.ar,x.t0,"takip");});
+    canli.forEach((st,key)=>{if(st.kaynak==="takip"&&!iste.has(key)){st.istenen=false;try{st.ws&&st.ws.close();}catch(_){}canli.delete(key);}});
+    if(!canli.size&&canliSaat){clearInterval(canliSaat);canliSaat=null;}
+    takipCanliCiz();}
+  function takipCanliCiz(){
+    const ic=$("takipIcerik");if(!ic||ic.style.display==="none")return;
+    const yz=v=>(v>=0?"+":"")+(v*100).toFixed(2).replace(".",",")+"%";
+    takip.filter(x=>AKTIF.has(x.durum)).forEach(x=>{const k=takipCanliAnahtar(x),st=canli.get(k);
+      const yer=[...ic.querySelectorAll('[data-tcanli]')].find(d=>d.dataset.tcanli===k);if(!yer)return;
+      if(!st||!st.acik){yer.innerHTML='<div class="small" style="color:#9ca3af">🔴 canlı: '+(st&&st.durum||"bağlanıyor")+'…</div>';return;}
+      const a=st.acik,fy=a.c,deg=(fy-x.fiyat)/x.fiyat,leh=deg*x.yon>=0,ys=a.c>=a.o;
+      const ulasti=x.yak!=null&&(x.yon>0?st.maxH>=x.yak:st.minL<=x.yak);
+      yer.innerHTML='<div style="font-size:14px;font-weight:800;color:'+(leh?'#4ade80':'#f87171')+'">🔴 '+fmt(fy)+' ('+yz(deg)+')'
+        +' <span style="font-size:12px;font-weight:600;color:#cbd5e1">• açık mum '+(ys?'🟢':'🔴')+' '+yz((a.c-a.o)/a.o)+' • kapanışa '+kalanY(a.kapanis-Date.now())+'</span></div>'
+        +(ulasti?'<div style="font-size:13px;font-weight:800;color:#4ade80">🎯 Yaklaşan bitiş görüldü (canlı)</div>':'');
+    });}
   function takipCiz(){
     const akt=takip.filter(x=>AKTIF.has(x.durum)),bit=takip.filter(x=>BITEN.has(x.durum)).slice(-15).reverse();
     $("takipOzet").textContent="• "+akt.length+" izleniyor";
@@ -7011,6 +7034,7 @@ function kirpSor(img){
       const hedefS=x.yak!=null?(' • 🎯 '+fmt(x.yak)+(x.anlik!=null&&x.durum!=="hedef"?' (kalan '+yz((x.yak-x.anlik)/x.anlik*100)+')':'')):'';
       const mumS=x.mumlar&&x.mumlar.length?'<br><span class="small">🕯️ '+x.tamN+' tam mum: '+x.mumlar.map(v=>v>0?"🟢":"🔴").join("")+(x.son2Ters!=null?' • son 2: '+(2-x.son2Ters)+'/2 yönünde':'')+(x.eniyi!=null?' • en iyi '+fmt(x.eniyi):'')+'</span>':'';
       return'<div style="padding:6px 0;border-bottom:1px solid #1f2937;font-size:13px"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • '+x.ad+' '+yk
+        +(AKTIF.has(x.durum)?'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div>':'')
         +'<br><span class="small">'+saat(x.t0)+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>'
         +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+'</span>'+(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':'')+mumS+'</div>';};
     $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?'⏳ Kontrol ediliyor…':'🔁 Devamı kontrol et ('+akt.length+')')+'</button>'
@@ -7018,9 +7042,10 @@ function kirpSor(img){
       +(bit.length?'<div style="font-weight:800;margin-top:8px">📋 Bitenler (son 15)</div>'+bit.map(satir).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Bitenleri temizle</button>':'')
       +'<div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve fiyat ters • 🎯 yaklaşan bitiş görüldü. Puanlar otomatik değişmez; kütüphanede +1 / ❌ −1 ile sen verirsin.</div>';
     const b=$("devamBtn");if(b)b.onclick=()=>devamKontrol();
+    takipCanliEsitle();
     const t=$("bitenTemizle");if(t)t.onclick=()=>{takip=takip.filter(x=>!BITEN.has(x.durum));takipKaydet();takipCiz();};
   }
-  $("takipBaslik").onclick=()=>{const ic=$("takipIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("takipOk").textContent=ac?"▴":"▾";if(ac)takipCiz();};
+  $("takipBaslik").onclick=()=>{const ic=$("takipIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("takipOk").textContent=ac?"▴":"▾";if(ac)takipCiz();else takipCanliEsitle();};
   /* 8Ara-s88: kullanıcı uzun takipte doğruladı (8 Ara akşam): ARB 15dk SH·QM 11-03 21:15 ▼ ve BLESS 3dk LO·QM 12-07 04:05 ▲ → tuttu, +1.
      Otomatik takip bunları 5 mumda ❌/➖ yazdıysa düzeltilir; kayıt yoksa skor ve puan +1 eklenir. Bir kez çalışır. */
   try{if(!localStorage.getItem("skorTohum2")){
