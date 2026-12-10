@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s121</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s122</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s121";
+const HZ_SURUM="10Ara-s122";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -7040,7 +7040,7 @@ function kirpSor(img){
     if(takip.some(x=>x.sym===r.sym&&x.ad===r.ad&&x.ar===ar&&Math.abs(x.t0-t0)<6*iv*60000))return;
     const pu=typeof window.__formasyonPuanEkle==="function"?window.__formasyonPuanEkle(r.ad,ar):null;
     let yak=null;try{const X=bitisHesap(r);if(X&&isFinite(X.yak))yak=X.yak;}catch(e){}
-    takip.push({sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,yak,durum:"izleniyor",zaman:Date.now(),puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
+    takip.push({sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,canliT:r.bas.canli?Date.now():null,yak,durum:"izleniyor",zaman:Date.now(),puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
     takipKaydet();takipCiz();
   }
   let takipCalisiyor=false;
@@ -7119,10 +7119,13 @@ function kirpSor(img){
       const fiyatS=x.anlik!=null?(' → şimdi '+fmt(x.anlik)+' (<b style="color:'+((x.degisim*x.yon)>=0?'#4ade80':'#f87171')+'">'+yz(x.degisim)+'</b>)'):(x.son!=null?' → '+fmt(x.son)+' ('+yz(x.degisim)+')':'');
       const hedefS=x.yak!=null?(' • 🎯 '+fmt(x.yak)+(x.anlik!=null&&x.durum!=="hedef"?' (kalan '+yz((x.yak-x.anlik)/x.anlik*100)+')':'')):'';
       const mumS=x.mumlar&&x.mumlar.length?'<br><span class="small">🕯️ '+x.tamN+' tam mum: '+x.mumlar.map(v=>v>0?"🟢":"🔴").join("")+(x.son2Ters!=null?' • son 2: '+(2-x.son2Ters)+'/2 yönünde':'')+(x.eniyi!=null?' • en iyi '+fmt(x.eniyi):'')+'</span>':'';
-      return'<div style="padding:6px 0;border-bottom:1px solid #1f2937;font-size:13px"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • <span data-kgit="'+String(x.ad).replace(/"/g,"&quot;")+'" style="color:#67e8f9;text-decoration:underline;cursor:pointer">'+x.ad+' '+yk+' 📚</span>'
+      /* 10Ara-s122 (kullanıcı): LO satırı yeşil, SH satırı kırmızı (yalnız renk); sonda 🗑 Takipten çık */
+      const lo=x.yon>0,ri=Math.max(0,takip.indexOf(x));
+      return'<div style="padding:6px 8px;margin:4px 0;border-radius:8px;font-size:13px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • <span data-kgit="'+String(x.ad).replace(/"/g,"&quot;")+'" style="color:'+(lo?'#4ade80':'#f87171')+';text-decoration:underline;cursor:pointer">'+x.ad+' '+yk+' 📚</span>'
         +(AKTIF.has(x.durum)?'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div>':'<br>')
-        +'<span class="small">'+saat(x.t0)+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>'
-        +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+'</span>'+(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':'')+mumS+'</div>';};
+        +'<span class="small">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>'
+        +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+'</span>'+(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':'')+mumS
+        +'<div style="text-align:right;margin-top:4px"><button data-tsil="'+ri+'" style="display:inline-block;width:auto;margin:0;padding:6px 12px;font-size:13px;background:#7f1d1d">🗑 Takipten çık</button></div></div>';};
     $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?'⏳ Kontrol ediliyor…':'🔁 Devamı kontrol et ('+akt.length+')')+'</button>'
       +(akt.length?'<div style="font-weight:800">👁️ İzlenenler</div>'+akt.slice().reverse().map(satir).join(""):'<div class="small">İzlenen coin yok. Taramada uyan her eşleşme buraya kendiliğinden girer.</div>')
       +(bit.length?'<div style="font-weight:800;margin-top:8px">📋 Bitenler (son 15)</div>'+bit.map(satir).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Bitenleri temizle</button>':'')
@@ -7131,6 +7134,11 @@ function kirpSor(img){
     /* 10Ara-s118 (kullanıcı: "kütüphanede aramak zor"): formasyon adına dokun → kütüphane açılır, o karta kaydırılır, vurgulanır */
     $("takipIcerik").querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{const ok=typeof window.__kutuphaneGoster==="function"&&window.__kutuphaneGoster(e.dataset.kgit);
       if(!ok){e.insertAdjacentHTML("afterend",'<div class="small" style="color:#fbbf24">Bu formasyon kütüphanede bulunamadı (silinmiş ya da adı değişmiş olabilir).</div>');e.onclick=null;}});
+    /* s122: 🗑 iki dokunuş: 1. "Emin misin?" (3 sn), 2. siler */
+    $("takipIcerik").querySelectorAll("[data-tsil]").forEach(b=>b.onclick=()=>{
+      if(b.dataset.onay!=="1"){b.dataset.onay="1";b.textContent="❓ Emin misin? Tekrar dokun";b.style.background="#dc2626";
+        setTimeout(()=>{if(b.isConnected){b.dataset.onay="";b.textContent="🗑 Takipten çık";b.style.background="#7f1d1d";}},3000);return;}
+      const i=+b.dataset.tsil;if(takip[i]){takip.splice(i,1);takipKaydet();takipCiz();}});
     takipCanliEsitle();
     const t=$("bitenTemizle");if(t)t.onclick=()=>{takip=takip.filter(x=>!BITEN.has(x.durum));takipKaydet();takipCiz();};
   }
