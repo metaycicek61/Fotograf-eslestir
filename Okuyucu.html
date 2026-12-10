@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s136</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s137</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s136";
+const HZ_SURUM="10Ara-s137";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -7255,7 +7255,7 @@ function kirpSor(img){
   function takipCiz(){
     const akt=takip.filter(x=>AKTIF.has(x.durum)),bit=takip.filter(x=>BITEN.has(x.durum)).slice(-15).reverse(),ady=takip.filter(x=>x.durum==="aday");
     /* 10Ara-s132 (kullanıcı): üç başlık — 🔭 1. Eşleşme (ilk bulunanlar) • 🧪 2. Formasyon devam (devam eden) • 📒 3. Takip (sonuçlar) */
-    $("takipOzet").textContent="• 🔭 "+ady.length+" yeni • 🧪 "+akt.length+" izleniyor • 📒 "+bit.length+" bitti"; /* s136: sayılar oran sanılmasın */
+    $("takipOzet").textContent="• 🔭 "+ady.length+" yeni • 🧪 "+akt.length+" izleniyor • 📒 "+takip.filter(x=>BITEN.has(x.durum)).length+" bitti"; /* s137: gerçek toplam (liste son 15'i gösterir) */ /* s136: sayılar oran sanılmasın */
     const yz=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",",")+"%";
     const DUR={izleniyor:["⏳","izleniyor","#9ca3af"],bekliyor:["⏳","izleniyor","#9ca3af"],devam:["✅","Devam ediyor","#4ade80"],zayif:["⏸","Zayıf (formasyona ters)","#fbbf24"],
       hedef:["🎯","Hedefe ulaşıldı","#4ade80"],bozuldu:["❌","Bozuldu (son 2 tam mum ters)","#f87171"],dogru:["✅","(eski) 5 mumda doğru","#9ca3af"],yanlis:["❌","(eski) 5 mumda yanlış","#9ca3af"],yatay:["➖","(eski) yatay","#9ca3af"],aday:["🔭","Formasyon devamı bekleniyor","#c4b5fd"],elendi2:["🚫","Formasyon devam etmedi","#f87171"]};
@@ -7280,7 +7280,7 @@ function kirpSor(img){
       +(ady.length?'':'<div class="small" style="color:#9ca3af">Şu an bekleyen yok. Taramada uyan her coin önce buraya düşer; formasyonun son kanalı (%20 pay) ile en fazla '+ADAY_BEKLE+' mum izlenir.</div>')
       +'<div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#052e16;font-weight:800;font-size:16px;color:#bbf7d0">🧪 2. Formasyon devam • devam eden formasyonlar ('+akt.length+')</div>'
       +(akt.length?akt.slice().reverse().map(satir).join(""):'<div class="small" style="color:#9ca3af">Şu an yok. 1. eşleşmede kanal içinde kalan ya da formasyon yönünde kıran coin buraya geçer; 🎯 hedef ya da ❌ bozulma burada izlenir.</div>')
-      +'<div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#1f2937;font-weight:800;font-size:16px;color:#e5e7eb">📒 3. Takip • sonuçlar ('+bit.length+')</div>'
+      +'<div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#1f2937;font-weight:800;font-size:16px;color:#e5e7eb">📒 3. Takip • sonuçlar ('+takip.filter(x=>BITEN.has(x.durum)).length+(takip.filter(x=>BITEN.has(x.durum)).length>15?' • son 15 gösteriliyor':'')+')</div>'
       +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 1. eşleşmede kanal dışına çıkıp silinenler: '+adaySilinen.slice(0,8).map(k=>k.coin+' ('+saat(k.t)+')').join(" • ")+'</div>':'')
       +(bit.length?bit.map(satir).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Sonuçları temizle</button>':'<div class="small" style="color:#9ca3af">Henüz sonuç yok. 🎯 hedefe ulaşan, ❌ bozulan ve devam etmeyen formasyonlar burada toplanır.</div>')
       +'<div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve fiyat ters • 🎯 yaklaşan bitiş görüldü. Puanlar otomatik değişmez; kütüphanede +1 / ❌ −1 ile sen verirsin.</div>';
