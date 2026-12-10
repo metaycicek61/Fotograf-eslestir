@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s115</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s116</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -1174,10 +1174,35 @@ function refPreview(ref,mod){
       };
       im.src=ref.src;
       img=cv;
+    }else if(!Hz&&mod!=="orijinal"){
+      /* 10Ara-s116 (kullanıcı: "yeni eklenenler kanal içine alınmamış"): Hazırla'dan gelmeyen kayıtlar
+         (📐 klasik, Görsel Ekle) da kanallarla gösterilir. Kanallar eşleştirmenin kullandığıyla AYNI
+         (hazirOf → hzKanallar, otomatik). Yalnız gösterim; kayıt/okuma değişmez. */
+      const PAD=40,k=2,cv=document.createElement("canvas");cv.width=TARGET_W*k;cv.height=(TARGET_H+2*PAD)*k;
+      cv.style.width="100%";cv.style.display="block";cv.style.background="#fff";
+      const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+      const ciz=o=>{if(!o||!o.raw||o.raw.length<4){const im=new Image();im.onload=()=>ctx.drawImage(im,0,PAD*k,TARGET_W*k,TARGET_H*k);im.src=ref.src;return;}
+        ctx.drawImage(hzCleanDraw(o.raw),0,PAD*k,TARGET_W*k,TARGET_H*k);
+        const cols={"İnen":"#c026d3","Yatay":"#d97706","Yükselen":"#2563eb"};
+        const pitch=(TARGET_W-60)/o.raw.length,X=i=>30+pitch*(i-.5);
+        ctx.lineWidth=2.5;ctx.setLineDash([9,6]);
+        o.K.forEach(c=>{ctx.strokeStyle=cols[c.tur]||"#2563eb";
+          const x0=X(c.mumlar[0])-4,x1=X(c.mumlar[1])+4;
+          [c.ust,c.alt].forEach(off=>{ctx.beginPath();
+            ctx.moveTo(x0*k,(c.egim*x0+c.kesisim+off+PAD)*k);
+            ctx.lineTo(x1*k,(c.egim*x1+c.kesisim+off+PAD)*k);ctx.stroke();});});
+        ctx.setLineDash([]);};
+      const key=ref.name+"|"+(ref.src||"").length;
+      if(onizKanal.has(key))ciz(onizKanal.get(key));
+      else imageToCanvas(ref.src).then(c=>{const raw=referenceSequence(c).raw;
+        const o=raw&&raw.length>=4?{raw,K:hzKanallar(detectCandles(hzCleanDraw(raw)))}:null;
+        onizKanal.set(key,o);ciz(o);}).catch(()=>ciz(null));
+      img=cv;
     }
 
   return img;
 }
+const onizKanal=new Map(); /* s116: önizleme kanalları önbelleği */
 
 window.refPreview=refPreview;
 /* 8Ara-s85: 📊 otomatik skor — ref.skor = {"15m":{t:takip,d:doğru}}, ref.kralAralik = {"15m":true} (7 takipte ≥%70 → otomatik 👑) */
@@ -5179,7 +5204,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s115";
+const HZ_SURUM="10Ara-s116";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6277,7 +6302,7 @@ function tahminText(t){
   window.openZoomEl=function(cv,title){const k=document.createElement("canvas");k.width=cv.width;k.height=cv.height;
     k.getContext("2d").drawImage(cv,0,0);curRef={_el:k,name:title};mod="temiz";show(true);};
   function show(refit){const ref=curRef;
-    const has=!ref._el&&!!(ref.hazir&&ref.hazir.temizOrj&&ref.hazir.orijinal);
+    const has=!ref._el&&(!ref.hazir||!!(ref.hazir.temizOrj&&ref.hazir.orijinal)); /* s116: kanallı kayıtta da Orijinal düğmesi */
     MB.style.display=has?"":"none";MB.textContent=mod==="temiz"?"👁 Orijinal":"🧹 Temiz";
     const keep={sc,tx,ty};
     el=ref._el||window.refPreview(ref,mod);el.style.width="";el.style.maxWidth="none";el.style.display="block";
