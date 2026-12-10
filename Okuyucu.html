@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s123</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s124</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s123";
+const HZ_SURUM="10Ara-s124";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6798,7 +6798,9 @@ function kirpSor(img){
   function btcKiyas(r,b){
     const lo=yonu(r.ad)!=="SH",n=b.length,q=Math.max(3,Math.round(n*.25));
     const H=Math.max(...b.map(k=>k.h))-Math.min(...b.map(k=>k.l)),d=H>0?(b[n-1].c-b[n-1-q].c)/H:0;
-    const yon=Math.abs(d)<.15?0:(d>0?1:-1);
+    /* 10Ara-s124 (kullanıcı, NIL: "BTC'nin son mumu yeşil ama site aşağı diyor"): BTC yönü de SON 2 TAM MUMdan
+       (ikisi yeşil ▲, ikisi kırmızı ▼, karışık = kararsız). Uzun eğilim (son q mum %) ayrıntı satırında kalır. */
+    const r1=b[n-2],r2=b[n-1],g1=r1.c>=r1.o,g2=r2.c>=r2.o,yon=g1&&g2?1:(!g1&&!g2?-1:0),mm=(g1?"🟢":"🔴")+(g2?"🟢":"🔴"),fy=lo?"LO":"SH";
     const cm=new Map(r.m.map(k=>[k.t,k.c]));let xs=[],ys=[];
     for(let j=1;j<n;j++){const a0=cm.get(b[j-1].t),a1=cm.get(b[j].t);if(a0&&a1){xs.push(a1/a0-1);ys.push(b[j].c/b[j-1].c-1);}}
     let kor=null;if(xs.length>=8){const mx=xs.reduce((t,v)=>t+v,0)/xs.length,my=ys.reduce((t,v)=>t+v,0)/ys.length;
@@ -6807,9 +6809,10 @@ function kirpSor(img){
     const bz=kor===null?null:Math.round(Math.max(0,kor)*100),bzY=bz===null?"":" • benzerlik %"+bz,benzer=bz!==null&&bz>=60;
     const ok=yon>0?"▲":"▼",ayni=yon!==0&&(yon>0)===lo;
     /* 10Ara-s110: benzerlik yüksekse (≥%60) "coine özgü" denmez */
-    const sonuc=ayni?{ik:"⚠️",renk:"#fbbf24",yazi:"BTC aynı yön ("+ok+")"+bzY}
-      :yon===0?(benzer?{ik:"➖",renk:"#9ca3af",yazi:"BTC yatay"+bzY}:{ik:"🟢",renk:"#4ade80",yazi:"BTC yatay • coine özgü"+bzY})
-      :(benzer?{ik:"⚠️",renk:"#fbbf24",yazi:"BTC ters ("+ok+") ama şekil benzer"+bzY}:{ik:"🟢",renk:"#4ade80",yazi:"BTC ters ("+ok+") • coine özgü"+bzY});
+    const bas="BTC son 2 mum "+mm+" ";
+    const sonuc=ayni?{ik:"⚠️",renk:"#fbbf24",yazi:bas+ok+" • "+fy+" ile aynı yön"+bzY}
+      :yon===0?(benzer?{ik:"➖",renk:"#9ca3af",yazi:bas+"kararsız"+bzY}:{ik:"🟢",renk:"#4ade80",yazi:bas+"kararsız • coine özgü"+bzY})
+      :(benzer?{ik:"⚠️",renk:"#fbbf24",yazi:bas+ok+" • "+fy+(lo?"'ya":"'ye")+" ters ama şekil benzer"+bzY}:{ik:"🟢",renk:"#4ade80",yazi:bas+ok+" • "+fy+(lo?"'ya":"'ye")+" ters • coine özgü"+bzY});
     return{...sonuc,detay:"BTC "+yz(pd)+" • son "+q+" mum "+yz(sd)};
   }
   function btcDoldur(yer,r){
