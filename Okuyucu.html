@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s131</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s132</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5232,7 +5232,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s131";
+const HZ_SURUM="10Ara-s132";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -7049,7 +7049,7 @@ function kirpSor(img){
        Turun başında önce 2. eşleşme + izlenenler kontrol edilir (zamana en duyarlı iş). */
     const P=15*60000,son=Math.floor(t0/P)*P+P-20000;let dur=null;
     try{
-      if(oto.acik){oto.adim="🔁 2. eşleşme + izlenenler";ktCiz();try{await devamKontrol();}catch(_){}}
+      if(oto.acik){oto.adim="🔁 eşleşme + formasyon devam kontrolü";ktCiz();try{await devamKontrol();}catch(_){}}
       const sira=[FUT0,FUT0+1,0,1,2,3,4,KADEME_SAYI,KADEME_SAYI+1,KADEME_SAYI+2].filter(k=>!(k>=KADEME_SAYI&&k<FUT0&&!tablolar[k-KADEME_SAYI].length));
       if(!(oto.ptr>=0&&oto.ptr<sira.length))oto.ptr=0;
       dur=setTimeout(()=>{if(oto.calisiyor){ktDur=true;oto.kesildi=true;}},Math.max(1000,son-Date.now()));
@@ -7073,11 +7073,15 @@ function kirpSor(img){
     let h='<div style="margin:2px 0 8px;padding:8px 10px;border-radius:10px;border:1px solid '+(oto.acik?'#22c55e':'#374151')+';background:'+(oto.acik?'#052e16':'#111827')+'">'
       +'<div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px;flex:1">🤖 AI modu (bu cihaz) • '+(oto.acik?'<span style="color:#4ade80">AÇIK</span>':'<span style="color:#9ca3af">KAPALI</span>')+'</b>'
       +'<button data-oto="'+(oto.acik?0:1)+'" style="width:auto;margin:0;padding:8px 14px;font-size:14px;background:'+(oto.acik?'#b91c1c':'#15803d')+'">'+(oto.acik?'⏹ Durdur':'▶️ Başlat')+'</button></div>';
-    if(oto.acik)h+='<div class="small" style="margin-top:4px;color:#d1fae5">'+(oto.calisiyor?'🔭 Tur sürüyor: '+(oto.adim||'…'):'⏳ Sonraki tur '+saat(oto.sonraki)+' (mum kapanışından 1 dk sonra; tur bir sonraki kapanıştan önce biter, kalan listeler sonraki turda)')
+    if(oto.acik)h+='<div class="small" style="margin-top:4px;color:#d1fae5">'+(oto.calisiyor?'🔭 Tur sürüyor: '+(oto.adim||'…'):'✅ Bu tur bitti • ⏸ yeni mumu bekliyor: sonraki tur '+saat(oto.sonraki)+' (kalan <b data-otobekle>'+Math.max(0,Math.round((oto.sonraki-Date.now())/60000))+' dk</b>). Kapanmış mum değişmeden yeniden taramak aynı sonucu verir; tur kapanıştan 1 dk sonra kendiliğinden başlar.')
       +' • ekran '+(oto.kilit?'açık tutuluyor 🔆':('wakeLock' in navigator?'kilidi alınamadı':'kilidi desteklenmiyor')+' — ekran kapanırsa tarama durur')+'</div>';
-    else h+='<div class="small" style="margin-top:4px;color:#9ca3af">Başlatınca her 15 dk mum kapanışından 1 dk sonra: önce 2. eşleşme (yeniden tarama + kanal kontrolü) ve izlenenler kontrol edilir, sonra listeler sırayla taranır (bir sonraki kapanışa kadar; kalan sonraki turda). Sayfa ve ekran açık kalmalı (şarja tak).</div>';
-    if(oto.kayit.length)h+='<div class="small" style="margin-top:4px;color:#cbd5e1">'+oto.kayit.slice(0,4).map(k=>'• '+saat(k.t)+' turu: '+k.sure+' dk'+(k.liste!=null?' • '+k.liste+' liste':'')+' • '+k.uyan+' uyan • '+k.yeni+' yeni → 🧪 '+k.ady+' bekleyen • 👁️ '+k.izl+' izlenen').join('<br>')+'</div>';
+    else h+='<div class="small" style="margin-top:4px;color:#9ca3af">Başlatınca her 15 dk mum kapanışından 1 dk sonra: önce 🔭 eşleşmeler (yeniden tarama + kanal) ve 🧪 devam edenler kontrol edilir, sonra listeler sırayla taranır (bir sonraki kapanışa kadar; kalan sonraki turda). Sayfa ve ekran açık kalmalı (şarja tak).</div>';
+    if(oto.kayit.length)h+='<div class="small" style="margin-top:4px;color:#cbd5e1">'+oto.kayit.slice(0,4).map(k=>'• '+saat(k.t)+' turu: '+k.sure+' dk'+(k.liste!=null?' • '+k.liste+' liste':'')+' • '+k.uyan+' uyan • '+k.yeni+' yeni → 🔭 '+k.ady+' eşleşme • 🧪 '+k.izl+' devam').join('<br>')+'</div>';
     return h+'</div>';}
+  /* s132: bekçi — tarayıcı uzun zamanlayıcıyı kaçırırsa (iOS) 20 sn'de bir kontrol edip turu başlatır */
+  setInterval(()=>{if(oto.acik&&!oto.calisiyor&&oto.sonraki&&Date.now()>oto.sonraki+5000&&document.visibilityState==="visible")otoTur();
+    else if(oto.acik&&!oto.calisiyor)ktCizOto();},20000);
+  function ktCizOto(){const k=document.querySelector("[data-otobekle]");if(k){const kal=Math.max(0,oto.sonraki-Date.now());k.textContent=Math.floor(kal/60000)+" dk "+String(Math.floor(kal/1000)%60).padStart(2,"0")+" sn";}}
   if(oto.acik)setTimeout(()=>{otoKilit();if(Date.now()-((oto.kayit[0]||{}).t||0)>15*60000)otoTur();else otoPlanla();},3000);
   /* s125: ayrıntı kutusu — parmak kalkınca aç/kapa (iOS'ta kayan kutuda click düşebiliyor); yerleşik aç/kapa kapatıldı */
   $("ktKademeler").addEventListener("pointerup",e=>{const sm=e.target.closest("details[data-ayr]>summary");if(!sm)return;
@@ -7244,10 +7248,11 @@ function kirpSor(img){
     });}
   function takipCiz(){
     const akt=takip.filter(x=>AKTIF.has(x.durum)),bit=takip.filter(x=>BITEN.has(x.durum)).slice(-15).reverse(),ady=takip.filter(x=>x.durum==="aday");
-    $("takipOzet").textContent="• "+(ady.length?ady.length+" 2. eşleşmede • ":"")+akt.length+" izleniyor";
+    /* 10Ara-s132 (kullanıcı): üç başlık — 🔭 1. Eşleşme (ilk bulunanlar) • 🧪 2. Formasyon devam (devam eden) • 📒 3. Takip (sonuçlar) */
+    $("takipOzet").textContent="• 🔭 "+ady.length+" • 🧪 "+akt.length+" • 📒 "+bit.length;
     const yz=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",",")+"%";
     const DUR={izleniyor:["⏳","izleniyor","#9ca3af"],bekliyor:["⏳","izleniyor","#9ca3af"],devam:["✅","Devam ediyor","#4ade80"],zayif:["⏸","Zayıf (formasyona ters)","#fbbf24"],
-      hedef:["🎯","Hedefe ulaşıldı","#4ade80"],bozuldu:["❌","Bozuldu (son 2 tam mum ters)","#f87171"],dogru:["✅","(eski) 5 mumda doğru","#9ca3af"],yanlis:["❌","(eski) 5 mumda yanlış","#9ca3af"],yatay:["➖","(eski) yatay","#9ca3af"],aday:["🧪","2. eşleşme: teyit bekleniyor","#c4b5fd"],elendi2:["🚫","2. eşleşmeyi geçemedi","#f87171"]};
+      hedef:["🎯","Hedefe ulaşıldı","#4ade80"],bozuldu:["❌","Bozuldu (son 2 tam mum ters)","#f87171"],dogru:["✅","(eski) 5 mumda doğru","#9ca3af"],yanlis:["❌","(eski) 5 mumda yanlış","#9ca3af"],yatay:["➖","(eski) yatay","#9ca3af"],aday:["🔭","Formasyon devamı bekleniyor","#c4b5fd"],elendi2:["🚫","Formasyon devam etmedi","#f87171"]};
     const satir=x=>{const yk=x.yon>0?"▲":"▼",d=DUR[x.durum]||DUR.izleniyor;
       const fiyatS=x.anlik!=null?(' → şimdi '+fmt(x.anlik)+' (<b style="color:'+((x.degisim*x.yon)>=0?'#4ade80':'#f87171')+'">'+yz(x.degisim)+'</b>)'):(x.son!=null?' → '+fmt(x.son)+' ('+yz(x.degisim)+')':'');
       const hedefS=x.yak!=null?(' • 🎯 '+fmt(x.yak)+(x.anlik!=null&&x.durum!=="hedef"?' (kalan '+yz((x.yak-x.anlik)/x.anlik*100)+')':'')):'';
@@ -7260,14 +7265,18 @@ function kirpSor(img){
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' 3 tam mum = sil • ters dışarıda: '+(x.disT||0)+'/3 • '+(x.tamN||0)+'/'+ADAY_BEKLE+' mum</span>':'')
         +(x.durum==="aday"&&!x.kanal&&x.tv!=null?'<br><span class="small" style="color:#c4b5fd;font-weight:700">🧪 Teyit: '+fmt(x.tv)+(x.yon>0?' üstü':' altı')+' TAM mum kapanışı gerek'+(x.tamN!=null?' • '+x.tamN+'/'+ADAY_MAX+' mum':' • en fazla '+ADAY_MAX+' mum')+'</span>':'')
         +(x.r2&&x.durum==="aday"?'<br><span class="small" style="color:#c4b5fd">🔭 Yeniden tarama ('+saat(x.r2T)+' mumu): '+(x.r2.yok?'formasyon görünmüyor ('+x.r2.etiket+')':(x.r2.yon===yonu(x.ad)?'✅ hâlâ uyuyor • '+x.r2.ad:'❌ ters • '+x.r2.ad))+'</span>':'')
-        +(x.teyitT?'<br><span class="small" style="color:#c4b5fd">🧪 2. eşleşme geçti'+(x.gecis?' ('+x.gecis+')':'')+': '+saat(x.teyitT)+' mumu '+fmt(x.teyitC)+' • ilk eşleşme '+fmt(x.ilkFiyat)+'</span>':'')
+        +(x.teyitT?'<br><span class="small" style="color:#c4b5fd">🧪 Formasyon devam ediyor'+(x.gecis?' ('+x.gecis+')':'')+': '+saat(x.teyitT)+' mumu '+fmt(x.teyitC)+' • ilk eşleşme '+fmt(x.ilkFiyat)+'</span>':'')
         +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+(x.durum==="elendi2"&&x.sebep?' ('+x.sebep+')':'')+'</span>'+(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':'')+mumS
         +'<div style="text-align:right;margin-top:4px"><button data-tsil="'+ri+'" style="display:inline-block;width:auto;margin:0;padding:6px 12px;font-size:13px;background:#7f1d1d">🗑 Takipten çık</button></div></div>';};
     $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?'⏳ Kontrol ediliyor…':'🔁 Devamı kontrol et ('+(ady.length+akt.length)+')')+'</button>'
-      +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 Otomatik silinenler: '+adaySilinen.slice(0,5).map(k=>k.coin+' ('+saat(k.t)+', '+String(k.y).replace(".",",")+'%)').join(" • ")+'</div>':'')
-      +(ady.length?'<div style="font-weight:800;color:#c4b5fd">🧪 2. Eşleşme (sıkı) • teyit bekleyenler</div><div class="small" style="color:#9ca3af;margin-bottom:2px">Taramada uyan coin önce burada bekler. Her yeni mumda yeniden taranır (ters formasyon çıkarsa elenir). Formasyonun son kanalı (%20 paylı) ileri uzatılır: en fazla '+ADAY_BEKLE+' tam mum beklenir; kanalın ters tarafında '+ADAY_DIS+' tam mum kapanırsa otomatik silinir, kanal içinde kalır ya da formasyon yönünde kırarsa İzlenenler\'e geçer. 🔁 ile (AI modunda kendiliğinden) kontrol edilir.</div>'+ady.slice().reverse().map(satir).join(""):'')
-      +(akt.length?'<div style="font-weight:800">👁️ İzlenenler</div>'+akt.slice().reverse().map(satir).join(""):'<div class="small">İzlenen coin yok. Taramada uyan her eşleşme buraya kendiliğinden girer.</div>')
-      +(bit.length?'<div style="font-weight:800;margin-top:8px">📋 Bitenler (son 15)</div>'+bit.map(satir).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Bitenleri temizle</button>':'')
+      +'<div style="margin:8px 0 2px;padding:6px 8px;border-radius:8px;background:#1e1b4b;font-weight:800;font-size:16px;color:#c7d2fe">🔭 1. Eşleşme • ilk bulunanlar ('+ady.length+')</div>'
+      +(ady.length?'<div class="small" style="color:#9ca3af;margin-bottom:2px">Taramada uyan coin önce burada bekler. Her yeni mumda yeniden taranır (ters formasyon çıkarsa elenir). Formasyonun son kanalı (%20 paylı) ileri uzatılır: en fazla '+ADAY_BEKLE+' tam mum beklenir; kanalın ters tarafında '+ADAY_DIS+' tam mum kapanırsa otomatik silinir, kanal içinde kalır ya da formasyon yönünde kırarsa İzlenenler\'e geçer. 🔁 ile (AI modunda kendiliğinden) kontrol edilir.</div>'+ady.slice().reverse().map(satir).join(""):'')
+      +(ady.length?'':'<div class="small" style="color:#9ca3af">Şu an bekleyen yok. Taramada uyan her coin önce buraya düşer; formasyonun son kanalı (%20 pay) ile en fazla '+ADAY_BEKLE+' mum izlenir.</div>')
+      +'<div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#052e16;font-weight:800;font-size:16px;color:#bbf7d0">🧪 2. Formasyon devam • devam eden formasyonlar ('+akt.length+')</div>'
+      +(akt.length?akt.slice().reverse().map(satir).join(""):'<div class="small" style="color:#9ca3af">Şu an yok. 1. eşleşmede kanal içinde kalan ya da formasyon yönünde kıran coin buraya geçer; 🎯 hedef ya da ❌ bozulma burada izlenir.</div>')
+      +'<div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#1f2937;font-weight:800;font-size:16px;color:#e5e7eb">📒 3. Takip • sonuçlar ('+bit.length+')</div>'
+      +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 1. eşleşmede kanal dışına çıkıp silinenler: '+adaySilinen.slice(0,8).map(k=>k.coin+' ('+saat(k.t)+')').join(" • ")+'</div>':'')
+      +(bit.length?bit.map(satir).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Sonuçları temizle</button>':'<div class="small" style="color:#9ca3af">Henüz sonuç yok. 🎯 hedefe ulaşan, ❌ bozulan ve devam etmeyen formasyonlar burada toplanır.</div>')
       +'<div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve fiyat ters • 🎯 yaklaşan bitiş görüldü. Puanlar otomatik değişmez; kütüphanede +1 / ❌ −1 ile sen verirsin.</div>';
     const b=$("devamBtn");if(b)b.onclick=()=>devamKontrol();
     /* 10Ara-s118 (kullanıcı: "kütüphanede aramak zor"): formasyon adına dokun → kütüphane açılır, o karta kaydırılır, vurgulanır */
