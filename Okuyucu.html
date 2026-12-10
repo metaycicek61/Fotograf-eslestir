@@ -345,7 +345,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
 <div class="wrap">
 
 <h1>📷 Formasyon Okuyucu AI</h1>
-<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s109</div>
+<div id="surumEtiket" style="text-align:center;margin:-6px 0 8px;font-size:15px;font-weight:800;color:#fbbf24">sürüm 10Ara-s110</div>
 
 <div class="cameraBox">
   <video id="video" autoplay playsinline muted></video>
@@ -5179,7 +5179,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s109";
+const HZ_SURUM="10Ara-s110";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6666,7 +6666,7 @@ function kirpSor(img){
   const FUT_MIN_HACIM=1e6; /* 24 sa hacmi 1 milyon USDT altı (çok sığ) kontratlar listeye girmez */
   const kt=Array.from({length:KT_TOPLAM},()=>({sonuc:{},durum:"",bitti:false,saat:""}));
   let ktAcik=-1,ktTaranan=-1,ktDur=false;const ktKutAcik=new Set(); /* 8Ara-s68: kütüphane görseli açık olan sonuçlar */
-  const KUT_ONIZ_H=150,kutOnizOnb=new Map(); /* 9Ara-s95: küçük + önbellekli kütüphane önizlemesi */
+  const KUT_ONIZ_H=110,kutOnizOnb=new Map(); /* 9Ara-s95: küçük + önbellekli kütüphane önizlemesi */
   function ktCoinler(k){if(k>=FUT0)return futListe[k-FUT0]||[];if(k>=KADEME_SAYI)return tablolar[k-KADEME_SAYI].map(s=>({s,taban:s.replace(/USDT$/,"")}));return tumListe?tumListe.slice(k*KADEME,(k+1)*KADEME):[];}
   function ktUyanlar(k){return Object.values(kt[k].sonuc).filter(r=>r&&r.ok).sort((a,b)=>b.skor-a.skor);}
   /* 9Ara-s94: 🎯 bitiş satırı — eşleşen penceredeki gerçek fiyat boyu × formasyonun bitiş oranı */
@@ -6709,16 +6709,15 @@ function kirpSor(img){
     if(n<8)return null;
     if(tip==="dip"||tip==="tepe"||tip==="takoz"){
       let iP=-1;for(let i=n-3;i>=2;i--){const v=lo?w[i].h:w[i].l,ok=[-2,-1,1,2].every(d=>lo?w[i+d].h<=v:w[i+d].l>=v);if(ok){iP=i;break;}}
-      if(iP<0)return{ik:"➖",renk:"#9ca3af",yazi:"Dönüş formasyonu • salınım "+(lo?"tepesi":"dibi")+" bulunamadı"};
+      if(iP<0)return{ik:"➖",renk:"#9ca3af",yazi:"Teyit ölçülemedi"};
       const sv=lo?w[iP].h:w[iP].l,gecti=lo?s0>sv:s0<sv;
-      return gecti?{ik:"✅",renk:"#4ade80",yazi:"Dönüş teyitli • son "+(lo?"tepe ":"dip ")+fmt(sv)+(lo?" üstünde":" altında")+" kapanış"}
-                  :{ik:"⚠️",renk:"#fbbf24",yazi:"Dönüş teyidi yok • "+(lo?"LO için ":"SH için ")+fmt(sv)+(lo?" üstünde":" altında")+" kapanış gerekli"};
+      return gecti?{ik:"✅",renk:"#4ade80",yazi:"Teyitli ("+fmt(sv)+(lo?" üstü)":" altı)")}
+                  :{ik:"⚠️",renk:"#fbbf24",yazi:"Teyit yok • "+fmt(sv)+(lo?" üstü":" altı")+" kapanış gerek"};
     }
     const q=Math.max(2,Math.round(n*.2)),ort=a=>a.reduce((t,k)=>t+k.c,0)/a.length,bas=ort(w.slice(0,q)),son=ort(w.slice(-q));
     const H=Math.max(...w.map(k=>k.h))-Math.min(...w.map(k=>k.l)),d=H>0?(son-bas)/H:0;
-    if(Math.abs(d)<.25)return{ik:"➖",renk:"#9ca3af",yazi:"Pencere yatay • trend yönü belirsiz"};
-    return (d>0)===lo?{ik:"✅",renk:"#4ade80",yazi:"Trendle uyumlu ("+(d>0?"yükselen":"düşen")+" pencere)"}
-                     :{ik:"⚠️",renk:"#fbbf24",yazi:"Trende ters ("+(d>0?"yükselen":"düşen")+" pencere) • kısa tepki olabilir"};
+    if(Math.abs(d)<.25)return{ik:"➖",renk:"#9ca3af",yazi:"Trend yatay"};
+    return (d>0)===lo?{ik:"✅",renk:"#4ade80",yazi:"Trendle uyumlu"}:{ik:"⚠️",renk:"#fbbf24",yazi:"Trende ters"};
   }
   function trendHtml(r,buyuk){try{const T=trendHesap(r);if(!T)return"";
     return '<div style="font-size:'+(buyuk?15:13)+'px;font-weight:800;color:'+T.renk+';margin:2px 0 4px">'+T.ik+' '+T.yazi+'</div>';}catch(e){return"";}}
@@ -6737,24 +6736,24 @@ function kirpSor(img){
     let kor=null;if(xs.length>=8){const mx=xs.reduce((t,v)=>t+v,0)/xs.length,my=ys.reduce((t,v)=>t+v,0)/ys.length;
       let sxy=0,sx=0,sy=0;xs.forEach((x,j)=>{sxy+=(x-mx)*(ys[j]-my);sx+=(x-mx)**2;sy+=(ys[j]-my)**2;});kor=sx&&sy?sxy/Math.sqrt(sx*sy):null;}
     const pd=(b[n-1].c-b[0].c)/b[0].c,sd=(b[n-1].c-b[n-1-q].c)/b[n-1-q].c,yz=v=>(v>=0?"+":"")+(v*100).toFixed(2).replace(".",",")+"%";
-    const korY=kor===null?"":" • benzerlik %"+Math.round(Math.max(0,kor)*100);
-    const ayni=yon!==0&&(yon>0)===lo;
-    const sonuc=yon===0?{ik:"➖",renk:"#9ca3af",yazi:"BTC son bölümde yatay • formasyon coine özgü olabilir"}
-      :ayni?{ik:"⚠️",renk:"#fbbf24",yazi:"BTC de AYNI YÖNDE ("+(yon>0?"▲":"▼")+") • formasyon BTC hareketine bağlı olabilir"}
-      :{ik:"🟢",renk:"#4ade80",yazi:"BTC TERS YÖNDE ("+(yon>0?"▲":"▼")+") • formasyon coine özgü"};
-    return{...sonuc,detay:"BTC pencere "+yz(pd)+" • son "+q+" mum "+yz(sd)+korY};
+    const bz=kor===null?null:Math.round(Math.max(0,kor)*100),bzY=bz===null?"":" • benzerlik %"+bz,benzer=bz!==null&&bz>=60;
+    const ok=yon>0?"▲":"▼",ayni=yon!==0&&(yon>0)===lo;
+    /* 10Ara-s110: benzerlik yüksekse (≥%60) "coine özgü" denmez */
+    const sonuc=ayni?{ik:"⚠️",renk:"#fbbf24",yazi:"BTC aynı yön ("+ok+")"+bzY}
+      :yon===0?(benzer?{ik:"➖",renk:"#9ca3af",yazi:"BTC yatay"+bzY}:{ik:"🟢",renk:"#4ade80",yazi:"BTC yatay • coine özgü"+bzY})
+      :(benzer?{ik:"⚠️",renk:"#fbbf24",yazi:"BTC ters ("+ok+") ama şekil benzer"+bzY}:{ik:"🟢",renk:"#4ade80",yazi:"BTC ters ("+ok+") • coine özgü"+bzY});
+    return{...sonuc,detay:"BTC "+yz(pd)+" • son "+q+" mum "+yz(sd)};
   }
   function btcDoldur(yer,r){
     if(!r||!r.bas||!r.bas.t0||!r.m){yer.innerHTML="";return;}
     const ar=r.bas.ar||"15m",iv=r.bas.iv||15,n=Math.max(33,(r.k20&&r.k20.n)||33);
-    yer.innerHTML='<div class="small" style="font-weight:800;color:#fde68a">₿ BTC • '+(r.bas.aralik||ar)+' • aynı zaman aralığı (yükleniyor…)</div>';
+    yer.innerHTML='<div class="small" style="font-weight:800;color:#fde68a">₿ BTC yükleniyor…</div>';
     btcGetir(ar,iv,r.bas.t0,n).then(b0=>{const b=(b0||[]).filter(k=>k.t<=r.bas.t0).slice(-n);if(b.length<8){yer.innerHTML='<div class="small">BTC verisi yetersiz.</div>';return;}
       const K=btcKiyas(r,b);
-      yer.innerHTML='<div class="small" style="font-weight:800;color:#fde68a">₿ BTC • '+(r.bas.aralik||ar)+' • '+saat(b[0].t)+'–'+saat(b[b.length-1].t)+' (formasyonla aynı aralık)</div>'
-        +'<canvas style="width:100%;margin-top:4px;border-radius:8px;background:#fff"></canvas>'
-        +'<div style="font-size:15px;font-weight:800;color:'+K.renk+';margin-top:4px">'+K.ik+' '+K.yazi+'</div>'
-        +'<div class="small" style="color:#cbd5e1">'+K.detay+'</div>';
-      miniCiz(b,yer.querySelector("canvas"));
+      yer.innerHTML='<div style="font-size:14px;font-weight:800;color:'+K.renk+'">₿ '+K.ik+' '+K.yazi+'</div>'
+        +'<canvas style="width:100%;margin-top:2px;border-radius:8px;background:#fff"></canvas>'
+        +'<div class="small" style="color:#9ca3af">₿ '+saat(b[0].t)+'–'+saat(b[b.length-1].t)+' • '+K.detay+'</div>';
+      ciz(b,yer.querySelector("canvas"),110);
     }).catch(()=>{yer.innerHTML='<div class="small" style="color:#f87171">BTC grafiği alınamadı.</div>';});
   }
   const bitisYz=v=>(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")+"%";
@@ -6844,7 +6843,7 @@ function kirpSor(img){
         +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>'
         +(r.k20.dzN?'<div class="small" style="font-weight:800;color:'+(r.k20.dizilim>=.8?'#4ade80':r.k20.dizilim>=.6?'#fbbf24':'#f87171')+'">🧩 dizilim %'+pctS(r.k20.dizilim)+' ('+r.k20.dzU+'/'+r.k20.dzN+' mum, sapma ≤%15)</div>':'')
         +'<div data-canli="'+anahtar.replace(/"/g,'&quot;')+'"></div>'+trendHtml(r)+bitisHtml(r)+'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
-        +'<div class="small" style="color:#a5b4fc">'+(acikK?'▾ Kütüphane görseli açık (formasyon adına dokun = kapat)':'📚 Formasyon adına dokun = kütüphanedeki görseli yanında gör')+'</div>'
+        +'<div class="small" style="color:#a5b4fc">'+(acikK?'▾ Görsel açık (formasyon adına dokun = kapat)':'📚 Formasyon adına dokun = kütüphanedeki görseli yanında gör')+'</div>'
         +'<canvas data-ktg="'+k+'-'+i+'" style="width:100%;margin-top:6px;border-radius:8px;background:#fff"></canvas>'
         +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div><div style="font-size:15px;font-weight:800;color:#fde68a;margin:-2px 0 4px">⏱️ '+(r.bas&&r.bas.aralik||'15 dk')+' • Başlangıç '+(r.bas?fmt(r.bas.fiyat)+' ('+String(r.bas.saat||'').replace(' mumu kapanışı','')+')':'')+'</div>'+bitisKisa(r)+trendHtml(r,1)+'<div data-btcyer="'+k+'-'+i+'" style="margin:4px 0 6px"></div><div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div>'
           +'<div style="display:flex;gap:6px;margin-top:6px"><button data-kgit="'+r.ad.replace(/"/g,'&quot;')+'" style="margin:0;padding:8px 4px;font-size:13px;background:#0e7490">📚 Kütüphanede göster</button>'
