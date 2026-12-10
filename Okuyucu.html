@@ -5239,7 +5239,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s141";
+const HZ_SURUM="11Ara-s142";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -7289,6 +7289,26 @@ function kirpSor(img){
       if(bi>=0){const cx=bi*g.adim+g.adim/2;c.strokeStyle="#6b7280";c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(cx,g.ust);c.lineTo(cx,g.ust+g.yuk);c.stroke();c.setLineDash([]);}};
     miniVeri.set(cv,m);miniEk.set(cv,{ek,ust});cv.style.touchAction="manipulation";
     ust(ciz(m,cv,cv.dataset.buyuk==="1"?MINI_BUYUK:MINI_H,ek));}
+  /* 11Ara-s142 (kullanıcı): canlı grafik "📈 Grafik" düğmesiyle açılır/kapanır; altında aynı formasyonun KÜTÜPHANE görseli.
+     Açık olanlar Set'te tutulur (kart yeniden çizilince açık kalır). Kütüphane görseli s95 önbelleğiyle (kutOnizOnb). Yalnız gösterim. */
+  const takipGrafikAcik=new Set();
+  function takipGrafikHtml(x){const k=takipCanliAnahtar(x),ac=takipGrafikAcik.has(k),q=String(k).replace(/"/g,"&quot;");
+    return '<button data-tgac="'+q+'" style="display:inline-block;width:auto;margin:4px 0;padding:6px 14px;font-size:14px;font-weight:800;background:'+(ac?'#6d28d9':'#334155')+'">📈 Grafik '+(ac?'▴':'▾')+'</button>'
+      +'<div data-tgkutu="'+q+'" style="display:'+(ac?'block':'none')+'">'
+      +'<div class="small" style="color:#cbd5e1;margin:2px 0">🔴 Canlı grafik</div>'
+      +'<canvas data-tgrafik="'+q+'" style="width:100%;margin:2px 0 6px;border-radius:8px;background:#fff"></canvas>'
+      +'<div class="small" style="color:#cbd5e1;margin:2px 0">📚 Kütüphanedeki formasyon: '+x.ad+'</div>'
+      +'<div data-tkut="'+q+'" data-ad="'+String(x.ad).replace(/"/g,"&quot;")+'" style="background:#fff;border-radius:8px;overflow:hidden;margin-bottom:4px"></div></div>';}
+  function takipKutDoldur(yer){
+    if(!yer||yer.dataset.dolu)return;yer.dataset.dolu="1";const ad=yer.dataset.ad;
+    yer.style.cursor="pointer";yer.onclick=()=>{if(typeof window.__kutuphaneZoom==="function")window.__kutuphaneZoom(ad);}; /* dokun → büyük görünüm */
+    const stil=g=>{g.style.width="100%";g.style.display="block";g.style.maxHeight=KUT_ONIZ_H+"px";g.style.objectFit="contain";};
+    if(kutOnizOnb.has(ad)){const im=document.createElement("img");im.src=kutOnizOnb.get(ad);stil(im);yer.appendChild(im);return;}
+    const g=typeof window.__kutuphaneOnizleme==="function"?window.__kutuphaneOnizleme(ad):null;
+    if(!g){yer.innerHTML='<div class="small" style="padding:8px;color:#374151">Bu formasyon kütüphanede bulunamadı (silinmiş ya da adı değişmiş olabilir).</div>';return;}
+    stil(g);yer.appendChild(g);
+    if(g.tagName==="CANVAS"){let n=0;const al=()=>{if(g.width>10&&g.height>10){try{kutOnizOnb.set(ad,g.toDataURL("image/jpeg",.85));}catch(e){}}else if(++n<40)setTimeout(al,100);};setTimeout(al,100);}
+    else if(g.src)kutOnizOnb.set(ad,g.src);}
   let takipSekme=null; /* s140: açık bölüm: esl | devam | sonuc */
   function takipCiz(){
     const akt=takip.filter(x=>AKTIF.has(x.durum)),bit=takip.filter(x=>BITEN.has(x.durum)).slice(-15).reverse(),ady=takip.filter(x=>x.durum==="aday");
@@ -7306,7 +7326,7 @@ function kirpSor(img){
       /* 10Ara-s122 (kullanıcı): LO satırı yeşil, SH satırı kırmızı (yalnız renk); sonda 🗑 Takipten çık */
       const lo=x.yon>0,ri=Math.max(0,takip.indexOf(x));
       return'<div style="padding:6px 8px;margin:4px 0;border-radius:8px;font-size:13px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • <span data-kgit="'+String(x.ad).replace(/"/g,"&quot;")+'" style="color:'+(lo?'#4ade80':'#f87171')+';text-decoration:underline;cursor:pointer">'+x.ad+' '+yk+' 📚</span>'
-        +(AKTIF.has(x.durum)||x.durum==="aday"?'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div><canvas data-tgrafik="'+takipCanliAnahtar(x)+'" style="width:100%;margin:4px 0;border-radius:8px;background:#fff"></canvas>':'<br>')
+        +(AKTIF.has(x.durum)||x.durum==="aday"?'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div>'+takipGrafikHtml(x):'<br>')
         +'<span class="small">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>'
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' 3 tam mum = sil • ters dışarıda: '+(x.disT||0)+'/3 • '+(x.tamN||0)+'/'+ADAY_BEKLE+' mum</span>':'')
         +(x.durum==="aday"&&!x.kanal&&x.tv!=null?'<br><span class="small" style="color:#c4b5fd;font-weight:700">🧪 Teyit: '+fmt(x.tv)+(x.yon>0?' üstü':' altı')+' TAM mum kapanışı gerek'+(x.tamN!=null?' • '+x.tamN+'/'+ADAY_MAX+' mum':' • en fazla '+ADAY_MAX+' mum')+'</span>':'')
@@ -7334,6 +7354,13 @@ function kirpSor(img){
       if(b.dataset.onay!=="1"){b.dataset.onay="1";b.textContent="❓ Emin misin? Tekrar dokun";b.style.background="#dc2626";
         setTimeout(()=>{if(b.isConnected){b.dataset.onay="";b.textContent="🗑 Takipten çık";b.style.background="#7f1d1d";}},3000);return;}
       const i=+b.dataset.tsil;if(takip[i]){takip.splice(i,1);takipKaydet();takipCiz();}});
+    /* s142: 📈 Grafik aç/kapa */
+    $("takipIcerik").querySelectorAll("[data-tgac]").forEach(b=>b.onclick=()=>{const k=b.dataset.tgac,ac=!takipGrafikAcik.has(k);
+      if(ac)takipGrafikAcik.add(k);else takipGrafikAcik.delete(k);
+      b.textContent="📈 Grafik "+(ac?"▴":"▾");b.style.background=ac?"#6d28d9":"#334155";
+      const kutu=[...$("takipIcerik").querySelectorAll("[data-tgkutu]")].find(d=>d.dataset.tgkutu===k);if(kutu)kutu.style.display=ac?"block":"none";
+      if(ac){takipKutDoldur([...$("takipIcerik").querySelectorAll("[data-tkut]")].find(d=>d.dataset.tkut===k));canliPlanla();}});
+    $("takipIcerik").querySelectorAll("[data-tkut]").forEach(d=>{if(takipGrafikAcik.has(d.dataset.tkut))takipKutDoldur(d);});
     takipCanliEsitle();
     const t=$("bitenTemizle");if(t)t.onclick=()=>{takip=takip.filter(x=>!BITEN.has(x.durum));takipKaydet();takipCiz();};
   }
