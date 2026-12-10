@@ -5239,7 +5239,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="10Ara-s140";
+const HZ_SURUM="11Ara-s141";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6471,13 +6471,14 @@ function kirpSor(img){
     }
     const h=new Error("ulaşılamadı");h.hatalar=hatalar;throw h;
   }
-  function ciz(m,cvAl,hAl){
+  function ciz(m,cvAl,hAl,ekF){ /* 11Ara-s141: ekF (isteğe bağlı) = grafikte görünmesi gereken ek fiyatlar (giriş/hedef) */
     const cv=cvAl||$("veriTuval"),dpr=window.devicePixelRatio||1;cv.style.display="block";
     const W=cv.clientWidth||340,H=hAl||300;
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px";
     const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle="#fff";x.fillRect(0,0,W,H);
     const sag=70,ust=12,alt=22,gen=W-sag-6,yuk=H-ust-alt;
-    let lo=Math.min(...m.map(k=>k.l)),hi=Math.max(...m.map(k=>k.h));const pay=(hi-lo)*0.04||Math.abs(hi)*0.001||1;lo-=pay;hi+=pay;
+    let lo=Math.min(...m.map(k=>k.l)),hi=Math.max(...m.map(k=>k.h));
+    if(ekF)ekF.forEach(v=>{if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}});const pay=(hi-lo)*0.04||Math.abs(hi)*0.001||1;lo-=pay;hi+=pay;
     const Y=v=>ust+(hi-v)/(hi-lo)*yuk,adim=gen/m.length,bw=Math.max(2,adim*0.7);
     x.strokeStyle="#eef0f3";x.lineWidth=1;
     for(let i=0;i<=4;i++){const yy=ust+yuk*i/4;x.beginPath();x.moveTo(0,yy);x.lineTo(gen,yy);x.stroke();
@@ -6995,12 +6996,12 @@ function kirpSor(img){
   }
   function ktTabloCiz(){ktCiz();}
   /* 8Ara-s65: küçük grafikler (ekrana 5 tane sığsın); grafiğe 2 kez dokun → büyür / küçülür */
-  const MINI_H=100,MINI_BUYUK=280,miniVeri=new WeakMap();
+  const MINI_H=100,MINI_BUYUK=280,miniVeri=new WeakMap(),miniEk=new WeakMap(); /* s141: miniEk = takip grafiğinin giriş/hedef katmanı */
   function miniCiz(m,cv){miniVeri.set(cv,m);cv.style.touchAction="manipulation";ciz(m,cv,cv.dataset.buyuk==="1"?MINI_BUYUK:MINI_H);}
   $("veriCard").addEventListener("click",e=>{
     const cv=e.target.closest("canvas");if(!cv||!miniVeri.has(cv))return;
     const simdi=Date.now(),once=+(cv.dataset.son||0);cv.dataset.son=simdi;
-    if(simdi-once<400){cv.dataset.son=0;cv.dataset.buyuk=cv.dataset.buyuk==="1"?"0":"1";ciz(miniVeri.get(cv),cv,cv.dataset.buyuk==="1"?MINI_BUYUK:MINI_H);}
+    if(simdi-once<400){cv.dataset.son=0;cv.dataset.buyuk=cv.dataset.buyuk==="1"?"0":"1";const e2=miniEk.get(cv);const g=ciz(miniVeri.get(cv),cv,cv.dataset.buyuk==="1"?MINI_BUYUK:MINI_H,e2&&e2.ek);if(e2)try{e2.ust(g);}catch(_){}}
   });
   async function ktTara(k,parca){
     if(taraniyor)return;const d=kt[k];
@@ -7253,6 +7254,7 @@ function kirpSor(img){
     const yz=v=>(v>=0?"+":"")+(v*100).toFixed(2).replace(".",",")+"%";
     takip.filter(x=>AKTIF.has(x.durum)||x.durum==="aday").forEach(x=>{const k=takipCanliAnahtar(x),st=canli.get(k);
       const yer=[...ic.querySelectorAll('[data-tcanli]')].find(d=>d.dataset.tcanli===k);if(!yer)return;
+      if(st)try{takipGrafik(x,st,ic.querySelector('canvas[data-tgrafik="'+k+'"]'));}catch(_){}
       if(!st||!st.acik){yer.innerHTML='<div class="small" style="color:#9ca3af">🔴 canlı: '+(st&&st.durum||"bağlanıyor")+'…</div>';return;}
       const a=st.acik,fy=a.c,deg=(fy-x.fiyat)/x.fiyat,leh=deg*x.yon>=0,ys=a.c>=a.o;
       const ulasti=x.yak!=null&&(x.yon>0?st.maxH>=x.yak:st.minL<=x.yak);
@@ -7260,6 +7262,33 @@ function kirpSor(img){
         +' <span style="font-size:12px;font-weight:600;color:#cbd5e1">• açık mum '+(ys?'🟢':'🔴')+' '+yz((a.c-a.o)/a.o)+' • kapanışa '+kalanY(a.kapanis-Date.now())+'</span></div>'
         +(ulasti?'<div style="font-size:13px;font-weight:800;color:#4ade80">🎯 Yaklaşan bitiş görüldü (canlı)</div>':'');
     });}
+  /* 11Ara-s141 (kullanıcı): Eşleşme + Devam kartlarında CANLI GRAFİK (Sonuç kartlarında yok — biten formasyon).
+     Yalnız gösterim: geçmiş mumlar bir kez REST ile çekilir, sonra mevcut canlı akışın (s108/s111) kapanan + açık mumu eklenir.
+     Katman: mavi kesikli = giriş fiyatı, sarı = 🎯 hedef, dikey gri = başlangıç mumu. Grafiğe 2 kez dokun → büyür. Karar/değerlendirme koduna dokunmaz. */
+  function arDk(ar){const n=parseFloat(ar)||15;return /h$/.test(ar)?n*60:/d$/.test(ar)?n*1440:/w$/.test(ar)?n*10080:n;}
+  function takipGecmis(st,x){
+    if(st.gecmis||st.gecmisBekle)return;st.gecmisBekle=true;
+    const iv=arDk(st.ar)*60000,sonra=Math.max(0,Math.ceil((Date.now()-x.t0)/iv)),lim=Math.min(150,Math.max(40,sonra+25));
+    const yol="klines?symbol="+st.sym+"&interval="+st.ar+"&limit="+lim;
+    (st.fut?getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):getir("/api/v3/"+yol)).then(({veri})=>{
+      if(Array.isArray(veri)&&veri.length){st.gecmis=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]}));st.gZ=0;canliPlanla();}})
+      .catch(()=>{}).finally(()=>{st.gecmisBekle=false;});}
+  function takipGrafik(x,st,cv){
+    if(!cv||cv.offsetParent===null)return;takipGecmis(st,x);if(!st.gecmis)return; /* gizli bölümde çizme */
+    const z=(st.zaman||0)+"|"+st.gecmis.length+"|"+(cv.clientWidth||0);if(cv.__z===z)return;cv.__z=z;
+    const hepsi=new Map();st.gecmis.forEach(k=>hepsi.set(k.t,k));st.kapanan.forEach(k=>hepsi.set(k.t,k));if(st.acik)hepsi.set(st.acik.t,st.acik);
+    const iv=arDk(st.ar)*60000,sonra=Math.max(0,Math.ceil((Date.now()-x.t0)/iv));
+    const m=[...hepsi.values()].sort((a,b)=>a.t-b.t).slice(-Math.min(150,Math.max(40,sonra+25)));if(!m.length)return;
+    const bT=x.canliT||x.t0,ek=[x.fiyat,x.yak].filter(v=>v!=null&&isFinite(v));
+    const ust=g=>{if(!g)return;const c=g.x,cizgi=(v,renk,yazi)=>{if(v==null||!isFinite(v))return;const yy=g.Y(v);
+        c.strokeStyle=renk;c.lineWidth=1.5;c.setLineDash([5,3]);c.beginPath();c.moveTo(0,yy);c.lineTo(g.gen,yy);c.stroke();c.setLineDash([]);
+        c.font="bold 10px sans-serif";const yw=c.measureText(yazi).width;c.fillStyle="rgba(255,255,255,.85)";c.fillRect(1,yy-14,yw+4,12);c.fillStyle=renk;c.fillText(yazi,3,yy-4);};
+      cizgi(x.fiyat,"#2563eb","giriş "+fmt(x.fiyat));
+      if(x.yak!=null)cizgi(x.yak,"#ca8a04","🎯 "+fmt(x.yak));
+      let bi=-1;m.forEach((k,i)=>{if(k.t<=bT)bi=i;});
+      if(bi>=0){const cx=bi*g.adim+g.adim/2;c.strokeStyle="#6b7280";c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(cx,g.ust);c.lineTo(cx,g.ust+g.yuk);c.stroke();c.setLineDash([]);}};
+    miniVeri.set(cv,m);miniEk.set(cv,{ek,ust});cv.style.touchAction="manipulation";
+    ust(ciz(m,cv,cv.dataset.buyuk==="1"?MINI_BUYUK:MINI_H,ek));}
   let takipSekme=null; /* s140: açık bölüm: esl | devam | sonuc */
   function takipCiz(){
     const akt=takip.filter(x=>AKTIF.has(x.durum)),bit=takip.filter(x=>BITEN.has(x.durum)).slice(-15).reverse(),ady=takip.filter(x=>x.durum==="aday");
@@ -7277,7 +7306,7 @@ function kirpSor(img){
       /* 10Ara-s122 (kullanıcı): LO satırı yeşil, SH satırı kırmızı (yalnız renk); sonda 🗑 Takipten çık */
       const lo=x.yon>0,ri=Math.max(0,takip.indexOf(x));
       return'<div style="padding:6px 8px;margin:4px 0;border-radius:8px;font-size:13px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • <span data-kgit="'+String(x.ad).replace(/"/g,"&quot;")+'" style="color:'+(lo?'#4ade80':'#f87171')+';text-decoration:underline;cursor:pointer">'+x.ad+' '+yk+' 📚</span>'
-        +(AKTIF.has(x.durum)||x.durum==="aday"?'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div>':'<br>')
+        +(AKTIF.has(x.durum)||x.durum==="aday"?'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div><canvas data-tgrafik="'+takipCanliAnahtar(x)+'" style="width:100%;margin:4px 0;border-radius:8px;background:#fff"></canvas>':'<br>')
         +'<span class="small">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>'
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' 3 tam mum = sil • ters dışarıda: '+(x.disT||0)+'/3 • '+(x.tamN||0)+'/'+ADAY_BEKLE+' mum</span>':'')
         +(x.durum==="aday"&&!x.kanal&&x.tv!=null?'<br><span class="small" style="color:#c4b5fd;font-weight:700">🧪 Teyit: '+fmt(x.tv)+(x.yon>0?' üstü':' altı')+' TAM mum kapanışı gerek'+(x.tamN!=null?' • '+x.tamN+'/'+ADAY_MAX+' mum':' • en fazla '+ADAY_MAX+' mum')+'</span>':'')
