@@ -5241,7 +5241,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s144";
+const HZ_SURUM="11Ara-s145";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -6649,7 +6649,8 @@ function kirpSor(img){
     try{
       const {veri}=await getir("/api/v3/ticker/24hr?type=MINI",15000);
       tumListe=veri.filter(t=>t.symbol.endsWith("USDT")).map(t=>{const taban=t.symbol.slice(0,-4),o=+t.openPrice,c=+t.lastPrice;
-          return{s:t.symbol,taban,fiyat:c,deg:o?((c-o)/o*100):0,hacim:+t.quoteVolume};})
+          const yk=+t.highPrice,dk=+t.lowPrice;
+          return{s:t.symbol,taban,fiyat:c,deg:o?((c-o)/o*100):0,hacim:+t.quoteVolume,oyn:dk>0?(yk-dk)/dk*100:null};})
         .filter(c=>c.hacim>0&&!STABIL.has(c.taban)&&!/(UP|DOWN|BULL|BEAR)$/.test(c.taban)&&!kriptoDegil(c))
         .sort((a,b)=>b.hacim-a.hacim);
       listeCiz();ktTabloCiz();
@@ -6742,10 +6743,16 @@ function kirpSor(img){
     finally{futYukleniyor=false;}
   }
   const FUT_MIN_HACIM=1e6; /* 24 sa hacmi 1 milyon USDT altı (çok sığ) kontratlar listeye girmez */
-  const kt=Array.from({length:KT_TOPLAM},()=>({sonuc:{},durum:"",bitti:false,saat:""}));
+  /* 11Ara-s145 (kullanıcı: "coin sayısını artıralım, non stop devam etsin; kaplumbağaları çıkar"): EK TARAMA — yalnız AI modunda,
+     bütün listeler bu mumla taranınca beklemek yerine hacim sırasında 101–200. coinler 5'erli parçalarla taranır (parça ~20 sn,
+     yeni mum gelince ana düzene dönülür, ek tarama sonra kaldığı yerden sürer). KAPLUMBAĞA = 24 sa en yüksek–en düşük aralığı %4'ten
+     küçük coin → ek taramaya alınmaz. Uyanlar her zamanki gibi 🔭 Eşleşme'ye düşer; ayrı liste kutusu yok. Okuma/eşleştirme aynı. */
+  const EK=KT_TOPLAM,EK_ILK=100,EK_SON=200,EK_PARCA=5,KAPLUMBAGA=4;
+  const kt=Array.from({length:KT_TOPLAM+1},()=>({sonuc:{},durum:"",bitti:false,saat:""}));
+  function ekAday(){return tumListe?tumListe.slice(EK_ILK,EK_SON).filter(c=>!(c.oyn!=null&&c.oyn<KAPLUMBAGA)):[];}
   let ktAcik=-1,ktTaranan=-1,ktDur=false;const ktKutAcik=new Set(); /* 8Ara-s68: kütüphane görseli açık olan sonuçlar */
   const KUT_ONIZ_H=110,kutOnizOnb=new Map(); /* 9Ara-s95: küçük + önbellekli kütüphane önizlemesi */
-  function ktCoinler(k){if(k>=FUT0)return futListe[k-FUT0]||[];if(k>=KADEME_SAYI)return tablolar[k-KADEME_SAYI].map(s=>({s,taban:s.replace(/USDT$/,"")}));return tumListe?tumListe.slice(k*KADEME,(k+1)*KADEME):[];}
+  function ktCoinler(k){if(k===EK){const L=ekAday();return L.slice((oto.ekPtr||0)*EK_PARCA,((oto.ekPtr||0)+1)*EK_PARCA);}if(k>=FUT0)return futListe[k-FUT0]||[];if(k>=KADEME_SAYI)return tablolar[k-KADEME_SAYI].map(s=>({s,taban:s.replace(/USDT$/,"")}));return tumListe?tumListe.slice(k*KADEME,(k+1)*KADEME):[];}
   function ktUyanlar(k){return Object.values(kt[k].sonuc).filter(r=>r&&r.ok).sort((a,b)=>b.skor-a.skor);}
   /* 9Ara-s94: 🎯 bitiş satırı — eşleşen penceredeki gerçek fiyat boyu × formasyonun bitiş oranı */
   /* 9Ara-s97: kütüphane başlığındaki başlangıç satırının altına da kısa "⚠️ Yaklaşan bitiş" (kullanıcı) */
@@ -7008,7 +7015,7 @@ function kirpSor(img){
   async function ktTara(k,parca){
     if(taraniyor)return;const d=kt[k];
     if(typeof window.__fotoDosyaOku!=="function"){d.durum="❌ Okuyucu hazır değil, sayfayı yenile.";ktCiz();return;}
-    const fut=k>=FUT0;
+    const fut=k>=FUT0&&k<FUT0+2,ktOnce=ktAcik; /* s145: EK (ek tarama) futures değil */
     if(fut){d.durum="⚡ Futures listesi Binance'ten çekiliyor…";ktCiz();await futYukle();if(futHata){d.durum=futHata;ktCiz();return;}}
     else await listeYukle();
     const tumL=ktCoinler(k).slice();if(!tumL.length){d.durum="❌ Coin listesi alınamadı.";ktCiz();return;}
@@ -7039,7 +7046,7 @@ function kirpSor(img){
       d.bitti=true;d.saat=saat(Date.now());takipCiz();
       d.durum=(ktDur?"⏹ Durduruldu":"✅ "+(fut?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe"))+" bitti")+(parcali?" ("+(parca*PARCA+1)+"–"+Math.min(tumL.length,(parca+1)*PARCA)+". coinler)":"")+" • "+l.length+" coin • "+Math.round((Date.now()-t0)/1000)+" sn • "+d.saat;
       if(parcali)d.parca[parca]=d.saat;
-    }finally{window.__kirpAtla=false;taraniyor=false;ktTaranan=-1;ktAcik=k;ktCiz();try{const st=document.getElementById("status");if(st&&document.body.classList.contains("veriModu"))st.textContent="📡 Veri taraması bitti • sonuçlar Veri bölümünde.";}catch(e){}
+    }finally{window.__kirpAtla=false;taraniyor=false;ktTaranan=-1;ktAcik=k===EK?ktOnce:k;ktCiz();try{const st=document.getElementById("status");if(st&&document.body.classList.contains("veriModu"))st.textContent="📡 Veri taraması bitti • sonuçlar Veri bölümünde.";}catch(e){}
       if(!oto.calisiyor){const el=$("ktKademeler").querySelector('[data-k="'+k+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}}
   }
   /* 10Ara-s127 (kullanıcı): "🤖 AI modu" — bu cihazda (tablet) her 15 dakikada bir, mum kapanışından ~30 sn sonra kendiliğinden
@@ -7066,6 +7073,16 @@ function kirpSor(img){
         const sira=[FUT0,FUT0+1,0,1,2,3,4,KADEME_SAYI,KADEME_SAYI+1,KADEME_SAYI+2].filter(k=>!(k>=KADEME_SAYI&&k<FUT0&&!tablolar[k-KADEME_SAYI].length));
         if(!(oto.ptr>=0&&oto.ptr<sira.length))oto.ptr=0;
         const k=sira[oto.ptr],etk=k>=FUT0?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe");
+        if(hazir&&oto.listeMum[k]===per&&oto.ekBitti!==per){ /* s145: boş zaman → ek tarama (5 coin), sonra döngü yeniden bakar */
+          await listeYukle();const L=ekAday(),parcaN=Math.ceil(L.length/EK_PARCA);
+          if(!parcaN){oto.ekBitti=per;continue;}
+          if(!(oto.ekPtr>=0&&oto.ekPtr<parcaN))oto.ekPtr=0;
+          if(oto.ekBas!==per){oto.ekBas=per;oto.ekIlk=oto.ekPtr;}
+          const bas=oto.ekPtr*EK_PARCA;
+          oto.bekleBitis=0;oto.adim="➕ Ek tarama (boş zaman) • "+(EK_ILK+1)+"–"+EK_SON+". coinler, kaplumbağasız: "+(bas+1)+"–"+Math.min(L.length,bas+EK_PARCA)+" / "+L.length;ktCiz();
+          await ktTara(EK,null);oto.dongu.uyan+=ktUyanlar(EK).length;
+          oto.ekPtr=(oto.ekPtr+1)%parcaN;if(oto.ekPtr===oto.ekIlk)oto.ekBitti=per; /* bu mumla hepsi tarandı */
+          await bekle(300);continue;}
         if(oto.listeMum[k]===per||!hazir){ /* bu mumla zaten tarandı → yeni mumu bekle */
           oto.adim="";oto.bekleBitis=(hazir?per+1:per)*OTO_P+60000;oto.sonraki=oto.bekleBitis;ktCiz();
           await otoUyku(Math.min(20000,Math.max(1000,oto.bekleBitis-Date.now())));continue;}
