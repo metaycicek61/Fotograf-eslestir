@@ -1007,6 +1007,13 @@ window.__formasyonSkorDuzelt=(ad,aralik,dt,dd,dp)=>{
     if(r.puan[aralik]>=KRAL_PUAN&&!(r.kralAralik&&r.kralAralik[aralik])){r.kralAralik=r.kralAralik||{};r.kralAralik[aralik]=true;r.kralTarih=new Date().toISOString();}}
   try{saveReferences();}catch(e){}renderReferences();return true;
 };
+window.__formasyonSonuc=(ad,basari)=>{ /* s147: Sonuç → net skor +1 / −1 (↶ ile geri alınabilir) */
+  const r=references.find(x=>x.name===ad);if(!r)return false;
+  if(basari)r.elleSkor=(r.elleSkor||0)+1;else r.eksiSkor=(r.eksiSkor||0)+1;
+  r.elleLog=r.elleLog||[];r.elleLog.push(basari?"+":"-");if(r.elleLog.length>50)r.elleLog.shift();
+  if(basari&&formSkor(r)>=KRAL_PUAN&&!r.kral){r.kral=true;r.kralTarih=new Date().toISOString();}
+  try{saveReferences();}catch(e){}renderReferences();return true;
+};
 window.__formasyonPuanEkle=(ad,aralik)=>{
   const r=references.find(x=>x.name===ad);if(!r)return null;
   r.puan=r.puan||{};r.puan[aralik]=(r.puan[aralik]||0)+1;let yeniKral=false;
@@ -1263,7 +1270,8 @@ function renderReferences(){
   }
 
   /* 8Ara-s84: 👑 kral formasyonlar listenin en üstünde (yalnız gösterim sırası; kayıt sırası değişmez) */
-  references.slice().sort((a,b)=>((kralMi(b)?1:0)-(kralMi(a)?1:0))||(formSkor(b)-formSkor(a))).forEach((ref,index)=>{
+  /* 11Ara-s147 (kullanıcı): tek sıra — en çok artı puanlı en üstte, aşağı doğru azalır (puansızlar ortada, eksiler en altta) */
+  references.slice().sort((a,b)=>formSkor(b)-formSkor(a)).forEach((ref,index)=>{
 
     const box=document.createElement("div");
     box.className="ref";box.dataset.ad=ref.name;
@@ -5242,7 +5250,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s146";
+const HZ_SURUM="11Ara-s147";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -7255,6 +7263,10 @@ function kirpSor(img){
         if(x.yak!=null&&(x.yon>0?eniyi>=x.yak:eniyi<=x.yak)){x.durum="hedef";
           if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
         else if(s2.length===2&&ters===2&&lehte<0)x.durum="bozuldu";
+        /* 11Ara-s147 (kullanıcı: "artık taviz yok, sonuç bölümünde ya 0 ya 1"): 🎯 hedef → kütüphane skoru +1, ❌ bozuldu → −1; otomatik, bir kez.
+           Kütüphanedeki ↶ ile geri alınabilir (elle günlüğüne yazılır). Kural öncesi bitmiş eski sonuçlara dokunulmaz. */
+        if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){
+          const ok=window.__formasyonSonuc(x.ad,x.durum==="hedef");x.skorlandi=ok?(x.durum==="hedef"?"+1":"−1"):"yok";}
         else if(lehte>=0)x.durum="devam";
         else x.durum="zayif";
         takipKaydet();takipCiz();
@@ -7395,7 +7407,7 @@ function kirpSor(img){
         +(x.durum==="aday"&&!x.kanal&&x.tv!=null?'<br><span class="small" style="color:#c4b5fd;font-weight:700">🧪 Teyit: '+fmt(x.tv)+(x.yon>0?' üstü':' altı')+' TAM mum kapanışı gerek'+(x.tamN!=null?' • '+x.tamN+'/'+ADAY_MAX+' mum':' • en fazla '+ADAY_MAX+' mum')+'</span>':'')
         +(x.r2&&x.durum==="aday"?'<br><span class="small" style="color:#c4b5fd">🔭 Yeniden tarama ('+saat(x.r2T)+' mumu): '+(x.r2.yok?'formasyon görünmüyor ('+x.r2.etiket+')':(x.r2.yon===yonu(x.ad)?'✅ hâlâ uyuyor • '+x.r2.ad:'❌ ters • '+x.r2.ad))+'</span>':'')
         +(x.teyitT?'<br><span class="small" style="color:#c4b5fd">🧪 Formasyon devam ediyor'+(x.gecis?' ('+x.gecis+')':'')+': '+saat(x.teyitT)+' mumu '+fmt(x.teyitC)+' • ilk eşleşme '+fmt(x.ilkFiyat)+'</span>':'')
-        +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+(x.durum==="elendi2"&&x.sebep?' ('+x.sebep+')':'')+'</span>'+(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':'')+mumS
+        +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+(x.durum==="elendi2"&&x.sebep?' ('+x.sebep+')':'')+(x.skorlandi==="+1"||x.skorlandi==="−1"?' • 📚 skor '+x.skorlandi:'')+'</span>'+(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':'')+mumS
         +'<div style="text-align:right;margin-top:4px"><button data-tsil="'+ri+'" style="display:inline-block;width:auto;margin:0;padding:6px 12px;font-size:13px;background:#7f1d1d">🗑 Takipten çık</button></div></div>';};
     $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?'⏳ Kontrol ediliyor…':'🔁 Devamı kontrol et ('+(ady.length+akt.length)+')')+'</button>'
       +'<div data-bolum="esl"><div style="margin:8px 0 2px;padding:6px 8px;border-radius:8px;background:#1e1b4b;font-weight:800;font-size:16px;color:#c7d2fe">🔭 1. Eşleşme • ilk bulunanlar ('+ady.length+')</div>'
@@ -7406,7 +7418,7 @@ function kirpSor(img){
       +'</div><div data-bolum="sonuc"><div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#1f2937;font-weight:800;font-size:16px;color:#e5e7eb">📒 3. Takip • sonuçlar ('+takip.filter(x=>BITEN.has(x.durum)).length+(takip.filter(x=>BITEN.has(x.durum)).length>15?' • son 15 gösteriliyor':'')+')</div>'
       +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 1. eşleşmede kanal dışına çıkıp silinenler: '+adaySilinen.slice(0,8).map(k=>k.coin+' ('+saat(k.t)+')').join(" • ")+'</div>':'')
       +(bit.length?bit.map(satir).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Sonuçları temizle</button>':'<div class="small" style="color:#9ca3af">Henüz sonuç yok. 🎯 hedefe ulaşan, ❌ bozulan ve devam etmeyen formasyonlar burada toplanır.</div>')
-      +'</div><div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve fiyat ters • 🎯 yaklaşan bitiş görüldü. Puanlar otomatik değişmez; kütüphanede +1 / ❌ −1 ile sen verirsin.</div>';
+      +'</div><div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve fiyat ters • 🎯 yaklaşan bitiş görüldü. 🎯 hedef = kütüphane skoru +1, ❌ bozuldu = −1 (otomatik, bir kez; kütüphanede ↶ ile geri alınır).</div>';
     $("takipIcerik").querySelectorAll("[data-bolum]").forEach(e=>{e.style.display=e.dataset.bolum===takipSekme?"block":"none";});
     const b=$("devamBtn");if(b)b.onclick=()=>devamKontrol();
     /* 10Ara-s118 (kullanıcı: "kütüphanede aramak zor"): formasyon adına dokun → kütüphane açılır, o karta kaydırılır, vurgulanır */
