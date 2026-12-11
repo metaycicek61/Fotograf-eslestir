@@ -937,9 +937,33 @@ window.__kutuphaneGoster=ad=>{
 window.__kutuphaneZoom=ad=>{const r=references.find(x=>x.name===ad);if(r)openZoom(r);};
 window.__kutuphaneKral=(ad,aralik)=>{const r=references.find(x=>x.name===ad);return !!(r&&(r.kral||(aralik&&r.kralAralik&&r.kralAralik[aralik])));};
 /* 8Ara-s85: otomatik takip sonucu formasyonun skoruna yazılır; 7 takipte ≥%70 doğru → o aralık için otomatik 👑 */
-window.__formasyonSkorEkle=(ad,aralik,dogru)=>{
+/* 11Ara-s155 (kullanıcı: "tablet ↔ telefon iki yönlü yedek; aynı sonuç iki kez sayılmasın, puanlar üzerine yazılıp kaybolmasın"):
+   OLAY KAYDI — her puan değişikliği (otomatik sonuç, elle +1/−1, tespit, ⭐ puan, eski 5-mum skoru) kimlikli bir olay olarak
+   r.olaylar'a yazılır; ↶ ile geri alınan olayın kimliği r.iptal'e girer. Yedekten yüklerken aynı isimli formasyonda yalnız
+   YEREL'de olmayan olaylar uygulanır (çift sayım yok), karşı cihazda iptal edilenler burada da geri alınır.
+   s155 öncesi sayaçlar (olaysız eski puanlar) birleştirmeye girmez — taban olarak kalır. */
+const OLAY_MAX=1500;
+function olayKimlik(on){return on+"|"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function olayEkle(r,o){r.olaylar=r.olaylar||[];if(r.olaylar.some(x=>x.id===o.id))return false;if((r.iptal||[]).includes(o.id))return false;
+  o.z=o.z||Date.now();r.olaylar.push(o);if(r.olaylar.length>OLAY_MAX)r.olaylar.shift();return true;}
+function olayUygula(r,o,isr){const s=isr,art=o.s==="+";
+  if(o.k==="sonuc"||o.k==="elle"){if(art)r.elleSkor=Math.max(0,(r.elleSkor||0)+s);else r.eksiSkor=Math.max(0,(r.eksiSkor||0)+s);
+    if(o.k==="sonuc"){r.sonucSay=r.sonucSay||{t:0,d:0};r.sonucSay.t=Math.max(0,r.sonucSay.t+s);if(art)r.sonucSay.d=Math.max(0,r.sonucSay.d+s);}}
+  else if(o.k==="skor"){r.skor=r.skor||{};const q=r.skor[o.ar]=r.skor[o.ar]||{t:0,d:0};q.t=Math.max(0,q.t+s);if(art)q.d=Math.max(0,q.d+s);}
+  else if(o.k==="puan"){r.puan=r.puan||{};r.puan[o.ar]=Math.max(0,(r.puan[o.ar]||0)+s);}
+  else if(o.k==="tespit"){r.tespit=Math.max(0,(r.tespit||0)+s);}}
+function olayIptal(r,id){if(!id)return;r.iptal=r.iptal||[];if(!r.iptal.includes(id)){r.iptal.push(id);if(r.iptal.length>OLAY_MAX)r.iptal.shift();}
+  if(r.olaylar)r.olaylar=r.olaylar.filter(x=>x.id!==id);}
+/* yedekteki formasyonun olaylarını yereldekine birleştir → uygulanan olay sayısı */
+function olayBirlestir(L,r){let n=0;
+  for(const id of (r.iptal||[])){const e=(L.olaylar||[]).find(x=>x.id===id);if(e){olayUygula(L,e,-1);n++;}olayIptal(L,id);}
+  for(const e of (r.olaylar||[])){const o=Object.assign({},e);if(olayEkle(L,o)){olayUygula(L,o,1);n++;}}
+  if(formSkor(L)>=KRAL_PUAN&&!L.kral){L.kral=true;L.kralTarih=new Date().toISOString();}
+  return n;}
+window.__formasyonSkorEkle=(ad,aralik,dogru,kimlik)=>{
   const r=references.find(x=>x.name===ad);if(!r)return null;
-  r.skor=r.skor||{};const s0=r.skor[aralik]=r.skor[aralik]||{t:0,d:0};s0.t++;if(dogru)s0.d++;
+  const o={id:kimlik?"K|"+kimlik:olayKimlik("K"),k:"skor",s:dogru?"+":"-",ar:aralik};
+  if(olayEkle(r,o))olayUygula(r,o,1);const s0=(r.skor||{})[aralik]||{t:0,d:0};
   try{saveReferences();}catch(e){}renderReferences();
   return{t:s0.t,d:s0.d};
 };
@@ -1007,23 +1031,25 @@ window.__formasyonSkorDuzelt=(ad,aralik,dt,dd,dp)=>{
     if(r.puan[aralik]>=KRAL_PUAN&&!(r.kralAralik&&r.kralAralik[aralik])){r.kralAralik=r.kralAralik||{};r.kralAralik[aralik]=true;r.kralTarih=new Date().toISOString();}}
   try{saveReferences();}catch(e){}renderReferences();return true;
 };
-window.__formasyonSonuc=(ad,basari)=>{ /* s147: Sonuç → net skor +1 / −1 (↶ ile geri alınabilir) */
+window.__formasyonSonuc=(ad,basari,kimlik)=>{ /* s147: Sonuç → net skor +1 / −1 (↶ ile geri alınabilir); s155: kimlikli olay */
   const r=references.find(x=>x.name===ad);if(!r)return false;
-  if(basari)r.elleSkor=(r.elleSkor||0)+1;else r.eksiSkor=(r.eksiSkor||0)+1;
-  r.sonucSay=r.sonucSay||{t:0,d:0};r.sonucSay.t++;if(basari)r.sonucSay.d++; /* s149: başarı oranı için */
-  r.elleLog=r.elleLog||[];r.elleLog.push(basari?"A+":"A-");if(r.elleLog.length>50)r.elleLog.shift();
+  const o={id:kimlik?"S|"+kimlik:olayKimlik("S"),k:"sonuc",s:basari?"+":"-"};
+  if(!olayEkle(r,o))return true; /* bu sonuç zaten sayılmış */
+  olayUygula(r,o,1); /* elleSkor/eksiSkor + sonucSay (s149) */
+  r.elleLog=r.elleLog||[];r.elleLog.push((basari?"A+":"A-")+"|"+o.id);if(r.elleLog.length>50)r.elleLog.shift();
   if(basari&&formSkor(r)>=KRAL_PUAN&&!r.kral){r.kral=true;r.kralTarih=new Date().toISOString();}
   try{saveReferences();}catch(e){}renderReferences();return true;
 };
 /* 11Ara-s149 (kullanıcı: "karta tespit oranı; çok tespit edilmiş ama puan alamamış = zayıf formasyon"): her yeni takip kaydı = 1 tespit */
-window.__formasyonTespit=ad=>{const r=references.find(x=>x.name===ad);if(!r)return;r.tespit=(r.tespit||0)+1;try{saveReferences();}catch(e){}};
+window.__formasyonTespit=(ad,kimlik)=>{const r=references.find(x=>x.name===ad);if(!r)return;
+  const o={id:kimlik?"T|"+kimlik:olayKimlik("T"),k:"tespit",s:"+"};if(olayEkle(r,o))olayUygula(r,o,1);try{saveReferences();}catch(e){}};
 /* 11Ara-s152 (kullanıcı: "ilk taramada yakalanan formasyon kütüphanedeki sıralamaya göre kullanıcıya bilgi vermeli"):
    karne = kütüphane sırası (net skora göre, kütüphanedeki sırayla aynı) + net puan + tuttu/tutmadı + başarı %. */
 window.__formasyonKarne=ad=>{const L=references.slice().sort((a,b)=>formSkor(b)-formSkor(a)),i=L.findIndex(x=>x.name===ad);if(i<0)return null;
   const r=L[i],tt=formTuttu(r),tm=r.eksiSkor||0;return{sira:i+1,toplam:L.length,net:formSkor(r),tt,tm,oran:(tt+tm)?Math.round(tt/(tt+tm)*100):null,tespit:r.tespit||0};};
-window.__formasyonPuanEkle=(ad,aralik)=>{
+window.__formasyonPuanEkle=(ad,aralik,kimlik)=>{
   const r=references.find(x=>x.name===ad);if(!r)return null;
-  r.puan=r.puan||{};r.puan[aralik]=(r.puan[aralik]||0)+1;let yeniKral=false;
+  const o={id:kimlik?"P|"+kimlik:olayKimlik("P"),k:"puan",s:"+",ar:aralik};if(olayEkle(r,o))olayUygula(r,o,1);r.puan=r.puan||{};let yeniKral=false;
   if(r.puan[aralik]>=KRAL_PUAN&&!(r.kralAralik&&r.kralAralik[aralik])){r.kralAralik=r.kralAralik||{};r.kralAralik[aralik]=true;r.kralTarih=new Date().toISOString();yeniKral=true;}
   try{saveReferences();}catch(e){}renderReferences();
   return{puan:r.puan[aralik],yeniKral};
@@ -1070,13 +1096,15 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
       const v=JSON.parse(await f.text());
       const liste=Array.isArray(v)?v:(v&&Array.isArray(v.kayitlar)?v.kayitlar:null);
       if(!liste)throw new Error("Bu dosya bir kütüphane yedeği değil.");
-      let eklendi=0,atlandi=0;
+      let eklendi=0,atlandi=0,birlesF=0,birlesO=0;
       for(const r of liste){if(!r||!r.name||!r.src){atlandi++;continue;}
-        if(references.some(x=>x.name===r.name)){atlandi++;continue;}references.push(r);eklendi++;}
+        const L=references.find(x=>x.name===r.name);
+        if(L){atlandi++;const n=olayBirlestir(L,r);if(n){birlesF++;birlesO+=n;}continue;} /* s155: aynı formasyon → yalnız yeni olaylar */
+        references.push(r);eklendi++;}
       try{saveReferences();}catch(err){references.splice(references.length-eklendi,eklendi);throw new Error("Kaydedilemedi (telefon hafızası dolu olabilir): "+(err&&err.message||err));}
       referenceCache.clear();renderReferences();
       if(v&&v.tablolar&&!localStorage.getItem("veriTablolar")){try{localStorage.setItem("veriTablolar",JSON.stringify(v.tablolar));}catch(err){}}
-      durum("✅ Yedekten yüklendi: "+eklendi+" formasyon eklendi"+(atlandi?" • "+atlandi+" tanesi zaten vardı (atlandı)":"")+" • toplam "+references.length+".");
+      durum("✅ Yedekten yüklendi: "+eklendi+" formasyon eklendi"+(atlandi?" • "+atlandi+" tanesi zaten vardı":"")+" • 🔄 "+(birlesO?birlesF+" formasyonda "+birlesO+" yeni puan kaydı birleştirildi":"yeni puan kaydı yok (puanlar aynı)")+" • toplam "+references.length+".");
     }catch(err){durum("❌ "+(err&&err.message||err));}
   };
 })();
@@ -1303,7 +1331,8 @@ function renderReferences(){
     const artBtn=document.createElement("button");
     artBtn.style.cssText="flex:1;margin:0;padding:7px 4px;font-size:15px;font-weight:800;background:"+(fs>=KRAL_PUAN?"#92400e":fs>0?"#065f46":fs<0?"#7f1d1d":"#374151");
     artBtn.textContent=(fs<0?"−"+(-fs):"+"+fs)+(fs>=KRAL_PUAN?" 👑":" / "+KRAL_PUAN);
-    const elleKayit=(ref,isr)=>{ref.elleLog=(ref.elleLog||[]);ref.elleLog.push(isr);if(ref.elleLog.length>50)ref.elleLog.shift();};
+    const elleKayit=(ref,isr)=>{const o={id:olayKimlik("E"),k:"elle",s:isr};olayEkle(ref,o); /* s155: sayaç butonda artırıldı, burada yalnız olay */
+      ref.elleLog=(ref.elleLog||[]);ref.elleLog.push(isr+"|"+o.id);if(ref.elleLog.length>50)ref.elleLog.shift();};
     artBtn.onclick=()=>{ref.elleSkor=(ref.elleSkor||0)+1;elleKayit(ref,"+");const y=formSkor(ref);
       if(y>=KRAL_PUAN&&!ref.kral){ref.kral=true;ref.kralTarih=new Date().toISOString();statusEl.textContent="👑 "+ref.name+" +"+y+" → KRAL formasyon oldu!";}
       else statusEl.textContent="✅ "+ref.name+" tuttu → skor "+y;
@@ -1315,6 +1344,7 @@ function renderReferences(){
     const geriBtn=document.createElement("button");
     geriBtn.style.cssText="width:40px;margin:0;padding:7px 2px;font-size:15px;background:#4b5563";geriBtn.textContent="↶";
     geriBtn.onclick=()=>{const L=ref.elleLog||[];let son=L.pop();
+      if(son&&son.includes("|")){const p=son.split("|");son=p[0];olayIptal(ref,p.slice(1).join("|"));} /* s155: geri alınan olay iptal listesine */
       if(son&&son[0]==="A"){son=son.slice(1);const q=ref.sonucSay;if(q&&q.t>0){q.t--;if(son==="+"&&q.d>0)q.d--;}} /* s149: otomatik sonuç geri alınırsa oran da düzelir */
       if(!son)son=(ref.elleSkor||0)>0?"+":null; /* eski kayıtlar: elle +1 vardı ama günlük yoktu */
       if(son==="+"&&(ref.elleSkor||0)>0)ref.elleSkor--;else if(son==="-"&&(ref.eksiSkor||0)>0)ref.eksiSkor--;
@@ -5264,7 +5294,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s154";
+const HZ_SURUM="11Ara-s155";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7206,7 +7236,7 @@ function kirpSor(img){
     if(tv==null&&r.m&&r.m.length>=2){const s2=r.m.slice(-2);tv=yon>0?Math.max(...s2.map(k=>k.h)):Math.min(...s2.map(k=>k.l));}
     let kanal=null;try{kanal=sonKanal(r,iv);}catch(e){}
     takip.push({sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
-    try{if(typeof window.__formasyonTespit==="function")window.__formasyonTespit(r.ad);}catch(_){} /* s149: tespit sayısı */
+    try{if(typeof window.__formasyonTespit==="function")window.__formasyonTespit(r.ad,r.sym+"|"+ar+"|"+t0);}catch(_){} /* s149: tespit sayısı */
     takipKaydet();takipCiz();
   }
   let takipCalisiyor=false;
@@ -7224,7 +7254,7 @@ function kirpSor(img){
           /* 8Ara-s87 (kullanıcı ölçüsü: bulunduğu fiyattan beklenen yöne gitti mi?) — %0,05'ten az fark = ➖ yatay, skora sayılmaz */
           if(Math.abs(x.degisim)<0.05){x.durum="yatay";}
           else{x.durum=dogru?"dogru":"yanlis";
-            const sk=typeof window.__formasyonSkorEkle==="function"?window.__formasyonSkorEkle(x.ad,x.ar,dogru):null;
+            const sk=typeof window.__formasyonSkorEkle==="function"?window.__formasyonSkorEkle(x.ad,x.ar,dogru,x.sym+"|"+x.ar+"|"+x.t0):null;
             if(sk){x.skor=sk.d+"/"+sk.t;}}
           takipKaydet();
         }catch(e){}
@@ -7286,7 +7316,7 @@ function kirpSor(img){
         else if(!x.kanal&&s2.length===2&&ters===2&&(fy-x.fiyat)*x.yon<0){x.durum="elendi2";x.sebep="son 2 tam mum ters, fiyat ters";}
         if(x.durum!=="aday")birinciSil(x);
         /* 11Ara-s148 (kullanıcı: "2 kez formasyon kontrolü yapıyoruz; sonuçta puan alan/almayan sıralamayla tespit edilecek"): 🚫 devam etmedi → −1 */
-        if(x.durum==="elendi2"&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){const ok=window.__formasyonSonuc(x.ad,false);x.skorlandi=ok?"−1":"yok";}
+        if(x.durum==="elendi2"&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){const ok=window.__formasyonSonuc(x.ad,false,x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?"−1":"yok";}
         takipKaydet();takipCiz();
       }catch(e){}}
     for(const x of takip.filter(x=>AKTIF.has(x.durum))){
@@ -7300,12 +7330,12 @@ function kirpSor(img){
         const s2=tam.slice(-2),ters=s2.filter(k=>(k.c>=k.o?1:-1)!==x.yon).length;
         x.anlik=fy;x.degisim=deg*100;x.eniyi=eniyi;x.mumlar=tam.slice(-8).map(k=>k.c>=k.o?1:-1);x.tamN=tam.length;x.son2Ters=ters;x.kontrol=Date.now();
         if(x.yak!=null&&(x.yon>0?eniyi>=x.yak:eniyi<=x.yak)){x.durum="hedef";
-          if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
+          if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
         else if(s2.length===2&&ters===2&&lehte<0)x.durum="bozuldu";
         /* 11Ara-s147 (kullanıcı: "artık taviz yok, sonuç bölümünde ya 0 ya 1"): 🎯 hedef → kütüphane skoru +1, ❌ bozuldu → −1; otomatik, bir kez.
            Kütüphanedeki ↶ ile geri alınabilir (elle günlüğüne yazılır). Kural öncesi bitmiş eski sonuçlara dokunulmaz. */
         if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){
-          const ok=window.__formasyonSonuc(x.ad,x.durum==="hedef");x.skorlandi=ok?(x.durum==="hedef"?"+1":"−1"):"yok";}
+          const ok=window.__formasyonSonuc(x.ad,x.durum==="hedef",x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?(x.durum==="hedef"?"+1":"−1"):"yok";}
         else if(lehte>=0)x.durum="devam";
         else x.durum="zayif";
         takipKaydet();takipCiz();
