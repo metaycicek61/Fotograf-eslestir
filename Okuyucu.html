@@ -5294,7 +5294,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s156";
+const HZ_SURUM="11Ara-s157";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7394,8 +7394,8 @@ function kirpSor(img){
   /* 11Ara-s142 (kullanıcı): canlı grafik "📈 Grafik" düğmesiyle açılır/kapanır; altında aynı formasyonun KÜTÜPHANE görseli.
      Açık olanlar Set'te tutulur (kart yeniden çizilince açık kalır). Kütüphane görseli s95 önbelleğiyle (kutOnizOnb). Yalnız gösterim. */
   const takipGrafikAcik=new Set();
-  function takipGrafikHtml(x,yanSatir){const k=takipCanliAnahtar(x),ac=takipGrafikAcik.has(k),q=String(k).replace(/"/g,"&quot;");
-    return '<div style="margin:4px 0"><button data-tgac="'+q+'" style="display:inline-block;width:auto;margin:0;padding:6px 14px;font-size:14px;font-weight:800;vertical-align:middle;background:'+(ac?'#6d28d9':'#334155')+'">📈 Grafik '+(ac?'▴':'▾')+'</button>'+(yanSatir||'')+'</div>'
+  function takipGrafikHtml(x,yanSatir,altSatir){const k=takipCanliAnahtar(x),ac=takipGrafikAcik.has(k),q=String(k).replace(/"/g,"&quot;");
+    return '<div style="margin:4px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px"><button data-tgac="'+q+'" style="display:inline-block;width:auto;flex:none;margin:0;padding:8px 14px;font-size:15px;font-weight:800;background:'+(ac?'#6d28d9':'#334155')+'">📈 Grafik '+(ac?'▴':'▾')+'</button>'+(yanSatir||'')+'</div>'+(altSatir||'')
       +'<div data-tgkutu="'+q+'" style="display:'+(ac?'block':'none')+'">'
       +'<div class="small" style="color:#cbd5e1;margin:2px 0">'+(BITEN.has(x.durum)?'📒 Son hâli (bitiş '+saat(x.kontrol||x.zaman||x.t0)+')':'🔴 Canlı grafik')+'</div>'
       +'<canvas data-tgrafik="'+q+'" style="width:100%;margin:2px 0 6px;border-radius:8px;background:#fff"></canvas>'
@@ -7490,7 +7490,13 @@ function kirpSor(img){
       return'<div style="padding:6px 8px;margin:4px 0;border-radius:8px;font-size:13px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' •'+siraRozet(x.ad,30)+'<span data-kgit="'+String(x.ad).replace(/"/g,"&quot;")+'" style="color:'+(lo?'#4ade80':'#f87171')+';text-decoration:underline;cursor:pointer">'+x.ad+' '+yk+' 📚</span>'+karneHtml(x.ad,true)
         /* 11Ara-s156 (kullanıcı): giriş → şimdi • 🎯 hedef satırı 📈 Grafik düğmesinin YANINDA ve büyük punto; grafik kutusu altında açılır */
         +(AKTIF.has(x.durum)||x.durum==="aday"||BITEN.has(x.durum)
-          ?(BITEN.has(x.durum)?'':'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div>')+takipGrafikHtml(x,'<span style="font-size:17px;font-weight:700;color:#e5e7eb;vertical-align:middle;margin-left:6px">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>')
+          /* 11Ara-s157 (kullanıcı: "az daha büyük; grafik açılınca kayboluyor; sağda Başlangıç / rakam, Hedef / rakam"): düğmenin sağında iki büyük kutucuk, ayrıntı küçük satırda altta */
+          ?(BITEN.has(x.durum)?'':'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div>')+takipGrafikHtml(x,
+            '<div style="display:flex;gap:14px;align-items:flex-end;margin-left:4px">'
+              +'<div style="line-height:1.1"><div style="font-size:13px;color:#93c5fd;font-weight:700">Başlangıç</div><div style="font-size:21px;font-weight:900;color:#fff">'+fmt(x.fiyat)+'</div></div>'
+              +(x.yak!=null?'<div style="line-height:1.1"><div style="font-size:13px;color:#fbbf24;font-weight:700">🎯 Hedef</div><div style="font-size:21px;font-weight:900;color:#fde047">'+fmt(x.yak)+'</div></div>':'')
+            +'</div>',
+            '<div class="small" style="margin:2px 0 4px">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+fiyatS+(x.yak!=null&&x.anlik!=null&&x.durum!=="hedef"?' • kalan '+yz((x.yak-x.anlik)/x.anlik*100):'')+'</div>')
           :'<br><span class="small">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>')
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' 3 tam mum = sil • ters dışarıda: '+(x.disT||0)+'/3 • '+(x.tamN||0)+'/'+ADAY_BEKLE+' mum</span>':'')
         +(x.durum==="aday"&&!x.kanal&&x.tv!=null?'<br><span class="small" style="color:#c4b5fd;font-weight:700">🧪 Teyit: '+fmt(x.tv)+(x.yon>0?' üstü':' altı')+' TAM mum kapanışı gerek'+(x.tamN!=null?' • '+x.tamN+'/'+ADAY_MAX+' mum':' • en fazla '+ADAY_MAX+' mum')+'</span>':'')
