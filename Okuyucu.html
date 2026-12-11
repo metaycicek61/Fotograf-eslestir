@@ -5294,7 +5294,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s158";
+const HZ_SURUM="11Ara-s159";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7480,7 +7480,10 @@ function kirpSor(img){
   const AYLAR=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
   const gunAnahtar=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
   const tarihS=ms=>{if(!ms)return"";const d=new Date(ms);return gunAnahtar(ms)===gunAnahtar(Date.now())?saat(ms):d.getDate()+" "+AYLAR[d.getMonth()]+" "+saat(ms);};
-  const sureS=ms=>{if(!(ms>0))return"";const dk=Math.round(ms/60000);if(dk<60)return dk+" dk";const sa=Math.floor(dk/60),k=dk%60;return sa+" sa"+(k?" "+k+" dk":"");};
+  const sureS=ms=>{if(!(ms>0))return"";const dk=Math.round(ms/60000);if(dk<60)return dk+" dk";const sa=Math.floor(dk/60),k=dk%60;
+    if(sa>=24){const g=Math.floor(sa/24),s2=sa%24;return g+" gün"+(s2?" "+s2+" sa":"");}return sa+" sa"+(k?" "+k+" dk":"");};
+  /* s159 (kullanıcı: "Devam'daki formasyonda tarih Sonuç gibi görünür değil"): Eşleşme/Devam kartında büyük tarih + takipte geçen süre */
+  const tarihUzun=ms=>{const d=new Date(ms),k=gunAnahtar(ms);return(k===gunAnahtar(Date.now())?"Bugün":k===gunAnahtar(Date.now()-86400000)?"Dün":d.getDate()+" "+["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"][d.getMonth()])+" "+saat(ms);};
   const bitisT=x=>x.bitisT||x.kontrol||x.zaman||x.t0;
   const sonucGunAcik=new Set([gunAnahtar(Date.now())]);
   let takipSekme=null; /* s140: açık bölüm: esl | devam | sonuc */
@@ -7499,7 +7502,7 @@ function kirpSor(img){
     const DUR={izleniyor:["⏳","izleniyor","#9ca3af"],bekliyor:["⏳","izleniyor","#9ca3af"],devam:["✅","Devam ediyor","#4ade80"],zayif:["⏸","Zayıf (formasyona ters)","#fbbf24"],
       hedef:["🎯","Hedefe ulaşıldı","#4ade80"],bozuldu:["❌","Bozuldu (son 2 tam mum ters)","#f87171"],dogru:["✅","(eski) 5 mumda doğru","#9ca3af"],yanlis:["❌","(eski) 5 mumda yanlış","#9ca3af"],yatay:["➖","(eski) yatay","#9ca3af"],aday:["🔭","Formasyon devamı bekleniyor","#c4b5fd"],elendi2:["🚫","Formasyon devam etmedi","#f87171"]};
     const satir=x=>{const yk=x.yon>0?"▲":"▼",d=DUR[x.durum]||DUR.izleniyor;
-      const fiyatS=x.anlik!=null?(' → şimdi '+fmt(x.anlik)+' (<b style="color:'+((x.degisim*x.yon)>=0?'#4ade80':'#f87171')+'">'+yz(x.degisim)+'</b>)'):(x.son!=null?' → '+fmt(x.son)+' ('+yz(x.degisim)+')':'');
+      const fiyatS=x.anlik!=null?(' → '+(x.kontrol?saat(x.kontrol)+' kontrolünde ':'şimdi ')+fmt(x.anlik)+' (<b style="color:'+((x.degisim*x.yon)>=0?'#4ade80':'#f87171')+'">'+yz(x.degisim)+'</b>)'):(x.son!=null?' → '+fmt(x.son)+' ('+yz(x.degisim)+')':'');
       const hedefS=x.yak!=null?(' • 🎯 '+fmt(x.yak)+(x.anlik!=null&&x.durum!=="hedef"?' (kalan '+yz((x.yak-x.anlik)/x.anlik*100)+')':'')):'';
       const mumS=x.mumlar&&x.mumlar.length?'<br><span class="small">🕯️ '+x.tamN+' tam mum: '+x.mumlar.map(v=>v>0?"🟢":"🔴").join("")+(x.son2Ters!=null?' • son 2: '+(2-x.son2Ters)+'/2 yönünde':'')+(x.eniyi!=null?' • en iyi '+fmt(x.eniyi):'')+'</span>':'';
       /* 10Ara-s122 (kullanıcı): LO satırı yeşil, SH satırı kırmızı (yalnız renk); sonda 🗑 Takipten çık */
@@ -7513,7 +7516,8 @@ function kirpSor(img){
               +'<div style="line-height:1.1"><div style="font-size:13px;color:#93c5fd;font-weight:700">Başlangıç</div><div style="font-size:21px;font-weight:900;color:#fff">'+fmt(x.fiyat)+'</div></div>'
               +(x.yak!=null?'<div style="line-height:1.1"><div style="font-size:13px;color:#fbbf24;font-weight:700">🎯 Hedef</div><div style="font-size:21px;font-weight:900;color:#fde047">'+fmt(x.yak)+'</div></div>':'')
             +'</div>',
-            '<div class="small" style="margin:2px 0 4px">'+(x.canliT?tarihS(x.canliT)+' canlı':tarihS(x.t0))+fiyatS+(x.yak!=null&&x.anlik!=null&&x.durum!=="hedef"?' • kalan '+yz((x.yak-x.anlik)/x.anlik*100):'')+'</div>')
+            (BITEN.has(x.durum)?'':'<div style="margin:4px 0 2px;font-size:15px;font-weight:800;color:#e5e7eb">📅 '+tarihUzun(x.zaman||x.t0)+'\'da eşleşti • ⏱ '+(sureS(Date.now()-(x.zaman||x.t0))||'az önce')+(sureS(Date.now()-(x.zaman||x.t0))?'dır takipte':'')+'</div>')
+            +'<div class="small" style="margin:2px 0 4px">'+(x.canliT?tarihS(x.canliT)+' canlı':tarihS(x.t0))+fiyatS+(x.yak!=null&&x.anlik!=null&&x.durum!=="hedef"?' • kalan '+yz((x.yak-x.anlik)/x.anlik*100):'')+'</div>')
           :'<br><span class="small">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>')
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' 3 tam mum = sil • ters dışarıda: '+(x.disT||0)+'/3 • '+(x.tamN||0)+'/'+ADAY_BEKLE+' mum</span>':'')
         +(x.durum==="aday"&&!x.kanal&&x.tv!=null?'<br><span class="small" style="color:#c4b5fd;font-weight:700">🧪 Teyit: '+fmt(x.tv)+(x.yon>0?' üstü':' altı')+' TAM mum kapanışı gerek'+(x.tamN!=null?' • '+x.tamN+'/'+ADAY_MAX+' mum':' • en fazla '+ADAY_MAX+' mum')+'</span>':'')
