@@ -5250,7 +5250,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s147";
+const HZ_SURUM="11Ara-s148";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -7248,6 +7248,8 @@ function kirpSor(img){
         else if(!x.kanal&&tam.length>=ADAY_MAX){x.durum="elendi2";x.sebep=ADAY_MAX+" tam mumda teyit gelmedi";}
         else if(!x.kanal&&s2.length===2&&ters===2&&(fy-x.fiyat)*x.yon<0){x.durum="elendi2";x.sebep="son 2 tam mum ters, fiyat ters";}
         if(x.durum!=="aday")birinciSil(x);
+        /* 11Ara-s148 (kullanıcı: "2 kez formasyon kontrolü yapıyoruz; sonuçta puan alan/almayan sıralamayla tespit edilecek"): 🚫 devam etmedi → −1 */
+        if(x.durum==="elendi2"&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){const ok=window.__formasyonSonuc(x.ad,false);x.skorlandi=ok?"−1":"yok";}
         takipKaydet();takipCiz();
       }catch(e){}}
     for(const x of takip.filter(x=>AKTIF.has(x.durum))){
@@ -7418,7 +7420,7 @@ function kirpSor(img){
       +'</div><div data-bolum="sonuc"><div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#1f2937;font-weight:800;font-size:16px;color:#e5e7eb">📒 3. Takip • sonuçlar ('+takip.filter(x=>BITEN.has(x.durum)).length+(takip.filter(x=>BITEN.has(x.durum)).length>15?' • son 15 gösteriliyor':'')+')</div>'
       +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 1. eşleşmede kanal dışına çıkıp silinenler: '+adaySilinen.slice(0,8).map(k=>k.coin+' ('+saat(k.t)+')').join(" • ")+'</div>':'')
       +(bit.length?bit.map(satir).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Sonuçları temizle</button>':'<div class="small" style="color:#9ca3af">Henüz sonuç yok. 🎯 hedefe ulaşan, ❌ bozulan ve devam etmeyen formasyonlar burada toplanır.</div>')
-      +'</div><div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve fiyat ters • 🎯 yaklaşan bitiş görüldü. 🎯 hedef = kütüphane skoru +1, ❌ bozuldu = −1 (otomatik, bir kez; kütüphanede ↶ ile geri alınır).</div>';
+      +'</div><div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve fiyat ters • 🎯 yaklaşan bitiş görüldü. 🎯 hedef = kütüphane skoru +1, ❌ bozuldu ve 🚫 devam etmedi = −1 (otomatik, bir kez; kütüphanede ↶ ile geri alınır).</div>';
     $("takipIcerik").querySelectorAll("[data-bolum]").forEach(e=>{e.style.display=e.dataset.bolum===takipSekme?"block":"none";});
     const b=$("devamBtn");if(b)b.onclick=()=>devamKontrol();
     /* 10Ara-s118 (kullanıcı: "kütüphanede aramak zor"): formasyon adına dokun → kütüphane açılır, o karta kaydırılır, vurgulanır */
