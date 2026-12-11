@@ -5264,7 +5264,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s152";
+const HZ_SURUM="11Ara-s153";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6963,6 +6963,16 @@ function kirpSor(img){
     if(!canli.size&&canliSaat){clearInterval(canliSaat);canliSaat=null;}
     canliCiz();}
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")canli.forEach(st=>{if(st.istenen)canliBaglan(st);});});
+  /* 11Ara-s153 (kullanıcı: "yazı çok, gözden kaçar; formasyonun yanında sıralama numarası yuvarlak dairede, polis ışığı gibi yanıp sönsün"):
+     formasyon adının yanında yuvarlak sıra rozeti. İlk 3 + artı puan = kırmızı/mavi polis ışığı (saniyede ~1 değişim, göz yormaz);
+     artı = yeşil, puansız = gri, eksi = kırmızı (sabit). */
+  (function(){if(document.getElementById("siraCss"))return;const st=document.createElement("style");st.id="siraCss";
+    st.textContent="@keyframes polisIsik{0%,45%{background:#dc2626;box-shadow:0 0 14px 5px #ef4444}50%,95%{background:#1d4ed8;box-shadow:0 0 14px 5px #3b82f6}}"
+      +".siraRozet{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:900;color:#fff;vertical-align:middle;margin:0 6px;border:2px solid #fff;flex:none}"
+      +".siraPolis{animation:polisIsik 1.2s infinite}";document.head.appendChild(st);})();
+  function siraRozet(ad,boy){const K=typeof window.__formasyonKarne==="function"?window.__formasyonKarne(ad):null;if(!K)return"";
+    const ust=K.net>0&&K.sira<=3,b=boy||34,bg=K.net>0?"#15803d":K.net<0?"#b91c1c":"#4b5563";
+    return'<span class="siraRozet'+(ust?' siraPolis':'')+'" title="Kütüphanede '+K.sira+'. sıra" style="width:'+b+'px;height:'+b+'px;font-size:'+Math.round(b*.5)+'px;background:'+bg+'">'+K.sira+'</span>';}
   function karneHtml(ad,kucuk){ /* s152: formasyonun kütüphane karnesi — eşleşme anında göze çarpsın */
     const K=typeof window.__formasyonKarne==="function"?window.__formasyonKarne(ad):null;if(!K)return"";
     const ust=K.net>0&&K.sira<=3,iyi=K.net>0,kotu=K.net<0;
@@ -6979,7 +6989,7 @@ function kirpSor(img){
     ilk.forEach((r,i)=>{const y=yonu(r.ad),rk=y==="LO"?"#4ade80":y==="SH"?"#f87171":"#e5e7eb";
       const anahtar=k+'|'+r.coin+'|'+r.ad,acikK=ktKutAcik.has(anahtar);
       h+='<div style="padding:8px;border-radius:10px;background:#111827;margin-bottom:8px;border-left:5px solid '+rk+'">'
-        +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+' <span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+((typeof window.__kutuphaneKral==="function"&&window.__kutuphaneKral(r.ad,r.bas&&r.bas.ar))?'👑 ':'')+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
+        +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+siraRozet(r.ad,38)+'<span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+((typeof window.__kutuphaneKral==="function"&&window.__kutuphaneKral(r.ad,r.bas&&r.bas.ar))?'👑 ':'')+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
         +karneHtml(r.ad)
         +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>'
         +(r.k20.dzN?'<div class="small" style="font-weight:800;color:'+(r.k20.dizilim>=.8?'#4ade80':r.k20.dizilim>=.6?'#fbbf24':'#f87171')+'">🧩 dizilim %'+pctS(r.k20.dizilim)+' ('+r.k20.dzU+'/'+r.k20.dzN+' mum, sapma ≤%15)</div>':'')
@@ -7446,7 +7456,7 @@ function kirpSor(img){
       const mumS=x.mumlar&&x.mumlar.length?'<br><span class="small">🕯️ '+x.tamN+' tam mum: '+x.mumlar.map(v=>v>0?"🟢":"🔴").join("")+(x.son2Ters!=null?' • son 2: '+(2-x.son2Ters)+'/2 yönünde':'')+(x.eniyi!=null?' • en iyi '+fmt(x.eniyi):'')+'</span>':'';
       /* 10Ara-s122 (kullanıcı): LO satırı yeşil, SH satırı kırmızı (yalnız renk); sonda 🗑 Takipten çık */
       const lo=x.yon>0,ri=Math.max(0,takip.indexOf(x));
-      return'<div style="padding:6px 8px;margin:4px 0;border-radius:8px;font-size:13px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' • <span data-kgit="'+String(x.ad).replace(/"/g,"&quot;")+'" style="color:'+(lo?'#4ade80':'#f87171')+';text-decoration:underline;cursor:pointer">'+x.ad+' '+yk+' 📚</span>'+karneHtml(x.ad,true)
+      return'<div style="padding:6px 8px;margin:4px 0;border-radius:8px;font-size:13px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' •'+siraRozet(x.ad,30)+'<span data-kgit="'+String(x.ad).replace(/"/g,"&quot;")+'" style="color:'+(lo?'#4ade80':'#f87171')+';text-decoration:underline;cursor:pointer">'+x.ad+' '+yk+' 📚</span>'+karneHtml(x.ad,true)
         +(AKTIF.has(x.durum)||x.durum==="aday"?'<div data-tcanli="'+takipCanliAnahtar(x)+'"></div>'+takipGrafikHtml(x):BITEN.has(x.durum)?'<br>'+takipGrafikHtml(x)+'':'<br>')
         +'<span class="small">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>'
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' 3 tam mum = sil • ters dışarıda: '+(x.disT||0)+'/3 • '+(x.tamN||0)+'/'+ADAY_BEKLE+' mum</span>':'')
