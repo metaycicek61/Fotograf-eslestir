@@ -278,9 +278,9 @@ button,.fileButton{
   font-size:12px;
 }
 
-#refs{
+#refs{ /* 11Ara-s146 (kullanıcı: "ekran çok karmaşık, yan yana değil alt alta"): tek sütun */
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:minmax(0,1fr);
   gap:10px;
 }
 
@@ -291,9 +291,10 @@ button,.fileButton{
   overflow:hidden;
 }
 
+.ref canvas{max-height:230px;object-fit:contain;background:#fff} /* s146: tek sütunda çok uzamasın */
 .ref img{
   width:100%;
-  height:105px;
+  height:170px;
   display:block;
   object-fit:contain;
   background:#fff;
@@ -5241,7 +5242,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s145";
+const HZ_SURUM="11Ara-s146";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
