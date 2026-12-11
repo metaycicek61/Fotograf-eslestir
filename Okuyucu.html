@@ -1010,10 +1010,13 @@ window.__formasyonSkorDuzelt=(ad,aralik,dt,dd,dp)=>{
 window.__formasyonSonuc=(ad,basari)=>{ /* s147: Sonuç → net skor +1 / −1 (↶ ile geri alınabilir) */
   const r=references.find(x=>x.name===ad);if(!r)return false;
   if(basari)r.elleSkor=(r.elleSkor||0)+1;else r.eksiSkor=(r.eksiSkor||0)+1;
-  r.elleLog=r.elleLog||[];r.elleLog.push(basari?"+":"-");if(r.elleLog.length>50)r.elleLog.shift();
+  r.sonucSay=r.sonucSay||{t:0,d:0};r.sonucSay.t++;if(basari)r.sonucSay.d++; /* s149: başarı oranı için */
+  r.elleLog=r.elleLog||[];r.elleLog.push(basari?"A+":"A-");if(r.elleLog.length>50)r.elleLog.shift();
   if(basari&&formSkor(r)>=KRAL_PUAN&&!r.kral){r.kral=true;r.kralTarih=new Date().toISOString();}
   try{saveReferences();}catch(e){}renderReferences();return true;
 };
+/* 11Ara-s149 (kullanıcı: "karta tespit oranı; çok tespit edilmiş ama puan alamamış = zayıf formasyon"): her yeni takip kaydı = 1 tespit */
+window.__formasyonTespit=ad=>{const r=references.find(x=>x.name===ad);if(!r)return;r.tespit=(r.tespit||0)+1;try{saveReferences();}catch(e){}};
 window.__formasyonPuanEkle=(ad,aralik)=>{
   const r=references.find(x=>x.name===ad);if(!r)return null;
   r.puan=r.puan||{};r.puan[aralik]=(r.puan[aralik]||0)+1;let yeniKral=false;
@@ -1308,6 +1311,7 @@ function renderReferences(){
     const geriBtn=document.createElement("button");
     geriBtn.style.cssText="width:40px;margin:0;padding:7px 2px;font-size:15px;background:#4b5563";geriBtn.textContent="↶";
     geriBtn.onclick=()=>{const L=ref.elleLog||[];let son=L.pop();
+      if(son&&son[0]==="A"){son=son.slice(1);const q=ref.sonucSay;if(q&&q.t>0){q.t--;if(son==="+"&&q.d>0)q.d--;}} /* s149: otomatik sonuç geri alınırsa oran da düzelir */
       if(!son)son=(ref.elleSkor||0)>0?"+":null; /* eski kayıtlar: elle +1 vardı ama günlük yoktu */
       if(son==="+"&&(ref.elleSkor||0)>0)ref.elleSkor--;else if(son==="-"&&(ref.eksiSkor||0)>0)ref.eksiSkor--;
       else{statusEl.textContent="Geri alınacak elle işlem yok.";return;}
@@ -1315,6 +1319,12 @@ function renderReferences(){
     const tt=formTuttu(ref),tm=ref.eksiSkor||0;
     if(tt||tm){const ozet=document.createElement("div");ozet.className="small";ozet.style.cssText="margin-top:2px;font-weight:700;color:"+(fs<0?"#fca5a5":"#86efac");
       ozet.textContent="✅ "+tt+" tuttu • ❌ "+tm+" tutmadı";skorSat.__ozet=ozet;}
+    /* s149: 📊 tespit / sonuç / başarı oranı (yalnız s149'dan sonraki otomatik sonuçlar) */
+    {const q=ref.sonucSay||{t:0,d:0},te=ref.tespit||0;
+     if(q.t||te){const o=document.createElement("div");o.className="small";const yuzde=q.t?Math.round(q.d/q.t*100):null;
+       o.style.cssText="margin-top:2px;font-weight:700;color:"+(yuzde==null?"#cbd5e1":yuzde>=60?"#86efac":yuzde>=40?"#fde68a":"#fca5a5");
+       o.textContent="📊 "+te+" tespit • "+q.t+" sonuç"+(yuzde!=null?" • başarı %"+yuzde+" (✅"+q.d+" ❌"+(q.t-q.d)+")":" • henüz sonuç yok");
+       skorSat.__oran=o;}}
     skorSat.appendChild(artBtn);skorSat.appendChild(eksBtn);skorSat.appendChild(geriBtn);
 
     const del=document.createElement("button");
@@ -1360,7 +1370,7 @@ function renderReferences(){
 
     box.appendChild(img);
     box.appendChild(name);
-    box.appendChild(skorEl);box.appendChild(skorSat);if(skorSat.__ozet)box.appendChild(skorSat.__ozet);
+    box.appendChild(skorEl);box.appendChild(skorSat);if(skorSat.__ozet)box.appendChild(skorSat.__ozet);if(skorSat.__oran)box.appendChild(skorSat.__oran);
     box.appendChild(kralBtn);
     box.appendChild(del);
     box.appendChild(onay);
@@ -5250,7 +5260,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="11Ara-s148";
+const HZ_SURUM="11Ara-s149";
 function hzImageToScan(img){
   /* kütüphane için SOL taraf önemli: çerçeve yerine görselin KENDİ oranı
      (grafik + buildStill payları) kullanılır → grafik okuma alanını tam
@@ -7170,6 +7180,7 @@ function kirpSor(img){
     if(tv==null&&r.m&&r.m.length>=2){const s2=r.m.slice(-2);tv=yon>0?Math.max(...s2.map(k=>k.h)):Math.min(...s2.map(k=>k.l));}
     let kanal=null;try{kanal=sonKanal(r,iv);}catch(e){}
     takip.push({sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
+    try{if(typeof window.__formasyonTespit==="function")window.__formasyonTespit(r.ad);}catch(_){} /* s149: tespit sayısı */
     takipKaydet();takipCiz();
   }
   let takipCalisiyor=false;
