@@ -5298,7 +5298,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="12Ara-s178";
+const HZ_SURUM="12Ara-s179";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7458,7 +7458,24 @@ function kirpSor(img){
       let bi=-1;m.forEach((k,i)=>{if(k.t<=bT)bi=i;});
       if(bi>=0){const cx=bi*g.adim+g.adim/2;c.strokeStyle="#6b7280";c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(cx,g.ust);c.lineTo(cx,g.ust+g.yuk);c.stroke();c.setLineDash([]);}};
     miniVeri.set(cv,m);miniEk.set(cv,{ek,ust});cv.style.touchAction="manipulation";
-    ust(ciz(m,cv,cv.dataset.buyuk==="1"?MINI_BUYUK:MINI_H,ek));}
+    ust(ciz(m,cv,cv.dataset.buyuk==="1"?MINI_BUYUK:MINI_H,ek));
+    try{takipBtc(x,m.filter(k=>!st.acik||k.t!==st.acik.t),cv.parentElement&&cv.parentElement.querySelector("[data-tbtc]"));}catch(_){}}
+  /* 12Ara-s179 (kullanıcı: "grafik açılınca BTC ne yönde gösteriyordu, kaldırılmış"): BTC grafiği önceden yalnız tarama kartının
+     kütüphane karşılaştırma kutusundaydı (s107/s124, duruyor). Şimdi Takip kartlarının 📈 Grafik kutusuna da eklendi: aynı aralık, aynı
+     zaman penceresi, yalnız KAPANMIŞ mumlar; 'BTC son 2 mum … LO/SH ile aynı yön / ters • coine özgü • benzerlik %' (s107 hesabı). */
+  function takipBtc(x,m,yer){
+    if(!yer)return;const tam=m.filter(k=>!k.kapanis||Date.now()>k.kapanis);if(tam.length<8)return;
+    const sonT=tam[tam.length-1].t;if(yer.__sonT===sonT)return;yer.__sonT=sonT;
+    const ar=x.ar||"15m",iv=arDk(ar),n=Math.min(150,tam.length);
+    yer.innerHTML='<div class="small" style="font-weight:800;color:#fde68a">₿ BTC yükleniyor…</div>';
+    btcGetir(ar,iv,sonT,n).then(b0=>{const b=(b0||[]).filter(k=>k.t<=sonT).slice(-n);if(b.length<8){yer.innerHTML='<div class="small">BTC verisi yetersiz.</div>';return;}
+      const K=btcKiyas({ad:x.ad,m:tam},b);
+      yer.innerHTML='<div class="small" style="color:#cbd5e1;margin:2px 0">₿ BTC (aynı aralık, aynı zaman)</div>'
+        +'<div style="font-size:14px;font-weight:800;color:'+K.renk+'">₿ '+K.ik+' '+K.yazi+'</div>'
+        +'<canvas style="width:100%;margin-top:2px;border-radius:8px;background:#fff"></canvas>'
+        +'<div class="small" style="color:#9ca3af">₿ '+tarihS(b[0].t)+'–'+tarihS(b[b.length-1].t)+' • '+K.detay+'</div>';
+      ciz(b,yer.querySelector("canvas"),110);
+    }).catch(()=>{yer.__sonT=null;yer.innerHTML='<div class="small" style="color:#f87171">BTC grafiği alınamadı.</div>';});}
   /* 11Ara-s142 (kullanıcı): canlı grafik "📈 Grafik" düğmesiyle açılır/kapanır; altında aynı formasyonun KÜTÜPHANE görseli.
      Açık olanlar Set'te tutulur (kart yeniden çizilince açık kalır). Kütüphane görseli s95 önbelleğiyle (kutOnizOnb). Yalnız gösterim. */
   const takipGrafikAcik=new Set();
@@ -7467,6 +7484,7 @@ function kirpSor(img){
       +'<div data-tgkutu="'+q+'" style="display:'+(ac?'block':'none')+'">'
       +'<div class="small" style="color:#cbd5e1;margin:2px 0">'+(BITEN.has(x.durum)?'📒 Son hâli (bitiş '+saat(x.kontrol||x.zaman||x.t0)+')':'🔴 Canlı grafik')+'</div>'
       +'<canvas data-tgrafik="'+q+'" style="width:100%;margin:2px 0 6px;border-radius:8px;background:#fff"></canvas>'
+      +'<div data-tbtc="'+q+'" style="margin:0 0 6px"></div>' /* s179: BTC aynı aralıkta */
       +'<div class="small" style="color:#cbd5e1;margin:2px 0">📚 Kütüphanedeki formasyon: '+x.ad+'</div>'
       +'<div data-tkut="'+q+'" data-ad="'+String(x.ad).replace(/"/g,"&quot;")+'" style="background:#fff;border-radius:8px;overflow:hidden;margin-bottom:4px"></div></div>';}
   function takipKutDoldur(yer){
