@@ -5294,7 +5294,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="12Ara-s162";
+const HZ_SURUM="12Ara-s163";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7293,8 +7293,12 @@ function kirpSor(img){
   let adaySilinen=[];try{adaySilinen=JSON.parse(localStorage.getItem("adaySilinen")||"[]");}catch(_){adaySilinen=[];}
   let devamCalisiyor=false;
   async function devamKontrol(){
-    if(devamCalisiyor)return;devamCalisiyor=true;takipCiz();
-    try{for(const x of takip.filter(x=>x.durum==="aday")){
+    if(devamCalisiyor)return;devamCalisiyor=true;
+    /* 12Ara-s163 (kullanıcı: "neyi kontrol ediyor, neden bitmiyor"): ilerleme göstergesi — 'Eşleşme 23/89 (sıkı tarama) • Devam 0/11' */
+    const adyL=takip.filter(x=>x.durum==="aday"),aktL=takip.filter(x=>AKTIF.has(x.durum));
+    devamIl={a:0,aN:adyL.length,d:0,dN:aktL.length,coin:""};takipCiz();
+    const ilCiz=()=>{const b=$("devamBtn");if(b)b.textContent=devamIlMetin();};
+    try{for(const x of adyL){if(x.durum!=="aday")continue;devamIl.a++;devamIl.coin=x.coin;ilCiz();
       try{const yol="klines?symbol="+x.sym+"&interval="+x.ar+"&startTime="+x.t0+"&limit=200";
         const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);
         if(!Array.isArray(veri)||!veri.length)continue;
@@ -7337,7 +7341,9 @@ function kirpSor(img){
            formasyonun başarısızlığı değil, süzgecin işi. 🚫 devam etmedi PUAN ALMAZ. Puan yalnız Devam'daki sonuçtan: 🎯 +1, ❌ −1. */
         takipKaydet();takipCiz();
       }catch(e){}}
-    for(const x of takip.filter(x=>AKTIF.has(x.durum))){
+    const aktL2=takip.filter(x=>AKTIF.has(x.durum));devamIl.faz=2;devamIl.dN=aktL2.length;
+    for(const x of aktL2){
+      devamIl.d++;devamIl.coin=x.coin;ilCiz();
       try{const yol="klines?symbol="+x.sym+"&interval="+x.ar+"&startTime="+x.t0+"&limit=200";
         const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);
         if(!Array.isArray(veri)||!veri.length)continue;
@@ -7358,7 +7364,7 @@ function kirpSor(img){
         else x.durum="zayif";
         takipKaydet();takipCiz();
       }catch(e){}}
-    }finally{devamCalisiyor=false;takipCiz();}
+    }finally{devamCalisiyor=false;devamIl=null;takipCiz();}
   }
   /* 10Ara-s111 (kullanıcı): İzlenenler'e canlı fiyat — yalnız Takip bölümü açıkken; karar vermez (değerlendirme 🔁 ile) */
   function takipCanliAnahtar(x){return "T|"+(x.fut?"F:":"S:")+x.sym+"|"+x.ar+"|"+x.t0;}
@@ -7502,6 +7508,8 @@ function kirpSor(img){
   const tarihUzun=ms=>{const d=new Date(ms),k=gunAnahtar(ms);return(k===gunAnahtar(Date.now())?"Bugün":k===gunAnahtar(Date.now()-86400000)?"Dün":d.getDate()+" "+["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"][d.getMonth()])+" "+saat(ms);};
   const bitisT=x=>x.bitisT||x.kontrol||x.zaman||x.t0;
   const sonucGunAcik=new Set([gunAnahtar(Date.now())]);
+  let devamIl=null;
+  const devamIlMetin=()=>devamIl?('⏳ '+(devamIl.faz===2?'Devam '+devamIl.d+'/'+devamIl.dN:'Eşleşme '+devamIl.a+'/'+devamIl.aN+' (sıkı tarama)')+(devamIl.coin?' • '+devamIl.coin:'')):'⏳ Kontrol ediliyor…';
   let takipSekme=null; /* s140: açık bölüm: esl | devam | sonuc */
   function takipCiz(){
     const yeniUst=(a,b)=>(b.zaman||b.t0)-(a.zaman||a.t0); /* s158: en yeni üstte */
@@ -7543,7 +7551,7 @@ function kirpSor(img){
           +(BITEN.has(x.durum)&&(x.zaman||x.t0)?'<br><span style="font-size:15px;font-weight:800;color:#e5e7eb">⏱ Bitiş süresi: '+sureS(bitisT(x)-(x.zaman||x.t0))+'</span> <span class="small" style="color:#6b7280">(ilk eşleşme '+tarihS(x.zaman||x.t0)+' → '+tarihS(bitisT(x))+')</span>'
             :(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':''))+mumS
         +'<div style="text-align:right;margin-top:4px"><button data-tsil="'+ri+'" style="display:inline-block;width:auto;margin:0;padding:6px 12px;font-size:13px;background:#7f1d1d">🗑 Takipten çık</button></div></div>';};
-    $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?'⏳ Kontrol ediliyor…':'🔁 Devamı kontrol et ('+(ady.length+akt.length)+')')+'</button>'
+    $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?devamIlMetin():'🔁 Devamı kontrol et ('+(ady.length+akt.length)+')')+'</button>'
       +'<div data-bolum="esl"><div style="margin:8px 0 2px;padding:6px 8px;border-radius:8px;background:#1e1b4b;font-weight:800;font-size:16px;color:#c7d2fe">🔭 1. Eşleşme • ilk bulunanlar ('+ady.length+')</div>'
       +(ady.length?'<div class="small" style="color:#9ca3af;margin-bottom:2px">Taramada uyan coin önce burada bekler. Her yeni mumda yeniden taranır (ters formasyon çıkarsa elenir). Formasyonun son kanalı (%20 paylı) ileri uzatılır: en fazla '+ADAY_BEKLE+' tam mum beklenir; kanalın ters tarafında '+ADAY_DIS+' tam mum kapanırsa otomatik silinir, kanal içinde kalır ya da formasyon yönünde kırarsa İzlenenler\'e geçer. 🔁 ile (AI modunda kendiliğinden) kontrol edilir.</div>'+ady.slice().reverse().map(satir).join(""):'')
       +(ady.length?'':'<div class="small" style="color:#9ca3af">Şu an bekleyen yok. Taramada uyan her coin önce buraya düşer; formasyonun son kanalı (%20 pay) ile en fazla '+ADAY_BEKLE+' mum izlenir.</div>')
