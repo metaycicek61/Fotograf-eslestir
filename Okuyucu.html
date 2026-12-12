@@ -5298,7 +5298,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="12Ara-s169";
+const HZ_SURUM="12Ara-s170";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7555,8 +7555,8 @@ function kirpSor(img){
         g={k,ad:(k===bug?"Bugün, ":k===dun?"Dün, ":"")+d.getDate()+" "+["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"][d.getMonth()],L:[]};gunGruplari.push(g);}g.L.push(x);});
     /* 10Ara-s132 (kullanıcı): üç başlık — 🔭 1. Eşleşme (ilk bulunanlar) • 🧪 2. Formasyon devam (devam eden) • 📒 3. Takip (sonuçlar) */
     {const say={esl:ady.length,devam:akt.length,sonuc:takip.filter(x=>BITEN.has(x.durum)).length};
-     const onN=ady.filter(x=>x.sikiOk).length; /* s166: Eşleşme düğmesinde 🔒 onaylı sayısı */
-     document.querySelectorAll("[data-tsay]").forEach(e=>{e.textContent=say[e.dataset.tsay]+(e.dataset.tsay==="esl"&&onN?" (🔒"+onN+")":"")+(takipSekme===e.dataset.tsay?" ▴":" ▾");});
+     const onN=ady.filter(x=>x.sikiOk).length,ynN=ady.filter(x=>!x.sikiOk&&!(x.r2N>0)).length; /* s166/s170 */
+     document.querySelectorAll("[data-tsay]").forEach(e=>{e.textContent=say[e.dataset.tsay]+(e.dataset.tsay==="esl"&&(onN||ynN)?" ("+[onN?"🔒"+onN:"",ynN?"🆕"+ynN:""].filter(Boolean).join(" ")+")":"")+(takipSekme===e.dataset.tsay?" ▴":" ▾");});
      document.querySelectorAll("[data-tsekme]").forEach(b=>{b.style.outline=takipSekme===b.dataset.tsekme?"3px solid #fff":"none";});} /* s136: sayılar oran sanılmasın */
     const yz=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",",")+"%";
     const DUR={izleniyor:["⏳","izleniyor","#9ca3af"],bekliyor:["⏳","izleniyor","#9ca3af"],devam:["✅","Devam ediyor","#4ade80"],zayif:["⏸","Zayıf (formasyona ters)","#fbbf24"],
@@ -7588,13 +7588,16 @@ function kirpSor(img){
           +(BITEN.has(x.durum)&&(x.zaman||x.t0)?'<br><span style="font-size:15px;font-weight:800;color:#e5e7eb">⏱ Bitiş süresi: '+sureS(bitisT(x)-(x.zaman||x.t0))+'</span> <span class="small" style="color:#6b7280">(ilk eşleşme '+tarihS(x.zaman||x.t0)+' → '+tarihS(bitisT(x))+')</span>'
             :(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':''))+mumS
         +'<div style="text-align:right;margin-top:4px"><button data-tsil="'+ri+'" style="display:inline-block;width:auto;margin:0;padding:6px 12px;font-size:13px;background:#7f1d1d">🗑 Takipten çık</button></div></div>';};
-    $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?devamIlMetin():'🔁 Devamı kontrol et ('+(ady.length+akt.length)+')')+'</button>'
+    $("takipIcerik").innerHTML='<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?devamIlMetin():'🔁 Kontrol et (Eşleşme '+ady.length+' + Devam '+akt.length+')')+'</button>'
       +'<div data-bolum="esl"><div style="margin:8px 0 2px;padding:6px 8px;border-radius:8px;background:#1e1b4b;font-weight:800;font-size:16px;color:#c7d2fe">🔭 1. Eşleşme • ilk bulunanlar ('+ady.length+')</div>'
       +(ady.length?'<div class="small" style="color:#9ca3af;margin-bottom:2px">Taramada (ilk kuralla) uyan coin önce burada bekler. Her yeni mumda SIKI modda yeniden taranır. Sıkı onay + kanal kırılımı / teyit kapanışı (en fazla '+ADAY_BEKLE+' tam mum) gelince Devam\'a geçer; kanalın ters tarafında '+ADAY_DIS+' tam mum kapanırsa silinir. 🔁 ile (AI modunda kendiliğinden) kontrol edilir.</div>'
         /* 12Ara-s166 (kullanıcı: "sıkı moda geçişte bekleme alanı"): Eşleşme iki gruba ayrılır — 🔒 sıkı onaylı (teyit bekliyor) üstte, ⏳ sıkı doğrulama bekleyenler altta */
-        +(()=>{const L=ady.slice().reverse(),on=L.filter(x=>x.sikiOk),bk=L.filter(x=>!x.sikiOk);
+        /* 12Ara-s170 (kullanıcı: "yeni bulunanlar, sıkı moda gönderilecekler ve sıkı moddakiler ayrı başlık altında"): üç grup —
+           🔒 sıkı onaylı (teyit bekliyor) • 🔍 sıkı taramada (taranmış, henüz onay yok) • 🆕 yeni bulunanlar (sıkı tarama sırası bekliyor) */
+        +(()=>{const L=ady.slice().reverse(),on=L.filter(x=>x.sikiOk),bk=L.filter(x=>!x.sikiOk&&(x.r2N||0)>0),yn=L.filter(x=>!x.sikiOk&&!(x.r2N>0));
           return(on.length?'<div style="margin:8px 0 2px;padding:6px 10px;border-radius:8px;background:#713f12;font-weight:800;font-size:15px;color:#fde68a">🔒 Sıkı onaylı • teyit bekleniyor ('+on.length+')</div><div class="small" style="color:#fcd34d;margin-bottom:2px">Sıkı mod şekli onayladı; kanal kırılımı / teyit kapanışı gelince Devam\'a geçer.</div>'+on.map(satir).join(""):'')
-            +(bk.length?'<div style="margin:10px 0 2px;padding:6px 10px;border-radius:8px;background:#1e293b;font-weight:800;font-size:15px;color:#cbd5e1">⏳ Sıkı doğrulama bekleniyor ('+bk.length+')</div><div class="small" style="color:#94a3b8;margin-bottom:2px">Her yeni mumda sıkı modda yeniden taranır; onaylanmazsa elenir (puan almaz).</div>'+bk.map(satir).join(""):'');})():'')
+            +(bk.length?'<div style="margin:10px 0 2px;padding:6px 10px;border-radius:8px;background:#1e3a5f;font-weight:800;font-size:15px;color:#bfdbfe">🔍 Sıkı taramada • onay bekleniyor ('+bk.length+')</div><div class="small" style="color:#93c5fd;margin-bottom:2px">Sıkı modda en az bir kez tarandı, henüz onaylanmadı. Her yeni mumda tekrar taranır; onaylanmazsa elenir (puan almaz).</div>'+bk.map(satir).join(""):'')
+            +(yn.length?'<div style="margin:10px 0 2px;padding:6px 10px;border-radius:8px;background:#1e293b;font-weight:800;font-size:15px;color:#cbd5e1">🆕 Yeni bulunanlar • sıkı tarama sırası ('+yn.length+')</div><div class="small" style="color:#94a3b8;margin-bottom:2px">Taramada ilk kuralla bulundu. Bir sonraki mumda (ya da 🔁 ile) sıkı moda gönderilir.</div>'+yn.map(satir).join(""):'');})():'')
       +(ady.length?'':'<div class="small" style="color:#9ca3af">Şu an bekleyen yok. Taramada uyan her coin önce buraya düşer; formasyonun son kanalı (%20 pay) ile en fazla '+ADAY_BEKLE+' mum izlenir.</div>')
       +'</div><div data-bolum="devam"><div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#052e16;font-weight:800;font-size:16px;color:#bbf7d0">🧪 2. Formasyon devam • devam eden formasyonlar ('+akt.length+')</div>'
       +(akt.length?akt.slice().reverse().map(satir).join(""):'<div class="small" style="color:#9ca3af">Şu an yok. 1. eşleşmede kanal içinde kalan ya da formasyon yönünde kıran coin buraya geçer; 🎯 hedef ya da ❌ bozulma burada izlenir.</div>')
