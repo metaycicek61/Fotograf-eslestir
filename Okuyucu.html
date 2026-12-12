@@ -5298,7 +5298,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="12Ara-s175";
+const HZ_SURUM="12Ara-s176";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7195,7 +7195,8 @@ function kirpSor(img){
   }
   oto.taramaMod=localStorage.getItem("otoTaramaMod")||"surekli";if(!["surekli","birTur","kapali"].includes(oto.taramaMod))oto.taramaMod="surekli";
   $("otoKutu").addEventListener("click",e=>{const ob=e.target.closest("[data-oto]");if(ob)otoAc(ob.dataset.oto==="1");
-    const tm=e.target.closest("[data-tmod]");if(tm){oto.taramaMod=oto.taramaMod===tm.dataset.tmod?"surekli":tm.dataset.tmod;try{localStorage.setItem("otoTaramaMod",oto.taramaMod);}catch(_){}
+    /* s176: AI kapalıyken mod düğmesi = o modu seç + başlat (tek dokunuş). AI açıkken seçili moda tekrar dokunmak = normal AI'a dön. */
+    const tm=e.target.closest("[data-tmod]");if(tm){oto.taramaMod=(oto.acik&&oto.taramaMod===tm.dataset.tmod)?"surekli":tm.dataset.tmod;try{localStorage.setItem("otoTaramaMod",oto.taramaMod);}catch(_){}
       /* s174 (kullanıcı: "Sadece takip'e basınca kontrol kendiliğinden çalışmalı"): AI kapalıyken bir mod seçilirse AI modu da başlar */
       if(oto.taramaMod!=="surekli"&&!oto.acik){otoAc(true);return;}
       if(oto.taramaMod!=="kapali"&&oto.uyandir)oto.uyandir();ktCiz();}});
