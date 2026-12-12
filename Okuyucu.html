@@ -5298,7 +5298,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="12Ara-s171";
+const HZ_SURUM="12Ara-s172";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7157,6 +7157,11 @@ function kirpSor(img){
         if(taraniyor){oto.adim="elle tarama bitince devam";ktCiz();await otoUyku(5000);continue;}
         const simdi=Date.now(),per=otoPer(simdi),hazir=simdi>=per*OTO_P+60000; /* kapanıştan 1 dk sonra veri hazır sayılır */
         if(hazir&&oto.devamMum!==per){oto.devamMum=per;oto.adim="🔁 eşleşme + formasyon devam kontrolü";ktCiz();try{await devamKontrol();}catch(_){}}
+        /* 12Ara-s172 (kullanıcı: "AI bir bölümde kapanıp diğerinde çalışsın; tam bir tur taradıktan sonra yeni tarama yapmadan yalnız Eşleşme
+           ve Devam'ı takip etsin — bekçi"): TARAMA MODU — sürekli | 1 tur sonra dur | kapalı (yalnız bekçi). Bekçi her yeni mumda
+           (kapanış +1 dk) yalnız Eşleşme + Devam kontrolünü yapar, yeni coin taramaz. */
+        if(oto.taramaMod==="kapali"){oto.adim="";oto.bekleBitis=(hazir&&oto.devamMum===per?per+1:per)*OTO_P+60000;oto.sonraki=oto.bekleBitis;ktCiz();
+          await otoUyku(Math.min(20000,Math.max(1000,oto.bekleBitis-Date.now())));continue;}
         const sira=[FUT0,FUT0+1,0,1,2,3,4,KADEME_SAYI,KADEME_SAYI+1,KADEME_SAYI+2].filter(k=>!(k>=KADEME_SAYI&&k<FUT0&&!tablolar[k-KADEME_SAYI].length));
         if(!(oto.ptr>=0&&oto.ptr<sira.length))oto.ptr=0;
         const k=sira[oto.ptr],etk=k>=FUT0?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe");
@@ -7179,6 +7184,7 @@ function kirpSor(img){
         await ktTara(k,null);oto.listeMum[k]=per;oto.dongu.uyan+=ktUyanlar(k).length;oto.dongu.liste++;
         oto.ptr++;
         if(oto.ptr>=sira.length){oto.ptr=0;const d=oto.dongu;
+          if(oto.taramaMod==="birTur"){oto.taramaMod="kapali";try{localStorage.setItem("otoTaramaMod","kapali");}catch(_){}} /* s172: 1 tur bitti → bekçi */
           oto.son={t:d.t||Date.now(),sure:Math.max(1,Math.round((Date.now()-(d.t||Date.now()))/60000)),uyan:d.uyan,liste:d.liste,coin:d.coin||0,sn:d.coin?Math.round((Date.now()-(d.t||Date.now()))/1000/d.coin*10)/10:null,
             ady:takip.filter(x=>x.durum==="aday").length,izl:takip.filter(x=>AKTIF.has(x.durum)).length};
           oto.kayit.unshift(oto.son);oto.kayit=oto.kayit.slice(0,12);try{localStorage.setItem("otoKayit2",JSON.stringify(oto.kayit));}catch(_){}
@@ -7187,7 +7193,10 @@ function kirpSor(img){
       }
     }finally{oto.calisiyor=false;oto.adim="";ktCiz();try{takipCiz();}catch(_){}}
   }
-  $("otoKutu").addEventListener("click",e=>{const ob=e.target.closest("[data-oto]");if(ob)otoAc(ob.dataset.oto==="1");});
+  oto.taramaMod=localStorage.getItem("otoTaramaMod")||"surekli";if(!["surekli","birTur","kapali"].includes(oto.taramaMod))oto.taramaMod="surekli";
+  $("otoKutu").addEventListener("click",e=>{const ob=e.target.closest("[data-oto]");if(ob)otoAc(ob.dataset.oto==="1");
+    const tm=e.target.closest("[data-tmod]");if(tm){oto.taramaMod=tm.dataset.tmod;try{localStorage.setItem("otoTaramaMod",oto.taramaMod);}catch(_){}
+      if(oto.taramaMod!=="kapali"&&oto.uyandir)oto.uyandir();ktCiz();}});
   function otoAc(ac){oto.acik=ac;try{localStorage.setItem("otoMod",ac?"1":"0");}catch(_){}
     if(ac){otoKilit();otoTur();} else{clearTimeout(oto.zamanlayici);if(oto.uyandir)oto.uyandir();try{oto.kilit&&oto.kilit.release();}catch(_){}oto.kilit=null;if(oto.calisiyor)ktDur=true;}
     ktCiz();}
@@ -7198,7 +7207,12 @@ function kirpSor(img){
     let h='<div style="margin:2px 0 8px;padding:8px 10px;border-radius:10px;border:1px solid '+(oto.acik?'#22c55e':'#374151')+';background:'+(oto.acik?'#052e16':'#111827')+'">'
       +'<div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px;flex:1">🤖 AI modu (bu cihaz) • '+(oto.acik?'<span style="color:#4ade80">AÇIK</span>':'<span style="color:#9ca3af">KAPALI</span>')+'</b>'
       +'<button data-oto="'+(oto.acik?0:1)+'" style="width:auto;margin:0;padding:8px 14px;font-size:14px;background:'+(oto.acik?'#b91c1c':'#15803d')+'">'+(oto.acik?'⏹ Durdur':'▶️ Başlat')+'</button></div>';
-    if(oto.acik)h+='<div class="small" style="margin-top:4px;color:#d1fae5;font-weight:700">'+(oto.adim?'🔭 '+oto.adim:(oto.bekleBitis?'⏳ Tüm listeler bu mumla tarandı • yeni mumla devam: '+saat(oto.bekleBitis):'🔭 başlıyor…'))
+    /* s172: tarama modu seçici */
+    {const md=[["surekli","🔭 Sürekli tarama"],["birTur","1️⃣ 1 tur sonra dur"],["kapali","👁 Sadece takip"]];
+     h+='<div style="display:flex;gap:4px;margin-top:6px">'+md.map(([k,a])=>'<button data-tmod="'+k+'" style="flex:1;margin:0;padding:6px 2px;font-size:12px;font-weight:800;background:'+(oto.taramaMod===k?(k==="kapali"?'#7c3aed':'#0e7490'):'#374151')+'">'+a+'</button>').join("")+'</div>';
+     if(oto.taramaMod==="kapali")h+='<div class="small" style="margin-top:4px;color:#ddd6fe;font-weight:700">👁 Bekçi: yeni coin taranmaz; her yeni mumda yalnız Eşleşme (sıkı mod) + Devam (hedef/bozulma) kontrol edilir.</div>';
+     else if(oto.taramaMod==="birTur")h+='<div class="small" style="margin-top:4px;color:#a5f3fc;font-weight:700">1️⃣ Bu tur bitince tarama durur, Sadece takip\'e geçer.</div>';}
+    if(oto.acik)h+='<div class="small" style="margin-top:4px;color:#d1fae5;font-weight:700">'+(oto.adim?'🔭 '+oto.adim:(oto.bekleBitis?(oto.taramaMod==="kapali"?'👁 Bekçi • sıradaki Eşleşme + Devam kontrolü: '+saat(oto.bekleBitis):'⏳ Tüm listeler bu mumla tarandı • yeni mumla devam: '+saat(oto.bekleBitis)):'🔭 başlıyor…'))
       +(oto.kilit?' • 🔆':' • ⚠️ ekran kapanırsa durur')+'</div>';
     else h+='<div class="small" style="margin-top:4px;color:#9ca3af">Başlat\'a bas ve sayfayı açık bırak: site bütün listeleri sırayla kendisi tarar, bitince baştan başlar. Bulduklarını Takip\'e koyar ve kendisi kontrol eder. Sayfa ve ekran açık kalmalı (şarja tak).</div>';
     if(oto.kayit.length)h+='<div class="small" style="margin-top:4px;color:#cbd5e1">'+oto.kayit.slice(0,1).map(k=>'Son tam tur '+saat(k.t)+'\'de başladı, '+k.sure+' dk sürdü'+(k.coin?' ('+k.coin+' coin, coin başı '+String(k.sn).replace(".",",")+' sn)':'')+': tüm listelerde <b>'+k.uyan+' coin</b> bulundu.'
