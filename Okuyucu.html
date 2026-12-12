@@ -5298,7 +5298,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="12Ara-s167";
+const HZ_SURUM="12Ara-s169";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7363,18 +7363,18 @@ function kirpSor(img){
         const eniyi=sonra.length?(x.yon>0?Math.max(...sonra.map(k=>k.h)):Math.min(...sonra.map(k=>k.l))):x.fiyat;
         const s2=tam.slice(-2),ters=s2.filter(k=>(k.c>=k.o?1:-1)!==x.yon).length;
         x.anlik=fy;x.degisim=deg*100;x.eniyi=eniyi;x.mumlar=tam.slice(-8).map(k=>k.c>=k.o?1:-1);x.tamN=tam.length;x.son2Ters=ters;x.kontrol=Date.now();
-        if(x.yak!=null&&(x.yon>0?eniyi>=x.yak:eniyi<=x.yak)){x.durum="hedef";
-          if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
-        /* 12Ara-s164 (kullanıcı: "fiyat düz gidiyorsa hafta/ay sonu etkisi; önemli olan giriş fiyatının formasyondaki yeri ve kanalın içi;
-           fiyat girişten ve kanaldan çok yukarıda/aşağıda olacak ki bozulsun"): BOZULMA = son 2 tam mum ters VE son tam mum KAPANIŞI
-           girişteki kanalın (%20 paylı) ters tarafının DIŞINDA (SH: üst sınırın üstü, LO: alt sınırın altı). Kanal bilgisi yoksa: fiyat
-           girişin en az %2 tersinde. Kanal içinde yatay gidiş bozulma sayılmaz. */
-        else{const band=x.girisKanal||x.kanalSon,sonK=tam.length?tam[tam.length-1].c:null;
-          /* s165 düzeltme (AVAAI: eski kayıtta kanal bilgisi Eşleşme anından kalmıştı, giriş fiyatı kanalın altındaydı → kârdayken bozuldu
-             sayıldı): sınır = kanal sınırı ile girişin %2 tersinden HANGİSİ DAHA UZAKSA ("girişten VE kanaldan çok aşağıda/yukarıda") */
-          const g2=x.fiyat*(1-.02*x.yon);x.bozSinir=band?(x.yon>0?Math.min(band.alt,g2):Math.max(band.ust,g2)):g2;
-          const disarida=sonK!=null&&(x.yon>0?sonK<x.bozSinir:sonK>x.bozSinir);
-          if(s2.length===2&&ters===2&&disarida)x.durum="bozuldu";}
+        /* 12Ara-s168 (kullanıcı: BARD — "bitmemiş formasyon Sonuç'ta görünüyor"): karar GEÇMİŞE DÖNÜK verilir. Girişten sonraki mumlar
+           sırayla gezilir: 🎯 hedefe ilk değdiği mum ile ilk BOZULMA mumu (2 ardışık ters tam mum + kapanış bozulma sınırının dışında;
+           sınır = girişteki kanal ile girişin %2 tersinden uzak olanı — s164/s165) karşılaştırılır; HANGİSİ ÖNCE olduysa o. İkisi de
+           yoksa formasyon Devam'da kalır (kanal içinde yatay gidiş bozulma değildir). */
+        {const yonK=k=>(k.c>=k.o?1:-1),band=x.girisKanal||x.kanalSon,g2=x.fiyat*(1-.02*x.yon);
+          x.bozSinir=band?(x.yon>0?Math.min(band.alt,g2):Math.max(band.ust,g2)):g2;
+          const hedefK=x.yak!=null?sonra.find(k=>x.yon>0?k.h>=x.yak:k.l<=x.yak):null;
+          let bozK=null;for(let i=1;i<tam.length;i++){const a=tam[i-1],b=tam[i];
+            if(yonK(a)!==x.yon&&yonK(b)!==x.yon&&(x.yon>0?b.c<x.bozSinir:b.c>x.bozSinir)){bozK=b;break;}}
+          if(hedefK&&(!bozK||hedefK.t<=bozK.t)){x.durum="hedef";x.bitisT=Math.min(Date.now(),hedefK.kapanis||Date.now());
+            if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
+          else if(bozK){x.durum="bozuldu";x.bitisT=bozK.kapanis;x.bozT=bozK.t;}}
         /* 11Ara-s147 (kullanıcı: "artık taviz yok, sonuç bölümünde ya 0 ya 1"): 🎯 hedef → kütüphane skoru +1, ❌ bozuldu → −1; otomatik, bir kez.
            Kütüphanedeki ↶ ile geri alınabilir (elle günlüğüne yazılır). Kural öncesi bitmiş eski sonuçlara dokunulmaz. */
         if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){
@@ -7537,6 +7537,14 @@ function kirpSor(img){
       if(x.skorlandi==="−1")window.__formasyonSonucGeriAl(x.ad,x.sym+"|"+x.ar+"|"+x.t0);
       x.durum="izleniyor";x.skorlandi=null;x.bitisT=null;x.s165=true;n++;}});
     localStorage.setItem("s165duzelt",String(n));if(n){takipKaydet();try{takipCiz();}catch(_){}}}catch(_){}})(0);
+  /* s168: 11 Ara 04:45'ten (otomatik puan başlangıcı) beri ESKİ kuralla 'bozuldu' sayılanlar bir kez Devam'a geri açılır, −1'leri geri
+     alınır; sonraki kontrol geçmişe dönük yeni kuralla karar verir (gerçekten bozulduysa yine −1, hedefe gittiyse +1, sürüyorsa Devam). */
+  (function s168(den){try{if(localStorage.getItem("s168duzelt"))return;
+    if(typeof window.__formasyonSonucGeriAl!=="function"){if(den<40)setTimeout(()=>s168(den+1),500);return;}
+    let n=0;takip.forEach(x=>{if(x.durum==="bozuldu"&&(x.kontrol||0)>=1796953500000&&!x.s168){
+      if(x.skorlandi==="−1")window.__formasyonSonucGeriAl(x.ad,x.sym+"|"+x.ar+"|"+x.t0);
+      x.durum="izleniyor";x.skorlandi=null;x.bitisT=null;x.s168=true;n++;}});
+    localStorage.setItem("s168duzelt",String(n));if(n){takipKaydet();try{takipCiz();}catch(_){}}}catch(_){}})(0);
   let takipSekme=null; /* s140: açık bölüm: esl | devam | sonuc */
   function takipCiz(){
     const yeniUst=(a,b)=>(b.zaman||b.t0)-(a.zaman||a.t0); /* s158: en yeni üstte */
@@ -7575,7 +7583,7 @@ function kirpSor(img){
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' 3 tam mum = sil • ters dışarıda: '+(x.disT||0)+'/3 • '+(x.tamN||0)+'/'+ADAY_BEKLE+' mum</span>':'')
         +(x.durum==="aday"&&!x.kanal&&x.tv!=null?'<br><span class="small" style="color:#c4b5fd;font-weight:700">🧪 Teyit: '+fmt(x.tv)+(x.yon>0?' üstü':' altı')+' TAM mum kapanışı gerek'+(x.tamN!=null?' • '+x.tamN+'/'+ADAY_MAX+' mum':' • en fazla '+ADAY_MAX+' mum')+'</span>':'')
         +(x.durum==="aday"?'<br><span style="font-size:14px;font-weight:800;color:'+(x.sikiOk?'#86efac':'#fbbf24')+'">'+(x.sikiOk?'🔒 Sıkı mod: doğrulandı ('+x.sikiAd+')':'🔒 Sıkı mod: doğrulama bekleniyor ('+(x.r2N||0)+' tarama)')+'</span>':'')+(x.r2&&x.durum==="aday"?'<br><span class="small" style="color:#c4b5fd">🔭 Yeniden tarama ('+saat(x.r2T)+' mumu): '+(x.r2.yok?'formasyon görünmüyor ('+x.r2.etiket+')':(x.r2.yon===yonu(x.ad)?'✅ hâlâ uyuyor • '+x.r2.ad:'❌ ters • '+x.r2.ad))+'</span>':'')
-        +(x.teyitT?'<br><span class="small" style="color:#c4b5fd">🧪 Formasyon devam ediyor'+(x.gecis?' ('+x.gecis+')':'')+': '+saat(x.teyitT)+' mumu '+fmt(x.teyitC)+' • ilk eşleşme '+fmt(x.ilkFiyat)+'</span>':'')
+        +(x.teyitT?'<br><span class="small" style="color:#c4b5fd">🧪 '+(BITEN.has(x.durum)?'Devam\'a geçmişti':'Devam\'a geçti')+(x.gecis?' ('+x.gecis+')':'')+': '+tarihS(x.teyitT)+' mumu '+fmt(x.teyitC)+' • ilk eşleşme '+fmt(x.ilkFiyat)+'</span>':'')
         +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+(x.durum==="elendi2"&&x.sebep?' ('+x.sebep+')':'')+(x.skorlandi==="+1"||x.skorlandi==="−1"?' • 📚 skor '+x.skorlandi:'')+'</span>'
           +(BITEN.has(x.durum)&&(x.zaman||x.t0)?'<br><span style="font-size:15px;font-weight:800;color:#e5e7eb">⏱ Bitiş süresi: '+sureS(bitisT(x)-(x.zaman||x.t0))+'</span> <span class="small" style="color:#6b7280">(ilk eşleşme '+tarihS(x.zaman||x.t0)+' → '+tarihS(bitisT(x))+')</span>'
             :(x.kontrol?' <span class="small" style="color:#6b7280">('+saat(x.kontrol)+' kontrol)</span>':''))+mumS
