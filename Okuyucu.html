@@ -2038,7 +2038,7 @@ photoInput.addEventListener("change",e=>{
 window.__fotoDosyaOku=file=>fotoDosyaOku(file);
 async function fotoDosyaOku(file){
   /* 9Ara-s98: Veri taramasının okuması sayfadaki 1. Çekilen Grafik / 2. En Yakın Formasyon / Eşleşme Sonuçları'nda gösterilmez (kullanıcı); kamera/Fotoğraf Oku'da görünür */
-  document.body.classList.toggle("veriModu",!!window.__veriSiki);
+  document.body.classList.toggle("veriModu",!!(window.__veriSiki||window.__veriOku)); /* s161: normal Veri okuması da gizli */
   if(!file)return;
 
   statusEl.textContent="Fotoğraf okunuyor…";
@@ -4939,7 +4939,7 @@ function taranKareGoster(full,detected,nWin){
 }
 
 async function scanFormation(){
-  if(!window.__veriSiki)document.body.classList.remove("veriModu"); /* 9Ara-s98 */
+  if(!window.__veriSiki&&!window.__veriOku)document.body.classList.remove("veriModu"); /* 9Ara-s98 */
 
   if(!cameraReady){
 
@@ -5294,7 +5294,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="12Ara-s160";
+const HZ_SURUM="12Ara-s161";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6739,7 +6739,12 @@ function kirpSor(img){
   /* 8Ara-s71 (kullanıcı): Veri taramasında en düşük eşleşme oranı %75 — altı gösterilmez (kamera etkilenmez) */
   const VERI_MIN_ORAN=.75;
   /* 8Ara-s61: tek coin okuma (Seçilenleri Tara ve Kütüphane Tarayıcı ortak kullanır; okuyucuya aynı yoldan gider) */
-  async function coinOku(sym,fut){
+  /* 12Ara-s161 (kullanıcı: "ilk formasyon bulma yolumuz aynı kalmalıydı; tarama formasyonları bulsun, ELEME Devam'da sıkı modda"):
+     coinOku(sym,fut,siki). 1. EŞLEŞME (kademe/Futures/tablo/ek tarama/AI) = NORMAL mod: kanal payı %20, kanal içi %80, oran ≥%75;
+     sıkı kurallar (pay %15, kanal içi %90, dizilim %77, son 2 mum yönü, s114 kırılım) UYGULANMAZ.
+     2. EŞLEŞME (Devam'a geçiş) = her yeni tam mumda SIKI yeniden tarama; Devam'a geçmek için sıkı taramanın formasyonu aynı yönde
+     en az bir kez doğrulaması gerekir. */
+  async function coinOku(sym,fut,siki=true){
     const coin=sym.replace(/USDT$/,"");
     try{
       const ham=await mumlar(sym,true,fut),m=kapanmis(ham); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
@@ -6748,8 +6753,8 @@ function kirpSor(img){
          Yaklaşan bitiş / takip / kalan % bu fiyattan. t0 (BTC, devam kontrolü) son tam mum olarak kalır. */
       const acikM=ham.filter(k=>Date.now()<=k.kapanis).pop();
       window.__sonTarama=null;
-      window.__veriSiki=true; /* 8Ara-s73: sıkı mod (kanal payı %15, kanal içi %90) yalnız bu okuma için */
-      try{await window.__fotoDosyaOku(await okuyucuGorseli(m));}finally{window.__veriSiki=false;}
+      window.__veriSiki=!!siki;window.__veriOku=true; /* 8Ara-s73: sıkı mod yalnız bu okuma için; s161: 1. eşleşmede kapalı */
+      try{await window.__fotoDosyaOku(await okuyucuGorseli(m));}finally{window.__veriSiki=false;window.__veriOku=false;}
       const st=window.__sonTarama,son=m[m.length-1],canliF=acikM&&isFinite(acikM.c)?acikM.c:null,
         bas={fiyat:canliF!=null?canliF:son.c,kapanisF:son.c,canli:canliF!=null,t0:son.t,ar:ARALIK,iv:aralikDk(),saat:canliF!=null?"canlı "+saat(Date.now()):saat(son.t)+" mumu kapanışı",aralik:aralikAd(),kontrol:saat(son.t+6*aralikDk()*60000)};
       if(!st||!st.sonuc||!st.sonuc.length)return{coin,sym,ok:false,hata:(document.getElementById("status")||{}).textContent||"sonuç yok",mum:st?st.mum:0,n:m.length};
@@ -6760,7 +6765,7 @@ function kirpSor(img){
       const kirOk=t=>{const y=yonu(t.ad);if(y!=="LO"&&y!=="SH")return true;const n=Math.min(m.length,(t.k20&&t.k20.n)||33),w=m.slice(-n);if(w.length<8)return true;
         const pre=w.slice(0,-2),q=Math.max(4,Math.round(n*.25)),seg=pre.slice(-q),son=w[w.length-1].c;
         return y==="LO"?son>Math.max(...seg.map(k=>Math.max(k.o,k.c))):son<Math.min(...seg.map(k=>Math.min(k.o,k.c)));};
-      const gecenK=gecen.filter(kirOk);
+      const gecenK=siki?gecen.filter(kirOk):gecen; /* s161: kırılım elemesi yalnız sıkı (2. eşleşme) */
       if(gecen.length&&!gecenK.length){const t=gecen[0];return{coin,sym,ok:false,ad:t.ad,yakin:t.k20.ic/t.k20.n,etiket:"kırılım yok",mum:st.mum,n:m.length};}
       if(gecenK.length){const t=gecenK[0];return{coin,sym,fut:!!fut,ok:true,ad:t.ad,skor:t.skor,k20:t.k20,hedef:t.k20.hedef,mum:st.mum,n:m.length,bas,m};}
       if(deg.length){const y=deg.slice().sort((a,b)=>(b.k20.ic/b.k20.n)-(a.k20.ic/a.k20.n))[0];
@@ -7063,7 +7068,7 @@ function kirpSor(img){
             :'<button data-tara="'+k+'" style="background:#7c3aed;font-size:18px"'+(ktTaranan>=0?' disabled':'')+'>🔭 '+(fut?(k===FUT0?'Yükselenleri tara':'Düşenleri tara'):(k+1)+(kul?'. tabloyu tara':'. kademeyi tara'))+'</button>')
           +(tar?'<button data-dur="1" style="background:#b91c1c;font-size:16px">⏹ Durdur</button>':'')
           /* 11Ara-s154 (kullanıcı: "bu yazıyı kaldırsak ya da saklasak"): sıkı mod kuralları kapalı ⓘ içinde (kural değişmedi) */
-          +'<details style="margin-top:4px"><summary class="small" style="color:#6b7280;cursor:pointer">ⓘ sıkı mod</summary><div class="small" style="color:#9ca3af">Kanal payı %15 • kanal içi en az %90 • son bölüm %85 • dizilim en az %77 • son 2 mum yönü formasyonla aynı • son mum kırılımı kapanışla • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'</div></details>'
+          +'<details style="margin-top:4px"><summary class="small" style="color:#6b7280;cursor:pointer">ⓘ tarama kuralları</summary><div class="small" style="color:#9ca3af">1. eşleşme (bu tarama) NORMAL mod: kanal payı %20 • kanal içi en az %80 • son bölüm %85 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'. SIKI mod Devam\'a geçişte (her yeni mumda yeniden tarama): kanal payı %15 • kanal içi %90 • dizilim %77 • son 2 mum yönü formasyonla aynı • son mum kırılımı kapanışla.</div></details>'
           +'<div style="margin-top:6px;font-weight:800">'+d.durum+'</div>'
           +'<div>'+ktSonucHtml(k)+'</div></div>';
       }
@@ -7107,7 +7112,7 @@ function kirpSor(img){
       for(let i=0;i<l.length&&!ktDur;i++){
         const c=l[i];d.sonuc[c.s]="okunuyor";
         d.durum="🔭 "+(i+1)+"/"+l.length+" • "+c.taban+" okunuyor… • uyan: "+ktUyanlar(k).length;ktCiz();
-        d.sonuc[c.s]=await coinOku(c.s,fut);
+        d.sonuc[c.s]=await coinOku(c.s,fut,false); /* s161: 1. eşleşme normal mod */
         await bekle(300);
       }
       /* 10Ara-s121 (kullanıcı: "tarama bittiği anda canlı fiyattan işlem yapar; karşılaştırmada son 2 biten mum esas"):
@@ -7301,9 +7306,11 @@ function kirpSor(img){
            ondan sonra göndersin"): her yeni TAM mumdan sonra coin aynı motorla YENİDEN TARANIR (sıkı mod, aynı aralıkta).
            Yeniden taramada TERS yönde formasyon uyarsa → elenir. İzlenenler'e geçiş: teyit kapanışı VAR ve yeniden tarama ters değil. */
         const sonTam=tam.length?tam[tam.length-1].t:null;
-        if(sonTam&&x.r2T!==sonTam&&x.ar===ARALIK&&!taraniyor){taraniyor=true;const kirpEski=window.__kirpAtla;window.__kirpAtla=true;
-          try{const R=await coinOku(x.sym,x.fut);x.r2T=sonTam;x.r2=R&&R.ok?{ad:R.ad,yon:yonu(R.ad),skor:R.skor}:{yok:true,etiket:R&&(R.etiket||R.hata)||"uyan yok"};}
-          catch(_){}finally{taraniyor=false;window.__kirpAtla=kirpEski;}}
+        if(sonTam&&x.r2T!==sonTam&&!taraniyor){taraniyor=true;const kirpEski=window.__kirpAtla,arEski=ARALIK;window.__kirpAtla=true;ARALIK=x.ar; /* s161: coinin kendi aralığında */
+          try{const R=await coinOku(x.sym,x.fut,true);x.r2T=sonTam;x.r2N=(x.r2N||0)+1;
+            x.r2=R&&R.ok?{ad:R.ad,yon:yonu(R.ad),skor:R.skor}:{yok:true,etiket:R&&(R.etiket||R.hata)||"uyan yok"};
+            if(R&&R.ok&&yonu(R.ad)===yonu(x.ad)){x.sikiOk=true;x.sikiAd=R.ad;}}
+          catch(_){}finally{taraniyor=false;window.__kirpAtla=kirpEski;ARALIK=arEski;}}
         const r2Ters=x.r2&&x.r2.yon&&x.r2.yon!==yonu(x.ad),ilk=x.ilkFiyat||x.fiyat,tersY=(fy-ilk)/ilk*x.yon*100;
         /* s130: kanal kontrolü (ilk 4 tam mum) */
         let disT=0,lehK=null;const bak=tam.slice(0,ADAY_BEKLE);
@@ -7315,6 +7322,9 @@ function kirpSor(img){
           const i=takip.indexOf(x);if(i>=0)takip.splice(i,1);birinciSil(x);takipKaydet();takipCiz();continue;}
         const kanalOk=x.kanal&&(lehK||tam.length>=ADAY_BEKLE);
         if(r2Ters){x.durum="elendi2";x.sebep="yeniden taramada ters formasyon: "+x.r2.ad;}
+        /* s161: sıkı doğrulama yoksa Devam'a geçmez; en az 2 sıkı tarama + 4 tam mum sonra hâlâ yoksa elenir */
+        else if(!x.sikiOk&&(x.r2N||0)>=2&&tam.length>=ADAY_BEKLE){x.durum="elendi2";x.sebep="sıkı modda doğrulanmadı ("+(x.r2N)+" tarama)";}
+        else if(!x.sikiOk){if(tam.length>=ADAY_MAX){x.durum="elendi2";x.sebep=ADAY_MAX+" tam mumda sıkı doğrulama gelmedi";}}
         else if(kanalOk&&!gec){x.durum="izleniyor";x.teyitT=(lehK||tam[Math.min(tam.length,ADAY_BEKLE)-1]).t;x.teyitC=(lehK||tam[Math.min(tam.length,ADAY_BEKLE)-1]).c;x.gecis=lehK?"kanalı formasyon yönünde kırdı":ADAY_BEKLE+" mum kanal içinde kaldı";
           x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;}
         else if(gec){x.gecis="teyit kapanışı";/* teyit geldi → İzlenenler; giriş = şimdiki canlı fiyat, sayım teyit mumundan sonra */
@@ -7526,7 +7536,7 @@ function kirpSor(img){
           :'<br><span class="small">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>')
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' 3 tam mum = sil • ters dışarıda: '+(x.disT||0)+'/3 • '+(x.tamN||0)+'/'+ADAY_BEKLE+' mum</span>':'')
         +(x.durum==="aday"&&!x.kanal&&x.tv!=null?'<br><span class="small" style="color:#c4b5fd;font-weight:700">🧪 Teyit: '+fmt(x.tv)+(x.yon>0?' üstü':' altı')+' TAM mum kapanışı gerek'+(x.tamN!=null?' • '+x.tamN+'/'+ADAY_MAX+' mum':' • en fazla '+ADAY_MAX+' mum')+'</span>':'')
-        +(x.r2&&x.durum==="aday"?'<br><span class="small" style="color:#c4b5fd">🔭 Yeniden tarama ('+saat(x.r2T)+' mumu): '+(x.r2.yok?'formasyon görünmüyor ('+x.r2.etiket+')':(x.r2.yon===yonu(x.ad)?'✅ hâlâ uyuyor • '+x.r2.ad:'❌ ters • '+x.r2.ad))+'</span>':'')
+        +(x.durum==="aday"?'<br><span style="font-size:14px;font-weight:800;color:'+(x.sikiOk?'#86efac':'#fbbf24')+'">'+(x.sikiOk?'🔒 Sıkı mod: doğrulandı ('+x.sikiAd+')':'🔒 Sıkı mod: doğrulama bekleniyor ('+(x.r2N||0)+' tarama)')+'</span>':'')+(x.r2&&x.durum==="aday"?'<br><span class="small" style="color:#c4b5fd">🔭 Yeniden tarama ('+saat(x.r2T)+' mumu): '+(x.r2.yok?'formasyon görünmüyor ('+x.r2.etiket+')':(x.r2.yon===yonu(x.ad)?'✅ hâlâ uyuyor • '+x.r2.ad:'❌ ters • '+x.r2.ad))+'</span>':'')
         +(x.teyitT?'<br><span class="small" style="color:#c4b5fd">🧪 Formasyon devam ediyor'+(x.gecis?' ('+x.gecis+')':'')+': '+saat(x.teyitT)+' mumu '+fmt(x.teyitC)+' • ilk eşleşme '+fmt(x.ilkFiyat)+'</span>':'')
         +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+(x.durum==="elendi2"&&x.sebep?' ('+x.sebep+')':'')+(x.skorlandi==="+1"||x.skorlandi==="−1"?' • 📚 skor '+x.skorlandi:'')+'</span>'
           +(BITEN.has(x.durum)&&(x.zaman||x.t0)?'<br><span style="font-size:15px;font-weight:800;color:#e5e7eb">⏱ Bitiş süresi: '+sureS(bitisT(x)-(x.zaman||x.t0))+'</span> <span class="small" style="color:#6b7280">(ilk eşleşme '+tarihS(x.zaman||x.t0)+' → '+tarihS(bitisT(x))+')</span>'
