@@ -5294,7 +5294,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="12Ara-s163";
+const HZ_SURUM="12Ara-s164";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7330,9 +7330,9 @@ function kirpSor(img){
         else if(!x.sikiOk&&(x.r2N||0)>=2&&tam.length>=ADAY_BEKLE){x.durum="elendi2";x.sebep="sıkı modda doğrulanmadı ("+(x.r2N)+" tarama)";}
         else if(!x.sikiOk){if(tam.length>=ADAY_MAX){x.durum="elendi2";x.sebep=ADAY_MAX+" tam mumda sıkı doğrulama gelmedi";}}
         else if(kanalOk&&!gec){x.durum="izleniyor";x.teyitT=(lehK||tam[Math.min(tam.length,ADAY_BEKLE)-1]).t;x.teyitC=(lehK||tam[Math.min(tam.length,ADAY_BEKLE)-1]).c;x.gecis=lehK?"kanalı formasyon yönünde kırdı":ADAY_BEKLE+" mum kanal içinde kaldı";
-          x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;}
+          x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;x.girisKanal=x.kanalSon;}
         else if(gec){x.gecis="teyit kapanışı";/* teyit geldi → İzlenenler; giriş = şimdiki canlı fiyat, sayım teyit mumundan sonra */
-          x.durum="izleniyor";x.teyitT=gec.t;x.teyitC=gec.c;x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;}
+          x.durum="izleniyor";x.teyitT=gec.t;x.teyitC=gec.c;x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;x.girisKanal=x.kanalSon;}
         else if(!x.kanal&&tam.length>=ADAY_MAX){x.durum="elendi2";x.sebep=ADAY_MAX+" tam mumda teyit gelmedi";}
         else if(!x.kanal&&s2.length===2&&ters===2&&(fy-x.fiyat)*x.yon<0){x.durum="elendi2";x.sebep="son 2 tam mum ters, fiyat ters";}
         if(x.durum!=="aday")birinciSil(x);
@@ -7355,7 +7355,14 @@ function kirpSor(img){
         x.anlik=fy;x.degisim=deg*100;x.eniyi=eniyi;x.mumlar=tam.slice(-8).map(k=>k.c>=k.o?1:-1);x.tamN=tam.length;x.son2Ters=ters;x.kontrol=Date.now();
         if(x.yak!=null&&(x.yon>0?eniyi>=x.yak:eniyi<=x.yak)){x.durum="hedef";
           if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
-        else if(s2.length===2&&ters===2&&lehte<0)x.durum="bozuldu";
+        /* 12Ara-s164 (kullanıcı: "fiyat düz gidiyorsa hafta/ay sonu etkisi; önemli olan giriş fiyatının formasyondaki yeri ve kanalın içi;
+           fiyat girişten ve kanaldan çok yukarıda/aşağıda olacak ki bozulsun"): BOZULMA = son 2 tam mum ters VE son tam mum KAPANIŞI
+           girişteki kanalın (%20 paylı) ters tarafının DIŞINDA (SH: üst sınırın üstü, LO: alt sınırın altı). Kanal bilgisi yoksa: fiyat
+           girişin en az %2 tersinde. Kanal içinde yatay gidiş bozulma sayılmaz. */
+        else{const band=x.girisKanal||x.kanalSon,sonK=tam.length?tam[tam.length-1].c:null;
+          x.bozSinir=band?(x.yon>0?band.alt:band.ust):x.fiyat*(1-.02*x.yon);
+          const disarida=sonK!=null&&(x.yon>0?sonK<x.bozSinir:sonK>x.bozSinir);
+          if(s2.length===2&&ters===2&&disarida)x.durum="bozuldu";}
         /* 11Ara-s147 (kullanıcı: "artık taviz yok, sonuç bölümünde ya 0 ya 1"): 🎯 hedef → kütüphane skoru +1, ❌ bozuldu → −1; otomatik, bir kez.
            Kütüphanedeki ↶ ile geri alınabilir (elle günlüğüne yazılır). Kural öncesi bitmiş eski sonuçlara dokunulmaz. */
         if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){
@@ -7524,7 +7531,7 @@ function kirpSor(img){
      document.querySelectorAll("[data-tsekme]").forEach(b=>{b.style.outline=takipSekme===b.dataset.tsekme?"3px solid #fff":"none";});} /* s136: sayılar oran sanılmasın */
     const yz=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",",")+"%";
     const DUR={izleniyor:["⏳","izleniyor","#9ca3af"],bekliyor:["⏳","izleniyor","#9ca3af"],devam:["✅","Devam ediyor","#4ade80"],zayif:["⏸","Zayıf (formasyona ters)","#fbbf24"],
-      hedef:["🎯","Hedefe ulaşıldı","#4ade80"],bozuldu:["❌","Bozuldu (son 2 tam mum ters)","#f87171"],dogru:["✅","(eski) 5 mumda doğru","#9ca3af"],yanlis:["❌","(eski) 5 mumda yanlış","#9ca3af"],yatay:["➖","(eski) yatay","#9ca3af"],aday:["🔭","Formasyon devamı bekleniyor","#c4b5fd"],elendi2:["🚫","Formasyon devam etmedi","#f87171"]};
+      hedef:["🎯","Hedefe ulaşıldı","#4ade80"],bozuldu:["❌","Bozuldu (2 ters mum, kanal dışına kapanış)","#f87171"],dogru:["✅","(eski) 5 mumda doğru","#9ca3af"],yanlis:["❌","(eski) 5 mumda yanlış","#9ca3af"],yatay:["➖","(eski) yatay","#9ca3af"],aday:["🔭","Formasyon devamı bekleniyor","#c4b5fd"],elendi2:["🚫","Formasyon devam etmedi","#f87171"]};
     const satir=x=>{const yk=x.yon>0?"▲":"▼",d=DUR[x.durum]||DUR.izleniyor;
       const fiyatS=x.anlik!=null?(' → '+(x.kontrol?saat(x.kontrol)+' kontrolünde ':'şimdi ')+fmt(x.anlik)+' (<b style="color:'+((x.degisim*x.yon)>=0?'#4ade80':'#f87171')+'">'+yz(x.degisim)+'</b>)'):(x.son!=null?' → '+fmt(x.son)+' ('+yz(x.degisim)+')':'');
       const hedefS=x.yak!=null?(' • 🎯 '+fmt(x.yak)+(x.anlik!=null&&x.durum!=="hedef"?' (kalan '+yz((x.yak-x.anlik)/x.anlik*100)+')':'')):'';
@@ -7541,7 +7548,8 @@ function kirpSor(img){
               +(x.yak!=null?'<div style="line-height:1.1"><div style="font-size:13px;color:#fbbf24;font-weight:700">🎯 Hedef</div><div style="font-size:21px;font-weight:900;color:#fde047">'+fmt(x.yak)+'</div></div>':'')
             +'</div>',
             (BITEN.has(x.durum)?'':'<div style="margin:4px 0 2px;font-size:15px;font-weight:800;color:#e5e7eb">📅 Eşleşme: '+tarihUzun(x.zaman||x.t0)+' • ⏱ Takipte: '+(sureS(Date.now()-(x.zaman||x.t0))||'az önce')+'</div>')
-            +'<div class="small" style="margin:2px 0 4px">'+(x.canliT?tarihS(x.canliT)+' canlı':tarihS(x.t0))+fiyatS+(x.yak!=null&&x.anlik!=null&&x.durum!=="hedef"?' • kalan '+yz((x.yak-x.anlik)/x.anlik*100):'')+'</div>')
+            +'<div class="small" style="margin:2px 0 4px">'+(x.canliT?tarihS(x.canliT)+' canlı':tarihS(x.t0))+fiyatS+(x.yak!=null&&x.anlik!=null&&x.durum!=="hedef"?' • kalan '+yz((x.yak-x.anlik)/x.anlik*100):'')
+              +(AKTIF.has(x.durum)&&x.bozSinir!=null?' • <b style="color:#fca5a5">🛑 bozulma '+fmt(x.bozSinir)+(x.girisKanal||x.kanalSon?' (kanal '+(x.yon>0?'altı':'üstü')+')':' (%2)')+'</b>':'')+'</div>')
           :'<br><span class="small">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>')
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' 3 tam mum = sil • ters dışarıda: '+(x.disT||0)+'/3 • '+(x.tamN||0)+'/'+ADAY_BEKLE+' mum</span>':'')
         +(x.durum==="aday"&&!x.kanal&&x.tv!=null?'<br><span class="small" style="color:#c4b5fd;font-weight:700">🧪 Teyit: '+fmt(x.tv)+(x.yon>0?' üstü':' altı')+' TAM mum kapanışı gerek'+(x.tamN!=null?' • '+x.tamN+'/'+ADAY_MAX+' mum':' • en fazla '+ADAY_MAX+' mum')+'</span>':'')
@@ -7564,7 +7572,7 @@ function kirpSor(img){
           return'<div data-sgun="'+g.k+'" style="margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-weight:800;font-size:15px;color:#e5e7eb;cursor:pointer">📅 '+g.ad+' • '+g.L.length+' sonuç'
             +(sy?' • ✅'+hd.length+' ❌'+ks+' • başarı %'+Math.round(hd.length/sy*100):'')+(ort?' • ort. hedef '+ort:'')+' '+(ac?'▴':'▾')+'</div>'
             +(ac?g.L.map(satir).join(""):'');}).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Sonuçları temizle</button>':'<div class="small" style="color:#9ca3af">Henüz sonuç yok. 🎯 hedefe ulaşan, ❌ bozulan ve devam etmeyen formasyonlar burada toplanır.</div>')
-      +'</div><div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve fiyat ters • 🎯 yaklaşan bitiş görüldü. 🎯 hedef = kütüphane skoru +1, ❌ bozuldu = −1, 🚫 devam etmedi (sıkı modda elendi) = puan yok (otomatik, bir kez; kütüphanede ↶ ile geri alınır).</div>';
+      +'</div><div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve son kapanış girişteki kanalın dışında (SH: üstünde, LO: altında) • 🎯 yaklaşan bitiş görüldü. 🎯 hedef = kütüphane skoru +1, ❌ bozuldu = −1, 🚫 devam etmedi (sıkı modda elendi) = puan yok (otomatik, bir kez; kütüphanede ↶ ile geri alınır).</div>';
     $("takipIcerik").querySelectorAll("[data-bolum]").forEach(e=>{e.style.display=e.dataset.bolum===takipSekme?"block":"none";});
     const b=$("devamBtn");if(b)b.onclick=()=>devamKontrol();
     /* 10Ara-s118 (kullanıcı: "kütüphanede aramak zor"): formasyon adına dokun → kütüphane açılır, o karta kaydırılır, vurgulanır */
