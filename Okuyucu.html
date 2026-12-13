@@ -5298,7 +5298,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="13Ara-s181";
+const HZ_SURUM="13Ara-s182";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6748,10 +6748,10 @@ function kirpSor(img){
      sıkı kurallar (pay %15, kanal içi %90, dizilim %77, son 2 mum yönü, s114 kırılım) UYGULANMAZ.
      2. EŞLEŞME (Devam'a geçiş) = her yeni tam mumda SIKI yeniden tarama; Devam'a geçmek için sıkı taramanın formasyonu aynı yönde
      en az bir kez doğrulaması gerekir. */
-  async function coinOku(sym,fut,siki=true){
+  async function coinOku(sym,fut,siki=true,sonT){ /* s182: sonT verilirse yalnız o mum dahil öncesi okunur (eşleşme anındaki pencere) */
     const coin=sym.replace(/USDT$/,"");
     try{
-      const ham=await mumlar(sym,true,fut),m=kapanmis(ham); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
+      const ham=await mumlar(sym,true,fut),m=kapanmis(ham).filter(k=>sonT==null||k.t<=sonT); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
       /* 10Ara-s120 (kullanıcı, LQTY: "fiyat okurken canlı fiyatı okumalı, son 15 dk mumun fiyatını değil"):
          eşleştirme yine TAM mumlarla; BAŞLANGIÇ FİYATI = tarama anındaki canlı fiyat (açık mumun son fiyatı).
          Yaklaşan bitiş / takip / kalan % bu fiyattan. t0 (BTC, devam kontrolü) son tam mum olarak kalır. */
@@ -7289,7 +7289,7 @@ function kirpSor(img){
     let tv=null;try{const T=trendHesap({...r,bas:{...r.bas,fiyat:r.m[r.m.length-1].c}});if(T&&T.sv!=null&&!T.gecti)tv=T.sv;}catch(e){}
     if(tv==null&&r.m&&r.m.length>=2){const s2=r.m.slice(-2);tv=yon>0?Math.max(...s2.map(k=>k.h)):Math.min(...s2.map(k=>k.l));}
     let kanal=null;try{kanal=sonKanal(r,iv);}catch(e){}
-    takip.push({sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
+    takip.push({sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,ilkT0:t0,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
     try{if(typeof window.__formasyonTespit==="function")window.__formasyonTespit(r.ad,r.sym+"|"+ar+"|"+t0);}catch(_){} /* s149: tespit sayısı */
     takipKaydet();takipCiz();
   }
@@ -7351,8 +7351,13 @@ function kirpSor(img){
            ondan sonra göndersin"): her yeni TAM mumdan sonra coin aynı motorla YENİDEN TARANIR (sıkı mod, aynı aralıkta).
            Yeniden taramada TERS yönde formasyon uyarsa → elenir. İzlenenler'e geçiş: teyit kapanışı VAR ve yeniden tarama ters değil. */
         const sonTam=tam.length?tam[tam.length-1].t:null;
-        if(sonTam&&x.r2T!==sonTam&&!taraniyor){taraniyor=true;const kirpEski=window.__kirpAtla,arEski=ARALIK;window.__kirpAtla=true;ARALIK=x.ar; /* s161: coinin kendi aralığında */
-          try{const R=await coinOku(x.sym,x.fut,true);x.r2T=sonTam;x.r2N=(x.r2N||0)+1;
+        /* 13Ara-s182 (kullanıcı: "daha önce 2 gün direkt sıkı modda formasyon aradık ve sıkı mod çalıştı"; inceleme: s161'den beri sıkı tarama
+           HER YENİ MUMDA son pencereye bakıyordu → formasyon kırılıp devam ettikçe pencere kayıyor, şekil şemaya benzemiyor, ideal formasyon bile
+           elenip Devam'a hiçbir şey ulaşmıyordu). Artık sıkı tarama BİR KEZ ve EŞLEŞME ANINDAKİ pencerede (ilk eşleşmenin son tam mumu dahil
+           öncesi) yapılır = eski 'direkt sıkı mod araması'nın aynısı. Onaylarsa formasyonun devamına kanal/teyit kuralları karar verir;
+           onaylamazsa hemen elenir (puan yok). Sıkı kurallar/eşikler DEĞİŞMEDİ. */
+        if(!x.sikiDenendi&&!taraniyor){taraniyor=true;const kirpEski=window.__kirpAtla,arEski=ARALIK;window.__kirpAtla=true;ARALIK=x.ar; /* s161: coinin kendi aralığında */
+          try{const R=await coinOku(x.sym,x.fut,true,x.ilkT0||x.t0);x.sikiDenendi=true;x.r2T=x.ilkT0||x.t0;x.r2N=(x.r2N||0)+1;
             x.r2=R&&R.ok?{ad:R.ad,yon:yonu(R.ad),skor:R.skor}:{yok:true,etiket:R&&(R.etiket||R.hata)||"uyan yok"};
             if(R&&R.ok&&yonu(R.ad)===yonu(x.ad)){x.sikiOk=true;x.sikiAd=R.ad;}}
           catch(_){}finally{taraniyor=false;window.__kirpAtla=kirpEski;ARALIK=arEski;}}
@@ -7368,6 +7373,7 @@ function kirpSor(img){
         const kanalOk=x.kanal&&(lehK||tam.length>=ADAY_BEKLE);
         if(r2Ters){x.durum="elendi2";x.sebep="yeniden taramada ters formasyon: "+x.r2.ad;}
         /* s161: sıkı doğrulama yoksa Devam'a geçmez; en az 2 sıkı tarama + 4 tam mum sonra hâlâ yoksa elenir */
+        else if(!x.sikiOk&&x.sikiDenendi){x.durum="elendi2";x.sebep="sıkı modda doğrulanmadı (eşleşme anındaki formasyon)";} /* s182 */
         else if(!x.sikiOk&&(x.r2N||0)>=2&&tam.length>=ADAY_BEKLE){x.durum="elendi2";x.sebep="sıkı modda doğrulanmadı ("+(x.r2N)+" tarama)";}
         else if(!x.sikiOk){if(tam.length>=ADAY_MAX){x.durum="elendi2";x.sebep=ADAY_MAX+" tam mumda sıkı doğrulama gelmedi";}}
         else if(kanalOk&&!gec){x.durum="izleniyor";x.teyitT=(lehK||tam[Math.min(tam.length,ADAY_BEKLE)-1]).t;x.teyitC=(lehK||tam[Math.min(tam.length,ADAY_BEKLE)-1]).c;x.gecis=lehK?"kanalı formasyon yönünde kırdı":ADAY_BEKLE+" mum kanal içinde kaldı";
