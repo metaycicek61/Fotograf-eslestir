@@ -1124,3 +1124,7 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Sonuç başlığında özet: 🎯 ✅ kapanışla N • 📍 iğneyle N • ⚡ önce fitille sınırı delen N.
 - Açık konu: iğnelerin formasyonu bozma oranı (kullanıcı: "karar vermek zor") — veri birikince karar.
 - Test: e2e hedef açık mumda → "bekle", 2 mum sonra "kapanis"; özet doğru; konsol hatası yok.
+
+## 13Ara-s187 — Grafik düğmesi yanında yön + piyasa etiketi
+- Takip kartlarında 📈 Grafik düğmesinin yanında: ▲ LONG (yeşil) / ▼ SHORT (kırmızı) • FUTURES / SPOT.
+- Coin adının yanındaki sarı "F" = Futures (değişmedi). Yalnız görsel; karar değişmedi.

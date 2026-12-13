@@ -5299,7 +5299,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="13Ara-s186";
+const HZ_SURUM="13Ara-s187";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7536,7 +7536,10 @@ function kirpSor(img){
      Açık olanlar Set'te tutulur (kart yeniden çizilince açık kalır). Kütüphane görseli s95 önbelleğiyle (kutOnizOnb). Yalnız gösterim. */
   const takipGrafikAcik=new Set();
   function takipGrafikHtml(x,yanSatir,altSatir){const k=takipCanliAnahtar(x),ac=takipGrafikAcik.has(k),q=String(k).replace(/"/g,"&quot;");
-    return '<div style="margin:4px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px"><button data-tgac="'+q+'" style="display:inline-block;width:auto;flex:none;margin:0;padding:8px 14px;font-size:15px;font-weight:800;background:'+(ac?'#6d28d9':'#334155')+'">📈 Grafik '+(ac?'▴':'▾')+'</button>'+(yanSatir||'')+'</div>'+(altSatir||'')
+    return '<div style="margin:4px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px"><button data-tgac="'+q+'" style="display:inline-block;width:auto;flex:none;margin:0;padding:8px 14px;font-size:15px;font-weight:800;background:'+(ac?'#6d28d9':'#334155')+'">📈 Grafik '+(ac?'▴':'▾')+'</button>'
+      /* 13Ara-s187 (kullanıcı): Grafik düğmesinin yanında yön + piyasa: LONG/SHORT • FUTURES/SPOT */
+      +'<span style="flex:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:15px;color:#fff;background:'+(x.yon>0?'#16a34a':'#dc2626')+'">'+(x.yon>0?'▲ LONG':'▼ SHORT')+'<span style="font-size:11px;font-weight:700;opacity:.85"> • '+(x.fut?'FUTURES':'SPOT')+'</span></span>'
+      +(yanSatir||'')+'</div>'+(altSatir||'')
       +'<div data-tgkutu="'+q+'" style="display:'+(ac?'block':'none')+'">'
       +'<div class="small" style="color:#cbd5e1;margin:2px 0">'+(BITEN.has(x.durum)?'📒 Son hâli (bitiş '+saat(x.kontrol||x.zaman||x.t0)+')':'🔴 Canlı grafik')+'</div>'
       +'<canvas data-tgrafik="'+q+'" style="width:100%;margin:2px 0 6px;border-radius:8px;background:#fff"></canvas>'
