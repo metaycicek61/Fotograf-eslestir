@@ -5299,7 +5299,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="13Ara-s189";
+const HZ_SURUM="13Ara-s190";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7540,7 +7540,8 @@ function kirpSor(img){
       /* 13Ara-s189 (kullanıcı): coin hangi Futures listesinden geldi → FUTURES GAINERS (24 sa yükselenler) / FUTURES LOSERS (düşenler).
          Yalnız futures; spot listeden gelende etiket yok. s189 öncesi kayıtlarda liste bilinmez → "FUTURES". Yalnız görsel. */
       +(()=>{if(!x.fut)return'';const L=x.liste;
-        return'<span style="flex:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:15px;color:#fff;background:'+(L==="FG"?'#16a34a':L==="FL"?'#dc2626':'#475569')+'">'+(L==="FG"?'FUTURES GAINERS':L==="FL"?'FUTURES LOSERS':'FUTURES')+'</span>';})()
+        /* s190 (kullanıcı: "Grafik ile yan yana olsun, alt alta değil"): iki satırlı dar rozet → telefonda düğmenin yanına sığar */
+        return'<span style="flex:none;display:inline-block;padding:4px 8px;border-radius:8px;font-weight:900;color:#fff;line-height:1.1;text-align:center;white-space:nowrap;background:'+(L==="FG"?'#16a34a':L==="FL"?'#dc2626':'#475569')+'"><span style="font-size:10px;letter-spacing:.5px">FUTURES</span>'+(L==="FG"||L==="FL"?'<br><span style="font-size:14px">'+(L==="FG"?'GAINERS':'LOSERS')+'</span>':'')+'</span>';})()
       +(yanSatir||'')+'</div>'+(altSatir||'')
       +'<div data-tgkutu="'+q+'" style="display:'+(ac?'block':'none')+'">'
       +'<div class="small" style="color:#cbd5e1;margin:2px 0">'+(BITEN.has(x.durum)?'📒 Son hâli (bitiş '+saat(x.kontrol||x.zaman||x.t0)+')':'🔴 Canlı grafik')+'</div>'

@@ -1141,3 +1141,6 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Grafik yanında: FUTURES GAINERS (yeşil) / FUTURES LOSERS (kırmızı). Spot'tan gelenlerde etiket yok (kullanıcı: "karıştırmayalım").
   s189 öncesi futures kayıtlarında liste bilinmez → gri "FUTURES". s188'in canlı GAIN/LOST etiketi kaldırıldı. Yalnız görsel.
 - Bilgi: AI turu spot kademeleri (1–5), kullanıcı tabloları, Futures yükselenler/düşenler ve ek taramayı (spot 101–200) tarıyor.
+
+## 13Ara-s190 — Rozet Grafik düğmesiyle yan yana
+- FUTURES / GAINERS (LOSERS) iki satırlı dar rozet → telefonda Grafik düğmesinin yanına sığıyor (390 px ekranda denendi).
