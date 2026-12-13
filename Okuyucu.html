@@ -5298,7 +5298,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="13Ara-s180";
+const HZ_SURUM="13Ara-s181";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7165,7 +7165,7 @@ function kirpSor(img){
         const sira=[FUT0,FUT0+1,0,1,2,3,4,KADEME_SAYI,KADEME_SAYI+1,KADEME_SAYI+2].filter(k=>!(k>=KADEME_SAYI&&k<FUT0&&!tablolar[k-KADEME_SAYI].length));
         if(!(oto.ptr>=0&&oto.ptr<sira.length))oto.ptr=0;
         const k=sira[oto.ptr],etk=k>=FUT0?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe");
-        if(hazir&&oto.listeMum[k]===per&&oto.ekBitti!==per){ /* s145: boş zaman → ek tarama (5 coin), sonra döngü yeniden bakar */
+        if(hazir&&oto.taramaMod!=="birTur"&&oto.listeMum[k]===per&&oto.ekBitti!==per){ /* s181: 1 turda ek tarama yok; s145: boş zaman → ek tarama (5 coin), sonra döngü yeniden bakar */
           await listeYukle();const L=ekAday(),parcaN=Math.ceil(L.length/EK_PARCA);
           if(!parcaN){oto.ekBitti=per;continue;}
           if(!(oto.ekPtr>=0&&oto.ekPtr<parcaN))oto.ekPtr=0;
@@ -7175,13 +7175,16 @@ function kirpSor(img){
           await ktTara(EK,null);oto.dongu.uyan+=ktUyanlar(EK).length;
           oto.ekPtr=(oto.ekPtr+1)%parcaN;if(oto.ekPtr===oto.ekIlk)oto.ekBitti=per; /* bu mumla hepsi tarandı */
           await bekle(300);continue;}
-        if(oto.listeMum[k]===per||!hazir){ /* bu mumla zaten tarandı → yeni mumu bekle */
+        if((oto.taramaMod!=="birTur"&&oto.listeMum[k]===per)||!hazir){ /* bu mumla zaten tarandı → yeni mumu bekle (s181: 1 turda beklemez, her listeyi tarar) */
           oto.adim="";oto.bekleBitis=(hazir?per+1:per)*OTO_P+60000;oto.sonraki=oto.bekleBitis;ktCiz();
           await otoUyku(Math.min(20000,Math.max(1000,oto.bekleBitis-Date.now())));continue;}
         oto.bekleBitis=0;if(oto.ptr===0&&!oto.dongu.t)oto.dongu={t:Date.now(),uyan:0,liste:0};
         oto.adim=etk+" ("+(oto.ptr+1)+"/"+sira.length+")";ktCiz();
         oto.dongu.coin=(oto.dongu.coin||0)+ktCoinler(k).length; /* s160: tur hızı ölçümü */
-        await ktTara(k,null);oto.listeMum[k]=per;oto.dongu.uyan+=ktUyanlar(k).length;oto.dongu.liste++;
+        oto.birTurYeni=false;
+        await ktTara(k,null);oto.listeMum[k]=per;
+        if(oto.birTurYeni){oto.birTurYeni=false;await bekle(300);continue;} /* s181: liste taranırken 1 tur seçildi → bu liste sayılmaz, tur baştan */
+        oto.dongu.uyan+=ktUyanlar(k).length;oto.dongu.liste++;
         oto.ptr++;
         if(oto.ptr>=sira.length){oto.ptr=0;const d=oto.dongu;
           /* s177 (kullanıcı: "1 tur sadece 1 tur atıp dursun"): tur bitince AI tamamen durur, mod normale döner */
@@ -7204,6 +7207,10 @@ function kirpSor(img){
     if(ob){if(ob.dataset.oto==="1"){oto.taramaMod="surekli";try{localStorage.setItem("otoTaramaMod","surekli");}catch(_){}}otoAc(ob.dataset.oto==="1");}
     /* s176: AI kapalıyken mod düğmesi = o modu seç + başlat (tek dokunuş). AI açıkken seçili moda tekrar dokunmak = normal AI'a dön. */
     const tm=e.target.closest("[data-tmod]");if(tm){oto.taramaMod=(oto.acik&&oto.taramaMod===tm.dataset.tmod)?"surekli":tm.dataset.tmod;try{localStorage.setItem("otoTaramaMod",oto.taramaMod);}catch(_){}
+      /* 13Ara-s181 (kullanıcı: "1 tur tam tur atmıyor"): AI çalışırken seçilince tur listelerin ORTASINDAN başlıyordu (oto.ptr) → yarım tur.
+         Artık 1 tur seçilince tur BAŞTAN (Futures yükselenler) başlar, süre sıfırdan ölçülür; turda her liste taranır (bu mumla taranmış olsa da), ek tarama yapılmaz.
+         O anda taranan liste bitince sıra başa döner. */
+      if(oto.taramaMod==="birTur"){oto.ptr=0;oto.dongu={t:0,uyan:0,liste:0};oto.birTurYeni=true;}
       /* s174 (kullanıcı: "Sadece takip'e basınca kontrol kendiliğinden çalışmalı"): AI kapalıyken bir mod seçilirse AI modu da başlar */
       if(oto.taramaMod!=="surekli"&&!oto.acik){otoAc(true);return;}
       if(oto.taramaMod!=="kapali"&&oto.uyandir)oto.uyandir();ktCiz();}});
