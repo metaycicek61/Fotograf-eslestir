@@ -5299,7 +5299,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="13Ara-s190";
+const HZ_SURUM="13Ara-s191";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7343,8 +7343,23 @@ function kirpSor(img){
   function copEkle(x,tur,sebep){try{copKayit.push({c:x.coin,s:x.sym,f:x.fut?1:0,ar:x.ar,t0:x.ilkT0||x.t0,ad:x.ad,y:x.yon,p:x.ilkFiyat||x.fiyat,tur,sb:sebep||x.sebep||"",z:Date.now()});
     if(copKayit.length>COP_MAX)copKayit.splice(0,copKayit.length-COP_MAX);localStorage.setItem("copKayit",JSON.stringify(copKayit));}catch(_){}}
   let devamCalisiyor=false;
+  /* 13Ara-s191 (kullanıcı: eski kartlarda "FUTURES yazıyor ama Gainers mi Losers mi?"): s189 öncesi futures kayıtlarında liste
+     kaydedilmemişti. Binance listesi = 24 sa değişim (+ → yükselenler/Gainers, − → düşenler/Losers). Eşleşme anındaki 24 sa değişim
+     yeniden hesaplanır: eşleşmeden tam 24 sa önceki 15 dk mumun açılışı → eşleşme anındaki giriş fiyatı. Bir kez; yalnız etiket. */
+  let listeTamamlaniyor=false;
+  async function listeTamamla(){
+    if(listeTamamlaniyor)return;listeTamamlaniyor=true;
+    try{for(const x of takip.filter(x=>x.fut&&!x.liste&&!x.listeYok)){
+      try{const an=x.zaman||x.t0,bas=x.ilkFiyat||x.fiyat;
+        const {veri}=await getir("/fapi/v1/klines?symbol="+x.sym+"&interval=15m&startTime="+(an-864e5)+"&limit=1",8000,FKAYNAKLAR);
+        const o=Array.isArray(veri)&&veri[0]?+veri[0][1]:NaN;
+        if(isFinite(o)&&o>0&&bas>0){x.liste=bas>=o?"FG":"FL";x.listeHesap=true;}else x.listeYok=true;
+        takipKaydet();}catch(_){}}}
+    finally{listeTamamlaniyor=false;takipCiz();}}
+  setTimeout(()=>{try{listeTamamla();}catch(_){}},4000);
   async function devamKontrol(){
     if(devamCalisiyor)return;devamCalisiyor=true;
+    try{listeTamamla();}catch(_){}
     /* 12Ara-s163 (kullanıcı: "neyi kontrol ediyor, neden bitmiyor"): ilerleme göstergesi — 'Eşleşme 23/89 (sıkı tarama) • Devam 0/11' */
     const adyL=takip.filter(x=>x.durum==="aday"),aktL=takip.filter(x=>AKTIF.has(x.durum));
     devamIl={a:0,aN:adyL.length,d:0,dN:aktL.length,coin:""};takipCiz();

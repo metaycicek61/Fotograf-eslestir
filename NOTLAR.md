@@ -1144,3 +1144,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 
 ## 13Ara-s190 — Rozet Grafik düğmesiyle yan yana
 - FUTURES / GAINERS (LOSERS) iki satırlı dar rozet → telefonda Grafik düğmesinin yanına sığıyor (390 px ekranda denendi).
+
+## 13Ara-s191 — Eski futures kartlarına GAINERS/LOSERS
+- s189 öncesi kayıtlarda liste yoktu (gri "FUTURES"). listeTamamla(): eşleşmeden 24 sa önceki 15 dk mumun açılışı ile eşleşme anındaki
+  giriş fiyatı karşılaştırılır (Binance 24 sa değişimi ile aynı tanım): + → FG, − → FL. Bir kez, sayfa açılışında ve devam kontrolünde.
+  Veri gelmezse listeYok → gri "FUTURES" kalır. Yalnız etiket.
