@@ -1128,3 +1128,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 ## 13Ara-s187 — Grafik düğmesi yanında yön + piyasa etiketi
 - Takip kartlarında 📈 Grafik düğmesinin yanında: ▲ LONG (yeşil) / ▼ SHORT (kırmızı) • FUTURES / SPOT.
 - Coin adının yanındaki sarı "F" = Futures (değişmedi). Yalnız görsel; karar değişmedi.
+
+## 13Ara-s188 — FUTURES GAIN / FUTURES LOST (s187 etiketinin yerine)
+- Kullanıcı: "Sadece Future'de olanlar belirtilsin, futures Gain / futures lost olarak". Spot kartlarda etiket yok.
+- Futures kartta Grafik yanında: FUTURES GAIN (yeşil) = fiyat girişe göre formasyon yönünde lehte; FUTURES LOST (kırmızı) = aleyhte.
+  🎯 hedef = GAIN, ❌ bozuldu = LOST, 🚫 elendi2 = etiket yok. Canlı fiyat açıkken anlık güncellenir. Yalnız görsel.
+- Test: SHORT futures, fiyat düştü → FUTURES GAIN; spot → etiket yok; konsol hatası yok.

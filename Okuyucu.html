@@ -5299,7 +5299,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="13Ara-s187";
+const HZ_SURUM="13Ara-s188";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7483,6 +7483,7 @@ function kirpSor(img){
       if(st)try{takipKutCiz(x,st,[...ic.querySelectorAll('[data-tkut]')].find(d=>d.dataset.tkut===k));}catch(_){}
       if(!st||!st.acik){yer.innerHTML='<div class="small" style="color:#9ca3af">🔴 canlı: '+(st&&st.durum||"bağlanıyor")+'…</div>';return;}
       const a=st.acik,fy=a.c,deg=(fy-x.fiyat)/x.fiyat,leh=deg*x.yon>=0,ys=a.c>=a.o;
+      if(x.fut&&AKTIF.has(x.durum)||x.fut&&x.durum==="aday"){const gl=[...ic.querySelectorAll('[data-tgl]')].find(d=>d.dataset.tgl===k);if(gl){gl.textContent=leh?'FUTURES GAIN':'FUTURES LOST';gl.style.background=leh?'#16a34a':'#dc2626';}}
       const ulasti=x.yak!=null&&(x.yon>0?st.maxH>=x.yak:st.minL<=x.yak);
       yer.innerHTML='<div style="font-size:14px;font-weight:800;color:'+(leh?'#4ade80':'#f87171')+'">🔴 '+fmt(fy)+' ('+yz(deg)+')'
         +' <span style="font-size:12px;font-weight:600;color:#cbd5e1">• açık mum '+(ys?'🟢':'🔴')+' '+yz((a.c-a.o)/a.o)+' • kapanışa '+kalanY(a.kapanis-Date.now())+'</span></div>'
@@ -7537,8 +7538,10 @@ function kirpSor(img){
   const takipGrafikAcik=new Set();
   function takipGrafikHtml(x,yanSatir,altSatir){const k=takipCanliAnahtar(x),ac=takipGrafikAcik.has(k),q=String(k).replace(/"/g,"&quot;");
     return '<div style="margin:4px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px"><button data-tgac="'+q+'" style="display:inline-block;width:auto;flex:none;margin:0;padding:8px 14px;font-size:15px;font-weight:800;background:'+(ac?'#6d28d9':'#334155')+'">📈 Grafik '+(ac?'▴':'▾')+'</button>'
-      /* 13Ara-s187 (kullanıcı): Grafik düğmesinin yanında yön + piyasa: LONG/SHORT • FUTURES/SPOT */
-      +'<span style="flex:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:15px;color:#fff;background:'+(x.yon>0?'#16a34a':'#dc2626')+'">'+(x.yon>0?'▲ LONG':'▼ SHORT')+'<span style="font-size:11px;font-weight:700;opacity:.85"> • '+(x.fut?'FUTURES':'SPOT')+'</span></span>'
+      /* 13Ara-s188 (kullanıcı): yalnız FUTURES coinlerde Grafik yanında FUTURES GAIN / FUTURES LOST (girişe göre formasyon yönünde
+         lehte mi aleyhte mi; 🎯 hedef = GAIN, ❌ bozuldu = LOST). Spot'ta etiket yok. Yalnız görsel; karar değişmez. */
+      +(()=>{if(!x.fut||x.durum==="elendi2")return'';const g=x.durum==="hedef"?true:x.durum==="bozuldu"?false:x.anlik!=null?(x.anlik-x.fiyat)*x.yon>=0:null;
+        return'<span data-tgl="'+q+'" style="flex:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:15px;color:#fff;background:'+(g==null?'#475569':g?'#16a34a':'#dc2626')+'">'+(g==null?'FUTURES':g?'FUTURES GAIN':'FUTURES LOST')+'</span>';})()
       +(yanSatir||'')+'</div>'+(altSatir||'')
       +'<div data-tgkutu="'+q+'" style="display:'+(ac?'block':'none')+'">'
       +'<div class="small" style="color:#cbd5e1;margin:2px 0">'+(BITEN.has(x.durum)?'📒 Son hâli (bitiş '+saat(x.kontrol||x.zaman||x.t0)+')':'🔴 Canlı grafik')+'</div>'
