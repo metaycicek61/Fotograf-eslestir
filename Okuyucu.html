@@ -936,6 +936,7 @@ window.__kutuphaneGoster=ad=>{
   return true;
 };
 window.__kutuphaneZoom=ad=>{const r=references.find(x=>x.name===ad);if(r)openZoom(r);};
+window.__kutuphaneVar=ad=>references.some(x=>x.name===ad); /* s192 */
 window.__kutuphaneKral=(ad,aralik)=>{const r=references.find(x=>x.name===ad);return !!(r&&(r.kral||(aralik&&r.kralAralik&&r.kralAralik[aralik])));};
 /* 8Ara-s85: otomatik takip sonucu formasyonun skoruna yazılır; 7 takipte ≥%70 doğru → o aralık için otomatik 👑 */
 /* 11Ara-s155 (kullanıcı: "tablet ↔ telefon iki yönlü yedek; aynı sonuç iki kez sayılmasın, puanlar üzerine yazılıp kaybolmasın"):
@@ -5299,7 +5300,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="13Ara-s191";
+const HZ_SURUM="14Ara-s192";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7566,7 +7567,14 @@ function kirpSor(img){
       +'<div data-tkut="'+q+'" data-ad="'+String(x.ad).replace(/"/g,"&quot;")+'" style="background:#fff;border-radius:8px;overflow:hidden;margin-bottom:4px"></div></div>';}
   function takipKutDoldur(yer){
     if(!yer||yer.dataset.dolu)return;yer.dataset.dolu="1";const ad=yer.dataset.ad;
-    yer.style.cursor="pointer";yer.onclick=()=>{if(typeof window.__kutuphaneZoom==="function")window.__kutuphaneZoom(ad);}; /* dokun → büyük görünüm */
+    /* 14Ara-s192 (kullanıcı): bu kutuya dokununca KESİK ÇİZGİLİ (devam yolu çizilmiş) hâli büyük açılır; kütüphanedeki asıl formasyon
+       üstteki formasyon adına dokununca açılır. Çizgi henüz yoksa asıl görsel büyütülür. */
+    yer.style.cursor="pointer";yer.onclick=()=>{const kay=yer.__oc&&yer.__oc.width>10?yer.__oc:yer.__kaynak;let url=null;
+      try{url=kay&&kay.tagName==="CANVAS"?kay.toDataURL("image/png"):kay&&kay.src;}catch(_){}
+      if(!url){if(typeof window.__kutuphaneZoom==="function")window.__kutuphaneZoom(ad);return;}
+      const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;overflow:auto";
+      o.innerHTML='<div style="color:#e5e7eb;font-weight:800;font-size:15px;margin-bottom:8px;text-align:center">📚 '+ad.replace(/</g,"&lt;")+' • kesik çizgi = girişten sonraki yol</div><img style="width:100%;max-width:1000px;background:#fff;border-radius:8px"><div style="color:#9ca3af;margin-top:10px;font-size:14px">Kapatmak için dokun ✕</div>';
+      o.querySelector("img").src=url;o.onclick=()=>o.remove();document.body.appendChild(o);};
     const stil=g=>{g.style.width="100%";g.style.display="block";g.style.maxHeight=KUT_ONIZ_H+"px";g.style.objectFit="contain";};
     if(kutOnizOnb.has(ad)){const im=document.createElement("img");im.src=kutOnizOnb.get(ad);stil(im);yer.appendChild(im);yer.__kaynak=im;return;}
     const g=typeof window.__kutuphaneOnizleme==="function"?window.__kutuphaneOnizleme(ad):null;
@@ -7749,7 +7757,10 @@ function kirpSor(img){
     const b=$("devamBtn");if(b)b.onclick=()=>devamKontrol();
     {const cp=$("takipIcerik").querySelector("[data-cop]");if(cp)cp.onclick=()=>{copAcik=!copAcik;takipCiz();};}
     /* 10Ara-s118 (kullanıcı: "kütüphanede aramak zor"): formasyon adına dokun → kütüphane açılır, o karta kaydırılır, vurgulanır */
-    $("takipIcerik").querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{const ok=typeof window.__kutuphaneGoster==="function"&&window.__kutuphaneGoster(e.dataset.kgit);
+    /* s192 (kullanıcı): üstteki formasyon adına dokununca kütüphanedeki formasyon büyük açılır (bulunamazsa eskisi gibi listeye gider) */
+    $("takipIcerik").querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{
+      if(typeof window.__kutuphaneZoom==="function"&&window.__kutuphaneVar&&window.__kutuphaneVar(e.dataset.kgit)){window.__kutuphaneZoom(e.dataset.kgit);return;}
+      const ok=typeof window.__kutuphaneGoster==="function"&&window.__kutuphaneGoster(e.dataset.kgit);
       if(!ok){e.insertAdjacentHTML("afterend",'<div class="small" style="color:#fbbf24">Bu formasyon kütüphanede bulunamadı (silinmiş ya da adı değişmiş olabilir).</div>');e.onclick=null;}});
     /* s122: 🗑 iki dokunuş: 1. "Emin misin?" (3 sn), 2. siler */
     $("takipIcerik").querySelectorAll("[data-tsil]").forEach(b=>b.onclick=()=>{

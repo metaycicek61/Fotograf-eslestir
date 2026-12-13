@@ -1149,3 +1149,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - s189 öncesi kayıtlarda liste yoktu (gri "FUTURES"). listeTamamla(): eşleşmeden 24 sa önceki 15 dk mumun açılışı ile eşleşme anındaki
   giriş fiyatı karşılaştırılır (Binance 24 sa değişimi ile aynı tanım): + → FG, − → FL. Bir kez, sayfa açılışında ve devam kontrolünde.
   Veri gelmezse listeYok → gri "FUTURES" kalır. Yalnız etiket.
+
+## 14Ara-s192 — Dokununca büyüt: kesik çizgili hâl / kütüphane formasyonu
+- Takip kartında 📚 kütüphane önizlemesine (kesik çizgi = girişten sonraki yol) dokununca o çizgili hâl tam ekran açılır; dokununca kapanır.
+  Çizgi henüz yoksa asıl görsel açılır (önceki davranış).
+- Üstteki formasyon adına (📚 bağlantı) dokununca kütüphanedeki formasyon büyük görünümde (Orijinal / Sığdır) açılır. Kütüphanede
+  bulunamazsa eskisi gibi listeye gider. Taramadaki "📚 Kütüphanede göster" düğmesi değişmedi. Yalnız gösterim.
