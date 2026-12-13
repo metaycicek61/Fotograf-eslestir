@@ -5299,7 +5299,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="13Ara-s183";
+const HZ_SURUM="13Ara-s184";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7334,6 +7334,14 @@ function kirpSor(img){
   function birinciSil(x){try{let d=0;kt.forEach(K=>{const r=K.sonuc&&K.sonuc[x.sym];if(r&&r.ok&&r.ad===x.ad){K.sonuc[x.sym]={coin:r.coin,sym:x.sym,ok:false,etiket:"2. eşleşmeye aktarıldı"};d++;}});if(d)ktCiz();}catch(_){}}
   const kanalDeg=(K,t)=>{const x=(t-K.t0)/K.P,l=K.eg*x+K.ks;return{ust:l+K.ust,alt:l+K.alt};};
   let adaySilinen=[];try{adaySilinen=JSON.parse(localStorage.getItem("adaySilinen")||"[]");}catch(_){adaySilinen=[];}
+  /* 13Ara-s184 (kullanıcı: "sonuca gitmeyip elenenler ileride ayrı başlıklarda — çöpe giden veriler daha güçlü kütüphane için; kayıt sitenin
+     el altında olsun, yeterli miktarda; öncelik non-stop AI"): ELENENLER KAYDI — sıkı modda elenen / kanal dışına çıkıp silinen / ters formasyon /
+     süre dolan her aday küçük bir kayıt olarak (coin, aralık, eşleşme zamanı, formasyon, yön, fiyat, sebep) 'copKayit'e yazılır; en çok 1000
+     (en eskiler düşer). Mum saklanmaz (Binance'ten zamanla yeniden çekilebilir). Sonuç bölümünün altında açılır özet. Kurallar değişmedi. */
+  const COP_MAX=1000;let copKayit=[];try{copKayit=JSON.parse(localStorage.getItem("copKayit")||"[]");if(!Array.isArray(copKayit))copKayit=[];}catch(_){copKayit=[];}
+  let copAcik=false;
+  function copEkle(x,tur,sebep){try{copKayit.push({c:x.coin,s:x.sym,f:x.fut?1:0,ar:x.ar,t0:x.ilkT0||x.t0,ad:x.ad,y:x.yon,p:x.ilkFiyat||x.fiyat,tur,sb:sebep||x.sebep||"",z:Date.now()});
+    if(copKayit.length>COP_MAX)copKayit.splice(0,copKayit.length-COP_MAX);localStorage.setItem("copKayit",JSON.stringify(copKayit));}catch(_){}}
   let devamCalisiyor=false;
   async function devamKontrol(){
     if(devamCalisiyor)return;devamCalisiyor=true;
@@ -7370,6 +7378,7 @@ function kirpSor(img){
         if(x.kanal&&disT>=ADAY_DIS){/* kanal dışı ters 3 mum → otomatik sil */
           adaySilinen.unshift({coin:x.coin,ad:x.ad,t:Date.now(),y:Math.round(tersY*100)/100});adaySilinen=adaySilinen.slice(0,10);
           try{localStorage.setItem("adaySilinen",JSON.stringify(adaySilinen));}catch(_){}
+          copEkle(x,"kanal","kanalın ters tarafında "+ADAY_DIS+" tam mum"); /* s184 */
           const i=takip.indexOf(x);if(i>=0)takip.splice(i,1);birinciSil(x);takipKaydet();takipCiz();continue;}
         const kanalOk=x.kanal&&(lehK||tam.length>=ADAY_BEKLE);
         if(r2Ters){x.durum="elendi2";x.sebep="yeniden taramada ters formasyon: "+x.r2.ad;}
@@ -7383,6 +7392,7 @@ function kirpSor(img){
           x.durum="izleniyor";x.teyitT=gec.t;x.teyitC=gec.c;x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;x.girisKanal=x.kanalSon;}
         else if(!x.kanal&&tam.length>=ADAY_MAX){x.durum="elendi2";x.sebep=ADAY_MAX+" tam mumda teyit gelmedi";}
         else if(!x.kanal&&s2.length===2&&ters===2&&(fy-x.fiyat)*x.yon<0){x.durum="elendi2";x.sebep="son 2 tam mum ters, fiyat ters";}
+        if(x.durum==="elendi2"&&!x.copta){x.copta=true;copEkle(x,/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":"sure");} /* s184 */
         if(x.durum!=="aday")birinciSil(x);
         /* 11Ara-s148 (kullanıcı: "2 kez formasyon kontrolü yapıyoruz; sonuçta puan alan/almayan sıralamayla tespit edilecek"): 🚫 devam etmedi → −1 */
         /* 12Ara-s162 (kullanıcı: "sıkı mod eleme yapınca puan neden değişsin?"): 1. eşleşme artık gevşek (s161) → sıkı modun elemesi
@@ -7685,9 +7695,20 @@ function kirpSor(img){
             +(ac?(()=>{const asil=g.L.filter(x=>x.durum!=="elendi2"),ele=g.L.filter(x=>x.durum==="elendi2"),ek=g.k+"|el",eac=sonucGunAcik.has(ek);
                /* s167: 🚫 sıkı modda elenenler gün içinde ayrı, kapalı alt başlık (asıl sonuçlar 🎯/❌ üstte) */
                return asil.map(satir).join("")+(ele.length?'<div data-sgun="'+ek+'" style="margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:#1f2937;font-weight:700;font-size:14px;color:#9ca3af;cursor:pointer">🚫 Sıkı modda elenenler ('+ele.length+') • puan almaz '+(eac?'▴':'▾')+'</div>'+(eac?ele.map(satir).join(""):''):'');})():'');}).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Sonuçları temizle</button>':'<div class="small" style="color:#9ca3af">Henüz sonuç yok. 🎯 hedefe ulaşan, ❌ bozulan ve devam etmeyen formasyonlar burada toplanır.</div>')
+      +(()=>{ /* s184: elenenler kaydı (açılır) */
+          const N=copKayit.length,say=t=>copKayit.filter(k=>k.tur===t).length;
+          let h='<div data-cop="1" style="margin:12px 0 2px;padding:8px 10px;border-radius:8px;background:#111827;border:1px dashed #4b5563;font-weight:800;font-size:14px;color:#cbd5e1;cursor:pointer">🗑 Elenenler kaydı ('+N+') • 🚫 sıkı '+say("siki")+' • 📐 kanal dışı '+say("kanal")+' • ⇄ ters '+say("ters")+' • ⏳ süre '+say("sure")+' '+(copAcik?'▴':'▾')+'</div>';
+          if(copAcik&&N){const F={};copKayit.forEach(k=>{const q=F[k.ad]=F[k.ad]||{n:0,siki:0,kanal:0,ters:0,sure:0};q.n++;q[k.tur]=(q[k.tur]||0)+1;});
+            h+='<div class="small" style="color:#9ca3af;margin:2px 0 4px">Sonuca gitmeden elenen formasyonlar (puan almadı). En çok '+COP_MAX+' kayıt tutulur. İleride kütüphaneyi güçlendirmek için kullanılacak.</div>'
+              +'<div class="small" style="font-weight:800;color:#e5e7eb">Formasyona göre:</div>'
+              +Object.entries(F).sort((a,b)=>b[1].n-a[1].n).slice(0,20).map(([ad,q])=>'<div class="small">• '+ad+' — '+q.n+' (🚫'+(q.siki||0)+' 📐'+(q.kanal||0)+' ⇄'+(q.ters||0)+' ⏳'+(q.sure||0)+')</div>').join("")
+              +'<div class="small" style="font-weight:800;color:#e5e7eb;margin-top:4px">Son 30:</div>'
+              +copKayit.slice(-30).reverse().map(k=>'<div class="small" style="color:#9ca3af">'+tarihS(k.z)+' • <b style="color:#e5e7eb">'+k.c+'</b>'+(k.f?' F':'')+' • '+k.ar+' • '+k.ad+' '+(k.y>0?'▲':'▼')+' • '+({siki:'🚫',kanal:'📐',ters:'⇄',sure:'⏳'}[k.tur]||'')+' '+k.sb+'</div>').join("");}
+          return h;})()
       +'</div><div class="small" style="margin-top:6px;color:#9ca3af">Devam kontrolü: başlangıçtan sonraki TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). ✅ fiyat formasyon yönünde • ⏸ ters ama son 2 tam mum ikisi de ters değil • ❌ son 2 tam mum ters ve son kapanış girişteki kanalın dışında (SH: üstünde, LO: altında) • 🎯 yaklaşan bitiş görüldü. 🎯 hedef = kütüphane skoru +1, ❌ bozuldu = −1, 🚫 devam etmedi (sıkı modda elendi) = puan yok (otomatik, bir kez; kütüphanede ↶ ile geri alınır).</div>';
     $("takipIcerik").querySelectorAll("[data-bolum]").forEach(e=>{e.style.display=e.dataset.bolum===takipSekme?"block":"none";});
     const b=$("devamBtn");if(b)b.onclick=()=>devamKontrol();
+    {const cp=$("takipIcerik").querySelector("[data-cop]");if(cp)cp.onclick=()=>{copAcik=!copAcik;takipCiz();};}
     /* 10Ara-s118 (kullanıcı: "kütüphanede aramak zor"): formasyon adına dokun → kütüphane açılır, o karta kaydırılır, vurgulanır */
     $("takipIcerik").querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{const ok=typeof window.__kutuphaneGoster==="function"&&window.__kutuphaneGoster(e.dataset.kgit);
       if(!ok){e.insertAdjacentHTML("afterend",'<div class="small" style="color:#fbbf24">Bu formasyon kütüphanede bulunamadı (silinmiş ya da adı değişmiş olabilir).</div>');e.onclick=null;}});
