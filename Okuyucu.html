@@ -5299,7 +5299,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="13Ara-s188";
+const HZ_SURUM="13Ara-s189";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7130,7 +7130,7 @@ function kirpSor(img){
           const c=veri&&veri.length?+veri[veri.length-1][4]:NaN;
           if(isFinite(c)&&c>0)r.bas={...r.bas,fiyat:c,canli:true,saat:"canlı "+saat(Date.now())+" (tarama sonu)"};
         }catch(_){}}));}
-      uyan.forEach(r=>takipEkle(r,fut));
+      uyan.forEach(r=>takipEkle(r,fut,k));
       d.bitti=true;d.saat=saat(Date.now());takipCiz();
       d.durum=(ktDur?"⏹ Durduruldu":"✅ "+(fut?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe"))+" bitti")+(parcali?" ("+(parca*PARCA+1)+"–"+Math.min(tumL.length,(parca+1)*PARCA)+". coinler)":"")+" • "+l.length+" coin • "+Math.round((Date.now()-t0)/1000)+" sn • "+d.saat;
       if(parcali)d.parca[parca]=d.saat;
@@ -7274,7 +7274,7 @@ function kirpSor(img){
       el=takip.filter(x=>x.durum==="elendi2").sort((a,b)=>bt(b)-bt(a)).slice(0,150),tut=new Set([...acik,...sk,...el]);
     if(tut.size<takip.length)takip=takip.filter(x=>tut.has(x));
     try{localStorage.setItem(TAKIP_KEY,JSON.stringify(takip));}catch(e){}};
-  function takipEkle(r,fut){
+  function takipEkle(r,fut,k){
     if(!r||!r.bas||!r.bas.t0)return;
     const yon=r.hedef?(r.hedef>0?1:-1):(yonu(r.ad)==="LO"?1:yonu(r.ad)==="SH"?-1:0);if(!yon)return;
     const iv=r.bas.iv,ar=r.bas.ar,t0=r.bas.t0;
@@ -7290,7 +7290,7 @@ function kirpSor(img){
     let tv=null;try{const T=trendHesap({...r,bas:{...r.bas,fiyat:r.m[r.m.length-1].c}});if(T&&T.sv!=null&&!T.gecti)tv=T.sv;}catch(e){}
     if(tv==null&&r.m&&r.m.length>=2){const s2=r.m.slice(-2);tv=yon>0?Math.max(...s2.map(k=>k.h)):Math.min(...s2.map(k=>k.l));}
     let kanal=null;try{kanal=sonKanal(r,iv);}catch(e){}
-    takip.push({sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,ilkT0:t0,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
+    takip.push({liste:k===FUT0?"FG":k===FUT0+1?"FL":k===EK?"EK":k!=null?"S"+k:null,sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,ilkT0:t0,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
     try{if(typeof window.__formasyonTespit==="function")window.__formasyonTespit(r.ad,r.sym+"|"+ar+"|"+t0);}catch(_){} /* s149: tespit sayısı */
     takipKaydet();takipCiz();
   }
@@ -7483,7 +7483,6 @@ function kirpSor(img){
       if(st)try{takipKutCiz(x,st,[...ic.querySelectorAll('[data-tkut]')].find(d=>d.dataset.tkut===k));}catch(_){}
       if(!st||!st.acik){yer.innerHTML='<div class="small" style="color:#9ca3af">🔴 canlı: '+(st&&st.durum||"bağlanıyor")+'…</div>';return;}
       const a=st.acik,fy=a.c,deg=(fy-x.fiyat)/x.fiyat,leh=deg*x.yon>=0,ys=a.c>=a.o;
-      if(x.fut&&AKTIF.has(x.durum)||x.fut&&x.durum==="aday"){const gl=[...ic.querySelectorAll('[data-tgl]')].find(d=>d.dataset.tgl===k);if(gl){gl.textContent=leh?'FUTURES GAIN':'FUTURES LOST';gl.style.background=leh?'#16a34a':'#dc2626';}}
       const ulasti=x.yak!=null&&(x.yon>0?st.maxH>=x.yak:st.minL<=x.yak);
       yer.innerHTML='<div style="font-size:14px;font-weight:800;color:'+(leh?'#4ade80':'#f87171')+'">🔴 '+fmt(fy)+' ('+yz(deg)+')'
         +' <span style="font-size:12px;font-weight:600;color:#cbd5e1">• açık mum '+(ys?'🟢':'🔴')+' '+yz((a.c-a.o)/a.o)+' • kapanışa '+kalanY(a.kapanis-Date.now())+'</span></div>'
@@ -7538,10 +7537,10 @@ function kirpSor(img){
   const takipGrafikAcik=new Set();
   function takipGrafikHtml(x,yanSatir,altSatir){const k=takipCanliAnahtar(x),ac=takipGrafikAcik.has(k),q=String(k).replace(/"/g,"&quot;");
     return '<div style="margin:4px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px"><button data-tgac="'+q+'" style="display:inline-block;width:auto;flex:none;margin:0;padding:8px 14px;font-size:15px;font-weight:800;background:'+(ac?'#6d28d9':'#334155')+'">📈 Grafik '+(ac?'▴':'▾')+'</button>'
-      /* 13Ara-s188 (kullanıcı): yalnız FUTURES coinlerde Grafik yanında FUTURES GAIN / FUTURES LOST (girişe göre formasyon yönünde
-         lehte mi aleyhte mi; 🎯 hedef = GAIN, ❌ bozuldu = LOST). Spot'ta etiket yok. Yalnız görsel; karar değişmez. */
-      +(()=>{if(!x.fut||x.durum==="elendi2")return'';const g=x.durum==="hedef"?true:x.durum==="bozuldu"?false:x.anlik!=null?(x.anlik-x.fiyat)*x.yon>=0:null;
-        return'<span data-tgl="'+q+'" style="flex:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:15px;color:#fff;background:'+(g==null?'#475569':g?'#16a34a':'#dc2626')+'">'+(g==null?'FUTURES':g?'FUTURES GAIN':'FUTURES LOST')+'</span>';})()
+      /* 13Ara-s189 (kullanıcı): coin hangi Futures listesinden geldi → FUTURES GAINERS (24 sa yükselenler) / FUTURES LOSERS (düşenler).
+         Yalnız futures; spot listeden gelende etiket yok. s189 öncesi kayıtlarda liste bilinmez → "FUTURES". Yalnız görsel. */
+      +(()=>{if(!x.fut)return'';const L=x.liste;
+        return'<span style="flex:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:15px;color:#fff;background:'+(L==="FG"?'#16a34a':L==="FL"?'#dc2626':'#475569')+'">'+(L==="FG"?'FUTURES GAINERS':L==="FL"?'FUTURES LOSERS':'FUTURES')+'</span>';})()
       +(yanSatir||'')+'</div>'+(altSatir||'')
       +'<div data-tgkutu="'+q+'" style="display:'+(ac?'block':'none')+'">'
       +'<div class="small" style="color:#cbd5e1;margin:2px 0">'+(BITEN.has(x.durum)?'📒 Son hâli (bitiş '+saat(x.kontrol||x.zaman||x.t0)+')':'🔴 Canlı grafik')+'</div>'

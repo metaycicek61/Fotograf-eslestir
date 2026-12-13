@@ -1134,3 +1134,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Futures kartta Grafik yanında: FUTURES GAIN (yeşil) = fiyat girişe göre formasyon yönünde lehte; FUTURES LOST (kırmızı) = aleyhte.
   🎯 hedef = GAIN, ❌ bozuldu = LOST, 🚫 elendi2 = etiket yok. Canlı fiyat açıkken anlık güncellenir. Yalnız görsel.
 - Test: SHORT futures, fiyat düştü → FUTURES GAIN; spot → etiket yok; konsol hatası yok.
+
+## 13Ara-s189 — FUTURES GAINERS / FUTURES LOSERS (s188 GAIN/LOST yanlış anlaşılmıştı)
+- Kullanıcı kastı: coinin geldiği Futures listesi. Takip kaydına liste alanı eklendi: FG = Futures yükselenler, FL = Futures düşenler,
+  S0..S7 = spot kademe/tablo, EK = ek tarama.
+- Grafik yanında: FUTURES GAINERS (yeşil) / FUTURES LOSERS (kırmızı). Spot'tan gelenlerde etiket yok (kullanıcı: "karıştırmayalım").
+  s189 öncesi futures kayıtlarında liste bilinmez → gri "FUTURES". s188'in canlı GAIN/LOST etiketi kaldırıldı. Yalnız görsel.
+- Bilgi: AI turu spot kademeleri (1–5), kullanıcı tabloları, Futures yükselenler/düşenler ve ek taramayı (spot 101–200) tarıyor.
