@@ -1116,3 +1116,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Çözüm: Eşleşmeden sonra 2 tam mum oluşana kadar coin Eşleşme'de bekler ("🔒 Sıkı kontrol için X/2 tam mum bekleniyor").
 - 2 mum dolunca sıkı mod (eşik değişmedi) 3 pencereyi sırayla okur: eşleşme mumu, +1, +2. Biri aynı yönde onaylarsa Sıkı/Devam'a geçer; hiçbiri onaylamazsa 🚫 elendi2 + Elenenler kaydı ("eşleşme + 2 mum").
 - Test (sahte zaman e2e): hizalama B → +1 bekliyor, +2 sıkı onay → Devam (teyit) → +10 🎯 hedef, skor +1. Hizalama A → +1 bekliyor, +2 sıkı doğrulamadı → elendi2, çöpe kaydı. Konsol hatası yok.
+
+## 13Ara-s186 — Hedef etiketi (B): iğne mi kapanış mı
+- Yalnız ETİKET; karar ve puan değişmedi.
+- 🎯 hedefe ulaşan kayıtta: ✅ "Hedef kapanışla geçti" ya da 📍 "Hedefe iğneyle değdi (kapanış geçmedi)". Açık mumda değdiyse ⏳ bekler, mum kapanınca sonraki kontrolde kesinleşir.
+- ⚡ Hedefe kadar fitil bozulma sınırını deldiyse en derin % (girişe göre) kaydedilir (x.igneBoz) → ileride "iğne bozulma oranı" kararı için veri.
+- Sonuç başlığında özet: 🎯 ✅ kapanışla N • 📍 iğneyle N • ⚡ önce fitille sınırı delen N.
+- Açık konu: iğnelerin formasyonu bozma oranı (kullanıcı: "karar vermek zor") — veri birikince karar.
+- Test: e2e hedef açık mumda → "bekle", 2 mum sonra "kapanis"; özet doğru; konsol hatası yok.
