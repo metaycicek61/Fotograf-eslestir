@@ -5298,7 +5298,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="12Ara-s179";
+const HZ_SURUM="13Ara-s180";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7334,9 +7334,8 @@ function kirpSor(img){
     devamIl={a:0,aN:adyL.length,d:0,dN:aktL.length,coin:""};takipCiz();
     const ilCiz=()=>{const b=$("devamBtn");if(b)b.textContent=devamIlMetin();};
     try{for(const x of adyL){if(x.durum!=="aday")continue;devamIl.a++;devamIl.coin=x.coin;ilCiz();
-      try{const yol="klines?symbol="+x.sym+"&interval="+x.ar+"&startTime="+x.t0+"&limit=200";
-        const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);
-        if(!Array.isArray(veri)||!veri.length)continue;
+      try{const veri=await devamMumlar(x); /* s180: SAĞDAN (en yeni mum) girişe kadar, eksiksiz */
+        if(!veri.length)continue;
         const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],kapanis:k[6]})),sonra=m.filter(k=>k.t>x.t0);
         const tam=sonra.filter(k=>Date.now()>k.kapanis),acik=sonra.find(k=>Date.now()<=k.kapanis),fy=(acik||m[m.length-1]).c;
         const gec=tam.find(k=>x.yon>0?k.c>x.tv:k.c<x.tv),s2=tam.slice(-2),ters=s2.filter(k=>(k.c>=k.o?1:-1)!==x.yon).length;
@@ -7379,9 +7378,8 @@ function kirpSor(img){
     const aktL2=takip.filter(x=>AKTIF.has(x.durum));devamIl.faz=2;devamIl.dN=aktL2.length;
     for(const x of aktL2){
       devamIl.d++;devamIl.coin=x.coin;ilCiz();
-      try{const yol="klines?symbol="+x.sym+"&interval="+x.ar+"&startTime="+x.t0+"&limit=200";
-        const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);
-        if(!Array.isArray(veri)||!veri.length)continue;
+      try{const veri=await devamMumlar(x); /* s180: SAĞDAN (en yeni mum) girişe kadar, eksiksiz */
+        if(!veri.length)continue;
         const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],kapanis:k[6]})),sonra=m.filter(k=>k.t>x.t0);
         const tam=sonra.filter(k=>Date.now()>k.kapanis),acik=sonra.find(k=>Date.now()<=k.kapanis);
         const fy=(acik||m[m.length-1]).c,deg=(fy-x.fiyat)/x.fiyat,lehte=deg*x.yon;
@@ -7410,6 +7408,23 @@ function kirpSor(img){
       }catch(e){}}
     }finally{devamCalisiyor=false;devamIl=null;takipCiz();}
   }
+  /* 13Ara-s180 (kullanıcı: "Devam kontrolü sağ taraftan itibaren mumları kontrol etmeli; en önemli bilgi eksikliği bu"):
+     önceden 'startTime=giriş, limit=200' isteniyordu → Binance soldan (girişten) 200 mum veriyordu; 200 mumdan uzun takipte
+     (15 dk'da 50 sa, 5 dk'da ~17 sa) EN YENİ mumlar hiç gelmiyor, fiyat/hedef/bozulma eski mumda donuyordu. Artık önce EN YENİ mumlar
+     (açık mum dahil) çekilir, sonra girişe varana kadar geriye doğru parça parça (1000'erli, en çok 12 parça) tamamlanır; aradaki
+     hiçbir mum atlanmaz. Dönen dizi eskiden yeniye, girişteki mumdan başlar (öncekiyle aynı biçim). Karar kuralları değişmedi. */
+  async function devamMumlar(x){
+    const iv=arDk(x.ar||"15m")*60000,gerek=Math.max(2,Math.ceil((Date.now()-x.t0)/iv)+2),P=1000;
+    const al=async q=>{const yol="klines?symbol="+x.sym+"&interval="+x.ar+q;
+      const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);return Array.isArray(veri)?veri:[];};
+    const hepsi=new Map();let son=null;
+    for(let parca=0;parca<12;parca++){
+      const lim=Math.min(P,Math.max(2,gerek-hepsi.size+1));
+      const v=await al("&limit="+lim+(son!=null?"&endTime="+son:""));if(!v.length)break;
+      v.forEach(k=>hepsi.set(k[0],k));const enEski=v[0][0];
+      if(enEski<=x.t0||v.length<lim)break; /* girişe ulaşıldı ya da daha eski veri yok */
+      son=enEski-1;}
+    return [...hepsi.values()].filter(k=>k[0]>=x.t0).sort((a,b)=>a[0]-b[0]);}
   /* 10Ara-s111 (kullanıcı): İzlenenler'e canlı fiyat — yalnız Takip bölümü açıkken; karar vermez (değerlendirme 🔁 ile) */
   function takipCanliAnahtar(x){return "T|"+(x.fut?"F:":"S:")+x.sym+"|"+x.ar+"|"+x.t0;}
   function takipCanliEsitle(){
