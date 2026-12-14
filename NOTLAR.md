@@ -1168,3 +1168,15 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Örnek: ALT (LO · Düşen takoz) 107 mum Devam'da, fiyat +%0,27; hedef/bozulma ~%4 uzakta.
 - Kullanıcı: süre sınırı konmasın; uzun süren takip "piyasa çok durgun" bilgisini veriyor (BTC ile de görülüyor), pekiştirici bilgi.
 - İleride gerekirse: sonuç kartına "kaç mumda sonuçlandı" bilgisi eklenip geç gelen +1/−1'ler ayrı değerlendirilebilir (öneri, yapılmadı).
+
+## 14Ara-s193 — Kayıt alanı dolunca sessiz kayıp + işlem görmeyen coin (FTM)
+- Belirti (kullanıcı): yenileyince son taramanın eşleşmeleri kayboluyor (55 → 2), Sonuç 214 → 210, dünden kalan 2 eşleşme (FTM) duruyor.
+- Sebep 1: localStorage (Safari ~5 MB; çoğu kütüphane görselleri) dolunca takipKaydet try/catch ile SESSİZCE başarısız → yenilemede son
+  başarılı (eski) kayda dönülüyordu. Düzeltme: kayıt başarısızsa sırayla elenen kaydı 200'e, Sonuç 🚫 40'a, 🎯/❌ 150'ye indirilip yeniden
+  yazılır; yine olmazsa Takip'te kırmızı "KAYIT YAPILAMIYOR" uyarısı. saveReferences (kütüphane/puan) hatası da işaretlenir.
+  Takip üstünde "💾 Kayıt alanı: N KB (kütüphane • takip • elenen)" satırı. COP_MAX 1000 → 400.
+- Sebep 2: FTM Ocak 2025'te Binance'ten kalktı (→ Sonic S); klines eski veriyi veriyor, eski mumlarda formasyon "bulunuyordu".
+  Düzeltme: canlı okumada son tam mum 3 aralıktan eskiyse okunmaz ("işlem görmüyor"); Eşleşme'de 12 aralık boyunca yeni mum yoksa
+  elenir (puan yok, Elenenler'e "⏳ süre"). Ağ hatasında (veri hiç gelmez) eleme YOK.
+- Test: FTM okunmadı + eski FTM adayı elendi, yeni aday kaldı; kota dolu senaryoda azaltma ile kayıt başarılı (🚫 40, 🎯 200, aday korundu);
+  hiç yer yoksa uyarı çıktı; e2e akışı (sıkı onay → Devam) bozulmadı; konsol hatası yok.
