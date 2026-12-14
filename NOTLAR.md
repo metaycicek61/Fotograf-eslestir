@@ -1222,3 +1222,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - s177'nin yerine: 1 tur bitince taramaMod = "kapali" (👁 Sadece takip / bekçi), AI AÇIK kalır; her mumda yalnız Sıkı + Devam kontrolü.
   Düğme adı "1️⃣ 1 tur → sonra takip". Durdurmak için ⏹ Durdur. Ekran kapalı kalırsa açılınca s197 ile geçmişe dönük devam.
 - Test: 1 tur seçildi → 9 liste tarandı, tur kaydı yazıldı, AI AÇIK + Sadece takip + sıradaki bekçi kontrolü planlandı; hata yok.
+
+## 14Ara-s199 — Yarım kalan tur kaldığı listeden sürer
+- Kullanıcı: tarama yarım kalsa bile açılınca kaldığı yerden devam etsin; yeniden "1 tur"a basılınca yeni tur başlasın, bulunanlar takipte kalsın.
+- localStorage "otoIlerleme" {ptr, dongu, z}: her liste bitince yazılır; sayfa yeniden yüklense de tur o listeden sürer (6 saatten eskiyse yok sayılır).
+  Tur bitince silinir. "1 tur"a basmak ptr=0 (yeni tur). Takip kayıtları her durumda korunur.
+- Test: 5 liste bitmişken sayfa yenilendi → 6/9'dan devam, tur bitince Sadece takip; hata yok.

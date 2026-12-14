@@ -5356,7 +5356,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="14Ara-s198";
+const HZ_SURUM="14Ara-s199";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7211,6 +7211,10 @@ function kirpSor(img){
      döngü başa döndüğünde sıradaki liste bu mumla zaten taranmışsa yeni mum kapanışına (+1 dk) kadar beklenir. Her yeni mumda
      sırası gelince önce 🔭 eşleşme + 🧪 devam kontrolü yapılır. */
   const OTO_P=15*60000,otoPer=t=>Math.floor(t/OTO_P);oto.listeMum=oto.listeMum||{};oto.devamMum=-1;oto.ptr=oto.ptr||0;oto.dongu={t:0,uyan:0,liste:0};
+  /* 14Ara-s199 (kullanıcı: "tarama yarım kalsa bile açıldığında kaldığı yerden devam etsin"): tur ilerlemesi (hangi liste, tur başı,
+     bulunan/coin sayısı) kaydedilir; Safari sayfayı yeniden yüklese bile tur kaldığı listeden sürer. 6 saatten eski ilerleme yok sayılır. */
+  const otoIlerKaydet=()=>{try{localStorage.setItem("otoIlerleme",JSON.stringify({ptr:oto.ptr,dongu:oto.dongu,z:Date.now()}));}catch(_){}};
+  try{const g=JSON.parse(localStorage.getItem("otoIlerleme")||"null");if(g&&Date.now()-g.z<6*3600000&&g.ptr>0){oto.ptr=g.ptr;if(g.dongu)oto.dongu=g.dongu;}}catch(_){}
   function otoPlanla(){ktCiz();}
   const otoUyku=ms=>new Promise(r=>{oto.uyandir=r;setTimeout(r,ms);});
   async function otoTur(){
@@ -7248,8 +7252,8 @@ function kirpSor(img){
         await ktTara(k,null);oto.listeMum[k]=per;
         if(oto.birTurYeni){oto.birTurYeni=false;await bekle(300);continue;} /* s181: liste taranırken 1 tur seçildi → bu liste sayılmaz, tur baştan */
         oto.dongu.uyan+=ktUyanlar(k).length;oto.dongu.liste++;
-        oto.ptr++;
-        if(oto.ptr>=sira.length){oto.ptr=0;const d=oto.dongu;
+        oto.ptr++;otoIlerKaydet(); /* s199 */
+        if(oto.ptr>=sira.length){oto.ptr=0;const d=oto.dongu;try{localStorage.removeItem("otoIlerleme");}catch(_){} /* s199: tur bitti */
           /* s177 (kullanıcı: "1 tur sadece 1 tur atıp dursun"): tur bitince AI tamamen durur, mod normale döner */
           /* 14Ara-s198 (kullanıcı: "telefonda tam tur yapıp bulduklarını takip etsin; ne kadar engel çıksa da bulunanlar ziyan olmasın"):
              1 tur bitince AI DURMAZ → 👁 Sadece takip (bekçi) moduna geçer: yeni tarama yok, her mumda yalnız Sıkı + Devam kontrolü. */
@@ -7275,7 +7279,7 @@ function kirpSor(img){
       /* 13Ara-s181 (kullanıcı: "1 tur tam tur atmıyor"): AI çalışırken seçilince tur listelerin ORTASINDAN başlıyordu (oto.ptr) → yarım tur.
          Artık 1 tur seçilince tur BAŞTAN (Futures yükselenler) başlar, süre sıfırdan ölçülür; turda her liste taranır (bu mumla taranmış olsa da), ek tarama yapılmaz.
          O anda taranan liste bitince sıra başa döner. */
-      if(oto.taramaMod==="birTur"){oto.ptr=0;oto.dongu={t:0,uyan:0,liste:0};oto.birTurYeni=true;}
+      if(oto.taramaMod==="birTur"){oto.ptr=0;oto.dongu={t:0,uyan:0,liste:0};oto.birTurYeni=true;otoIlerKaydet();}
       /* s174 (kullanıcı: "Sadece takip'e basınca kontrol kendiliğinden çalışmalı"): AI kapalıyken bir mod seçilirse AI modu da başlar */
       if(oto.taramaMod!=="surekli"&&!oto.acik){otoAc(true);return;}
       if(oto.taramaMod!=="kapali"&&oto.uyandir)oto.uyandir();ktCiz();}});
