@@ -1195,3 +1195,15 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "100 izleme olunca bilgi alalım, uyarı versin; bazı formasyonlar daha erken dolacak".
 - Kütüphane düğmesi "📉 İzleme (N/100)"; 100'de altın renk "✅ incelemeye hazır". Takip üstünde altın şerit: "📉 100 izlemeye ulaşan
   formasyon: … — incelemeye hazır"; yoksa küçük satır "en çok iz: <formasyon> — N/100". Tüm tür izler sayılır. (Alert/popup yok: AI'yi durdurmasın.)
+
+## 14Ara-s196 — Yeni akış: Eşleşme → Sıkı Adım 1 → Adım 2 → Devam (≈30 dk) + izleme çizimi
+- Kullanıcı: "Eşleşmede yeni bulunanlarla bekleyenler sıkışıyor"; Eşleşme bulduğunu hemen Sıkı Adım 1'e göndersin.
+- Adım 1 (1. tam mum): kanal varsa kanalın ters tarafında kapanış = elenir; kanal yoksa ters renk + girişin ters tarafında kapanış = elenir. Geçerse Adım 2.
+- Adım 2 (2. tam mum): sıkı kontrol (s185, eşikler aynı). Geçerse doğrudan Devam (giriş = o anki canlı fiyat, t0 = son tam mum); geçemezse elenir.
+- Erken hedef: Adım 1/2'de hedef tutarsa doğrudan Sonuç, +1, "erken hedef (sıkı öncesi)" (x.erkenHedef).
+- KALDIRILDI: eski 3-mum kanal silme, teyit/8 mum bekleme (ADAY_MAX), r2N≥2 kuralı. Devam kuralları aynı.
+- Başlıklar: 🔭 Eşleşme = son 1 saatte bulunanlar + şu an nerede (bilgi listesi); 🔒 Sıkı = Adım 1 + Adım 2 alt başlıkları.
+- İzleme: elenen kaydın izi eleme anında yazılır, eleme + 8 mum sonra TEK istekle yol tamamlanır (izTakipTamamla, en çok 25/kontrol);
+  bi = eleme mumu, sonrası "sonra". Kütüphane İzleme'de SVG çizim: yeşil hedef, kırmızı bozulan/elenen, gri sıkı elenen, ● olay, sonrası kesik.
+- Test: B senaryosu +2 Adım 2 onay → Devam → +10 hedef (+1); A senaryosu +2 sıkı eleme → 8 mum sonra iz 10 mum (eleme sonrası %13 hedef yönünde gitmiş!);
+  erken hedef senaryosu +1'de hedef → Sonuç +1; çizim ekran görüntüsü kontrol edildi; konsol hatası yok.
