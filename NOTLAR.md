@@ -1190,3 +1190,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 💾 Yedek al → "izler" alanı; 📂 Yedekten yükle → id ile birleştirilir (aynı iz iki kez sayılmaz). Okuma/puan değişmedi.
 - Test: e2e hedef → iz (devam, 9 mum, en iyi %12,71, hedef %12,13); sıkı elenen → iz (siki); kart butonu/detay doğru; yedek al → sil → yükle ile 1 iz geri geldi.
 - Aşama 2 (yapılacak): izleri büyük görünümde formasyonun üstüne çiz (yeşil hedef, kırmızı bozulma, bozulma noktası işareti).
+
+## 14Ara-s195 — 100 izleme uyarısı
+- Kullanıcı: "100 izleme olunca bilgi alalım, uyarı versin; bazı formasyonlar daha erken dolacak".
+- Kütüphane düğmesi "📉 İzleme (N/100)"; 100'de altın renk "✅ incelemeye hazır". Takip üstünde altın şerit: "📉 100 izlemeye ulaşan
+  formasyon: … — incelemeye hazır"; yoksa küçük satır "en çok iz: <formasyon> — N/100". Tüm tür izler sayılır. (Alert/popup yok: AI'yi durdurmasın.)
