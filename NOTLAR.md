@@ -1155,3 +1155,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Çizgi henüz yoksa asıl görsel açılır (önceki davranış).
 - Üstteki formasyon adına (📚 bağlantı) dokununca kütüphanedeki formasyon büyük görünümde (Orijinal / Sığdır) açılır. Kütüphanede
   bulunamazsa eskisi gibi listeye gider. Taramadaki "📚 Kütüphanede göster" düğmesi değişmedi. Yalnız gösterim.
+
+## 14Ara — SMC fikri (BEKLEMEDE, kod değişmedi)
+- Kullanıcı ile konuşuldu: SMC'yi eşleşme → sıkı arasında filtre olarak kullanma fikri.
+- 15 dk SMC (120 mum ≈ 30 saat) tek başına net yön vermiyor. Örnek: FIGHT (Futures) site LO buldu; SMC yapı 3×BOS ↑ (LO'yu destekliyor)
+  ama fiyat Premium + tepede $ süpürme (SH kurulumu) → karışık.
+- Karar: ŞİMDİLİK BEKLE. Birkaç gün sonra formasyonlar net sonuç vermezse SMC'ye bakılacak.
+- O zaman önerilecek yol: 15 dk formasyona aynı coinin 4 saatlik (uzun vade) SMC yönünü ETİKET olarak ekle (uyumlu / çelişkili / ters);
+  filtre yapmadan önce Sonuç'ta başarı karşılaştırması. Filtre yapılırsa ters olanlar gölge (puansız) takiple izlenmeli.
