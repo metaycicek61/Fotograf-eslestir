@@ -1239,3 +1239,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Test: 994 KB → 3 KB; yeniden açılışta 18/18 görsel geri geldi, 18 önizleme çizildi; puan kaydı ve yeni formasyon kaydı çalıştı;
   yedekte görseller tam (idb: yok); alan doluyken taşıma çalıştı; e2e (sıkı onay → Devam) bozulmadı; konsol hatası yok.
 - Not: her cihaz (telefon / tablet) ilk açılışta kendi taşımasını yapar.
+
+## 15Ara-s201 — AI kapalıyken açılışta takip kontrolü
+- Kullanıcı: "AI kapalı; site açıldığı gibi takiptekileri kontrol ediyor mu?" — Önceden hayır (yalnız AI döngüsü / Kontrol et düğmesi).
+- Artık AI KAPALIYKEN sayfa açılınca (5 sn sonra) ve öne gelince Sıkı + Devam bir kez kontrol edilir; yeni tarama yok; aynı 15 dk aralığında bir kez.
+- Test: AI kapatıldı, 2 mum ileri, sayfa açıldı → aday kendiliğinden Adım 2 → Devam; hata yok.
+- Not: s200 sonrası kütüphane IndexedDB'den doldurulmuş hâlde tarama/sıkı (e2e) doğrulandı.

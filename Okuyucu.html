@@ -5405,7 +5405,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="15Ara-s200";
+const HZ_SURUM="15Ara-s201";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7338,6 +7338,14 @@ function kirpSor(img){
   document.addEventListener("pointerdown",()=>{if(oto.acik&&!oto.kilit)otoKilit().then(()=>{if(oto.kilit)ktCiz();});},{passive:true}); /* bazı tarayıcılar kilit için dokunuş ister */
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!oto.acik)return;otoKilit();
     if(!oto.calisiyor)otoTur();else if(oto.uyandir)oto.uyandir();});
+  /* 15Ara-s201 (kullanıcı: "AI kapalı; site açıldığı gibi takiptekileri kontrol ediyor mu?"): AI KAPALIYKEN de sayfa açılınca / öne
+     gelince Sıkı + Devam bir kez kontrol edilir (yeni tarama YOK). Aynı mum aralığında bir kez; mumlar kapanıştan 1 dk sonra hazır. */
+  let acilisKontrolPer=-1;
+  const acilisKontrol=()=>{try{if(oto.acik||devamCalisiyor||taraniyor||document.visibilityState!=="visible")return;
+    if(!takip.some(x=>x.durum==="aday"||AKTIF.has(x.durum)))return;
+    const per=Math.floor((Date.now()-60000)/(15*60000));if(per===acilisKontrolPer)return;acilisKontrolPer=per;devamKontrol();}catch(_){}};
+  setTimeout(acilisKontrol,5000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(acilisKontrol,2000);});
   function otoHtml(){
     let h='<div style="margin:2px 0 8px;padding:8px 10px;border-radius:10px;border:1px solid '+(oto.acik?'#22c55e':'#374151')+';background:'+(oto.acik?'#052e16':'#111827')+'">'
       +'<div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px;flex:1">🤖 AI modu (bu cihaz) • '+(oto.acik?'<span style="color:#4ade80">AÇIK</span>':'<span style="color:#9ca3af">KAPALI</span>')+'</b>'
