@@ -627,6 +627,45 @@ const SHAPE_WEIGHT=.95;
 const AI_WEIGHT=.05;
 
 const STORAGE_KEY="chartReferences";
+/* 15Ara-s200 (kullanıcı onayı, yedek alındı): KÜTÜPHANE GÖRSELLERİ büyük alana (IndexedDB "okuyucuKutuphane"/"resim").
+   Küçük kayıt alanında (localStorage ~5 MB) yalnız kütüphanenin HAFİF hâli kalır (ad, puan, olaylar, kanallar…); görsel alanları
+   (src, hazir.orijinal, hazir.temizOrj) "idb:<anahtar>" ile yer tutar. Açılışta görseller büyük alandan geri doldurulur.
+   Taşıma bir kez: önce hepsi büyük alana yazılır, GERİ OKUNUP boyları doğrulanır, ancak ondan sonra küçük alan hafifletilir.
+   Okuma/eşleştirme/puan DEĞİŞMEZ (bellekteki kütüphane yine tam görselli). */
+const KUT={db:null,hazir:false,tasindi:(()=>{try{return localStorage.getItem("kutIDB")==="1";}catch(_){return false;}})(),bekleyen:false,harita:new Map(),yazili:new Map(),eksik:0};
+KUT.P=new Promise(r=>{KUT.coz=r;});
+const KUT_ALAN=[["src"],["hazir","orijinal"],["hazir","temizOrj"]];
+const kutAl=(r,a)=>a.length===1?r[a[0]]:(r[a[0]]&&r[a[0]][a[1]]);
+const kutKoy=(r,a,v)=>{if(a.length===1)r[a[0]]=v;else if(r[a[0]])r[a[0]][a[1]]=v;};
+const kutResimMi=v=>typeof v==="string"&&v.startsWith("data:")&&v.length>1500;
+function kutDB(){return new Promise(res=>{if(KUT.db)return res(KUT.db);try{if(!window.indexedDB)return res(null);const q=indexedDB.open("okuyucuKutuphane",1);
+  q.onupgradeneeded=()=>{try{q.result.createObjectStore("resim",{keyPath:"k"});}catch(_){}};q.onsuccess=()=>{KUT.db=q.result;res(KUT.db);};q.onerror=()=>res(null);}catch(_){res(null);}});}
+function kutAnahtar(r){if(!r.rk)r.rk="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);return r.rk;}
+function kutHafif(){return references.map(r=>{kutAnahtar(r);const c=Object.assign({},r);if(c.hazir)c.hazir=Object.assign({},c.hazir);
+  KUT_ALAN.forEach(a=>{if(kutResimMi(kutAl(c,a)))kutKoy(c,a,"idb:"+r.rk+"|"+a.join("."));});return c;});}
+function kutYazilacak(){const L=[];references.forEach(r=>KUT_ALAN.forEach(a=>{const v=kutAl(r,a);if(kutResimMi(v)){const k=kutAnahtar(r)+"|"+a.join(".");if(KUT.yazili.get(k)!==v.length)L.push({k,src:v});}}));return L;}
+function kutYaz(L){return new Promise(async res=>{if(!L.length)return res(true);const db=await kutDB();if(!db)return res(false);
+  try{const tx=db.transaction("resim","readwrite"),st=tx.objectStore("resim");L.forEach(o=>st.put(o));
+    tx.oncomplete=()=>{L.forEach(o=>{KUT.yazili.set(o.k,o.src.length);KUT.harita.set(o.k,o.src);});res(true);};tx.onerror=tx.onabort=()=>res(false);}catch(_){res(false);}});}
+function kutOku(){return new Promise(async res=>{const db=await kutDB();if(!db)return res(null);
+  try{const q=db.transaction("resim").objectStore("resim").getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res(null);}catch(_){res(null);}});}
+async function kutBaslat(){
+  try{
+    if(!KUT.tasindi&&references.some(r=>KUT_ALAN.some(a=>String(kutAl(r,a)||"").startsWith("idb:"))))KUT.tasindi=true; /* bayrak yazılamamış olabilir */
+    if(KUT.tasindi){const L=await kutOku();(L||[]).forEach(o=>{KUT.harita.set(o.k,o.src);KUT.yazili.set(o.k,o.src.length);});let eksik=0;
+      references.forEach(r=>KUT_ALAN.forEach(a=>{const v=kutAl(r,a);if(typeof v==="string"&&v.startsWith("idb:")){const s2=KUT.harita.get(v.slice(4));if(s2)kutKoy(r,a,s2);else eksik++;}}));
+      KUT.eksik=eksik;if(eksik)console.warn("kütüphane: büyük alanda bulunamayan görsel",eksik);}
+    else{const L=kutYazilacak();
+      if(L.length&&window.indexedDB&&await kutYaz(L)){const R=await kutOku(),m=new Map((R||[]).map(o=>[o.k,(o.src||"").length]));
+        if(L.every(o=>m.get(o.k)===o.src.length)){
+          /* alan doluyken de çalışsın: önce büyük kayıt HAFİFİYLE değiştirilir (yer açılır), sonra bayrak */
+          try{localStorage.setItem(STORAGE_KEY,JSON.stringify(kutHafif()));KUT.tasindi=true;KUT.tasindiYeni=true;}catch(e){console.warn("hafif kütüphane yazılamadı",e);}
+          if(KUT.tasindi){try{localStorage.setItem("kutIDB","1");}catch(_){}}}}}
+  }catch(e){console.warn("kutBaslat",e);}
+  KUT.hazir=true;KUT.coz();
+  if(KUT.bekleyen){KUT.bekleyen=false;try{saveReferences();}catch(_){}}
+  try{referenceCache.clear();renderReferences();}catch(_){}
+}
 
 /* Tarama kutusu referans tuvaliyle (502x277) aynı orandadır,
    böylece mumlar gerilmez. Kutu sabit değil: kamera alanının
@@ -923,6 +962,7 @@ const clearBtn=document.getElementById("clearBtn");
 
 let references=loadReferences();
 updateReferenceCounts();
+kutBaslat(); /* s200 */
 /* 8Ara-s68: yalnız GÖSTERİM — kütüphane kartındaki görselin aynısını Veri sonuçlarına verir (okumaya dokunmaz) */
 /* 8Ara-s86: sonuç kartından kütüphanedeki kayda git (kütüphaneyi aç, karta kaydır, sarıyla vurgula) / büyük aç */
 window.__kutuphaneGoster=ad=>{
@@ -1079,6 +1119,7 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
   const $y=id=>document.getElementById(id),durum=t=>{$y("yedekDurum").innerHTML=t;};
   const temiz=r=>{const c=JSON.parse(JSON.stringify(r));if(c.hazir)delete c.hazir._R;return c;};
   $y("yedekAl").onclick=async()=>{
+    await KUT.P; /* s200: görseller yüklenmeden yedek alınmaz */
     if(!references.length){durum("Kütüphane boş, yedeklenecek kayıt yok.");return;}
     const t=new Date(),pad=n=>String(n).padStart(2,"0");
     const ad="formasyon-kutuphane-"+t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())+"-"+pad(t.getHours())+pad(t.getMinutes())+".json";
@@ -1159,6 +1200,13 @@ function loadReferences(){
 function saveReferences(){
   setTimeout(()=>{updateReferenceCounts();},0);
   /* 14Ara-s193: kayıt alanı (localStorage) dolarsa sessizce kaybolmasın: işaretle, Takip'te uyarı göster */
+  if(KUT.tasindi){ /* s200: görseller büyük alanda; küçük alana hafif kütüphane */
+    if(!KUT.hazir){KUT.bekleyen=true;return;}
+    const hafifYaz=()=>{localStorage.setItem(STORAGE_KEY,JSON.stringify(kutHafif()));window.__kutKayitHata=false;};
+    const L=kutYazilacak();
+    if(!L.length){try{hafifYaz();}catch(e){window.__kutKayitHata=true;try{window.__kayitUyar&&window.__kayitUyar();}catch(_){}throw e;}return;}
+    kutYaz(L).then(ok=>{try{if(!ok)throw new Error("büyük alana yazılamadı");hafifYaz();}catch(e){window.__kutKayitHata=true;console.warn("kütüphane kaydedilemedi",e);try{window.__kayitUyar&&window.__kayitUyar();}catch(_){}}});
+    return;}
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(references));window.__kutKayitHata=false;}
   catch(e){window.__kutKayitHata=true;console.warn("kütüphane kaydedilemedi",e);try{window.__kayitUyar&&window.__kayitUyar();}catch(_){}throw e;}
 }
@@ -2616,6 +2664,7 @@ function captureScanRegion(givenFull){
 }
 
 function imageToCanvas(src){
+  if(typeof src==="string"&&src.startsWith("idb:"))return KUT.P.then(()=>imageToCanvas(KUT.harita.get(src.slice(4))||"")); /* s200 */
 
   return new Promise((resolve,reject)=>{
 
@@ -5356,7 +5405,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="14Ara-s199";
+const HZ_SURUM="15Ara-s200";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){

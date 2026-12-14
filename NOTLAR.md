@@ -1228,3 +1228,14 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - localStorage "otoIlerleme" {ptr, dongu, z}: her liste bitince yazılır; sayfa yeniden yüklense de tur o listeden sürer (6 saatten eskiyse yok sayılır).
   Tur bitince silinir. "1 tur"a basmak ptr=0 (yeni tur). Takip kayıtları her durumda korunur.
 - Test: 5 liste bitmişken sayfa yenilendi → 6/9'dan devam, tur bitince Sadece takip; hata yok.
+
+## 15Ara-s200 — Kütüphane görselleri büyük alana (IndexedDB)
+- Sebep: kayıt alanı 5,5 MB (kütüphane 4,27 MB) → s193 koruması sürekli eski Sonuç kartlarını siliyordu. Kullanıcı yedek aldı, onay verdi.
+- IndexedDB "okuyucuKutuphane"/"resim" {k: rk|alan, src}. Görsel alanlar: src, hazir.orijinal, hazir.temizOrj (data:, >1500 karakter).
+  localStorage "chartReferences" = HAFİF kütüphane (görseller "idb:<rk>|<alan>"). Bellekteki references TAM (açılışta kutBaslat doldurur).
+- Taşıma bir kez: büyük alana yaz → geri oku, boyları doğrula → hafifi yaz (yer açar) → "kutIDB"=1. Bayrak yazılamazsa "idb:" görülünce taşınmış sayılır.
+- saveReferences: taşındıysa yeni/değişen görseller önce büyük alana, sonra hafif kayıt; açılış bitmeden kayıt istenirse sonra yapılır.
+  imageToCanvas "idb:" görürse açılışı bekler. 💾 Yedek al açılışı bekler → yedekte görseller TAM.
+- Test: 994 KB → 3 KB; yeniden açılışta 18/18 görsel geri geldi, 18 önizleme çizildi; puan kaydı ve yeni formasyon kaydı çalıştı;
+  yedekte görseller tam (idb: yok); alan doluyken taşıma çalıştı; e2e (sıkı onay → Devam) bozulmadı; konsol hatası yok.
+- Not: her cihaz (telefon / tablet) ilk açılışta kendi taşımasını yapar.
