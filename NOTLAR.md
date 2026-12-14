@@ -1245,3 +1245,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Artık AI KAPALIYKEN sayfa açılınca (5 sn sonra) ve öne gelince Sıkı + Devam bir kez kontrol edilir; yeni tarama yok; aynı 15 dk aralığında bir kez.
 - Test: AI kapatıldı, 2 mum ileri, sayfa açıldı → aday kendiliğinden Adım 2 → Devam; hata yok.
 - Not: s200 sonrası kütüphane IndexedDB'den doldurulmuş hâlde tarama/sıkı (e2e) doğrulandı.
+
+## 15Ara — PLAN NOTU (kullanıcı, ileriye dönük; kod değişmedi)
+- Formasyonlar ve kütüphane HAZIR olunca, takibin 2. adımında (Sıkı Adım 2) CANLI eşleştirme yapılacak
+  (mum kapanışını beklemeden anlık fiyatla kontrol).
+- ÖNKOŞUL: önce kütüphanenin hazır olması (📉 İzleme verileriyle formasyonların doğrulanması / düzeltilmesi). O zamana kadar
+  kontroller tam (kapanmış) mumlarla yapılmaya devam eder; iğneler mumun en yüksek/en düşük değeriyle zaten yakalanıyor.
