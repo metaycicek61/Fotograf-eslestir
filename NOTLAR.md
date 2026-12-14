@@ -1216,3 +1216,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
      Devam'da geçmişe dönük değerlendirilir (eskiden giriş = açılış anındaki canlı fiyattı → aradaki hareket kayboluyordu). Kartta not yazılır.
 - Test: +1'den +7'ye atlama → giriş 0,2505 (Adım 2 kapanışı, canlı 0,232 değil), Devam +10'da hedef (zamanında çalışmayla aynı sonuç).
 - Ekran kapalıyken yeni TARAMA yapılamaz (o arada oluşan yeni formasyonlar kaçar); takip/kontroller kaybolmaz.
+
+## 14Ara-s198 — "1 tur" bitince AI durmaz → Sadece takip (telefon için)
+- Kullanıcı: telefonda tam tur yapıp bulduklarını takip etsin; ne kadar engel çıksa da bulunanlar ziyan olmasın.
+- s177'nin yerine: 1 tur bitince taramaMod = "kapali" (👁 Sadece takip / bekçi), AI AÇIK kalır; her mumda yalnız Sıkı + Devam kontrolü.
+  Düğme adı "1️⃣ 1 tur → sonra takip". Durdurmak için ⏹ Durdur. Ekran kapalı kalırsa açılınca s197 ile geçmişe dönük devam.
+- Test: 1 tur seçildi → 9 liste tarandı, tur kaydı yazıldı, AI AÇIK + Sadece takip + sıradaki bekçi kontrolü planlandı; hata yok.
