@@ -1083,7 +1083,8 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
     const t=new Date(),pad=n=>String(n).padStart(2,"0");
     const ad="formasyon-kutuphane-"+t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())+"-"+pad(t.getHours())+pad(t.getMinutes())+".json";
     const veri={tur:"FormasyonOkuyucuYedek",surum:1,tarih:t.toISOString(),siteSurum:(typeof HZ_SURUM!=="undefined"?HZ_SURUM:""),adet:references.length,kayitlar:references.map(temiz),
-      tablolar:(()=>{try{return JSON.parse(localStorage.getItem("veriTablolar")||"null");}catch(e){return null;}})()};
+      tablolar:(()=>{try{return JSON.parse(localStorage.getItem("veriTablolar")||"null");}catch(e){return null;}})(),
+      izler:IZ.liste /* s194: 📉 izleme kayıtları da yedekte */};
     const metin=JSON.stringify(veri),boyut=(metin.length/1048576).toFixed(1);
     const dosya=new File([metin],ad,{type:"application/json"});
     try{
@@ -1110,6 +1111,8 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
       try{saveReferences();}catch(err){references.splice(references.length-eklendi,eklendi);throw new Error("Kaydedilemedi (telefon hafızası dolu olabilir): "+(err&&err.message||err));}
       referenceCache.clear();renderReferences();
       if(v&&v.tablolar&&!localStorage.getItem("veriTablolar")){try{localStorage.setItem("veriTablolar",JSON.stringify(v.tablolar));}catch(err){}}
+      let izN=0;if(v&&Array.isArray(v.izler)&&v.izler.length){izN=await izYaz(v.izler);try{renderReferences();}catch(_){}} /* s194 */
+      if(izN)setTimeout(()=>{const d=$y("yedekDurum");if(d)d.innerHTML+=" • 📉 "+izN+" yeni izleme kaydı eklendi";},0);
       durum("✅ Yedekten yüklendi: "+eklendi+" formasyon eklendi"+(atlandi?" • "+atlandi+" tanesi zaten vardı":"")+" • 🔄 "+(birlesO?birlesF+" formasyonda "+birlesO+" yeni puan kaydı birleştirildi":"yeni puan kaydı yok (puanlar aynı)")+" • toplam "+references.length+".");
     }catch(err){durum("❌ "+(err&&err.message||err));}
   };
@@ -1299,6 +1302,34 @@ function formTuttu(ref){const sk=ref&&ref.skor||{};return Object.keys(sk).reduce
 function formSkor(ref){return formTuttu(ref)-((ref&&ref.eksiSkor)||0);}
 function kralMi(ref){return !!(ref&&(ref.kral||(ref.kralAralik&&Object.keys(ref.kralAralik).length)));}
 function kralYazi(ref){const a=ref.kralAralik?Object.keys(ref.kralAralik).map(k=>ARALIK_AD[k]||k):[];return a.length?a.join(", "):"";}
+/* 14Ara-s194 (kullanıcı): 📉 İZLEME — elenen / bozulan / hedefe giden her formasyonun girişten sonuca kadarki yolu (yalnız sayılar,
+   görsel yok) kütüphanede formasyonun altında görünür. Veri Safari'nin BÜYÜK alanında (IndexedDB) durur; küçük kayıt alanını (kütüphane
+   + puanlar) doldurmaz. 💾 Yedek al'a dahil, 📂 Yedekten yükle ile birleştirilir (aynı iz iki kez sayılmaz). Okuma/puan DEĞİŞMEZ. */
+const IZ={db:null,liste:[],hazir:false};
+const IZ_TUR={hedef:"🎯 hedef",bozuldu:"❌ bozuldu",kanal:"📐 kanal dışı",ters:"⇄ ters formasyon",fiyatTers:"↘ 2 mum ters",siki:"🔒 sıkı elendi",sure:"⏳ süre / işlem yok"};
+function izAc(){return new Promise(res=>{try{if(!window.indexedDB)return res(null);const q=indexedDB.open("okuyucuIzleme",1);
+  q.onupgradeneeded=()=>{try{q.result.createObjectStore("iz",{keyPath:"id"});}catch(_){}};q.onsuccess=()=>{IZ.db=q.result;res(IZ.db);};q.onerror=()=>res(null);}catch(_){res(null);}});}
+async function izYukle(){await izAc();if(!IZ.db)return;
+  await new Promise(res=>{try{const r=IZ.db.transaction("iz").objectStore("iz").getAll();r.onsuccess=()=>{IZ.liste=r.result||[];IZ.hazir=true;res();};r.onerror=()=>res();}catch(_){res();}});
+  try{renderReferences();}catch(_){}}
+function izYaz(kayitlar){return new Promise(async res=>{if(!IZ.db)await izAc();if(!IZ.db)return res(0);
+  try{const tx=IZ.db.transaction("iz","readwrite"),st=tx.objectStore("iz");let n=0;
+    kayitlar.forEach(k=>{if(!k||!k.id)return;const i=IZ.liste.findIndex(x=>x.id===k.id);if(i<0){IZ.liste.push(k);n++;}else IZ.liste[i]=k;st.put(k);});
+    tx.oncomplete=()=>res(n);tx.onerror=()=>res(0);}catch(_){res(0);}});}
+window.__izEkle=k=>{izYaz([k]).then(n=>{if(n){try{renderReferences();}catch(_){}}});};
+window.__izListe=()=>IZ.liste;
+izYukle();
+function izOzetHtml(ad){const L=IZ.liste.filter(k=>k.ad===ad);if(!L.length)return null;
+  const say={};L.forEach(k=>{say[k.tur]=(say[k.tur]||0)+1;});
+  const kotu=L.filter(k=>k.tur!=="hedef"&&k.tur!=="siki"&&k.n);
+  let ozet="";if(kotu.length){const ns=kotu.map(k=>k.bi!=null?k.bi+1:k.n).sort((a,b)=>a-b),med=ns[Math.floor(ns.length/2)];
+    const ilk3=ns.filter(v=>v<=3).length;ozet='<br>Bozulma/eleme ortanca: kırılımdan <b>'+med+'. mumda</b> • ilk 3 mumda: '+ilk3+'/'+ns.length
+      +(kotu.length<10?' <span style="color:#fbbf24">(az örnek — karar için en az 10)</span>':'');}
+  const satir=k=>{const d=new Date(k.z);return '<div style="border-top:1px solid #334155;padding:3px 0">'+(IZ_TUR[k.tur]||k.tur)+' • '+(k.y>0?'LO ▲':'SH ▼')+' • '+k.coin+' '+(k.ar||'')
+    +' • '+(k.n||0)+' mum'+(k.bi!=null?' (olay '+(k.bi+1)+'. mum)':'')+(k.mx!=null?' • en iyi %'+k.mx.toFixed(2).replace('.',',')+' en kötü %'+k.mn.toFixed(2).replace('.',','):'')
+    +(k.hd!=null?' • hedef %'+k.hd.toFixed(2).replace('.',','):'')+'<br><span style="color:#94a3b8">'+(k.sb||'')+' • '+d.getDate()+'.'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</span></div>';};
+  return {n:L.length,html:'<div>'+Object.keys(say).map(t=>(IZ_TUR[t]||t)+' '+say[t]).join(' • ')+ozet+'</div>'+L.slice().sort((a,b)=>b.z-a.z).slice(0,15).map(satir).join('')+(L.length>15?'<div style="color:#94a3b8">… son 15 gösteriliyor (toplam '+L.length+')</div>':'')};}
+const izAcik=new Set();
 function renderReferences(){
 
   refsEl.innerHTML="";
@@ -1410,6 +1441,12 @@ function renderReferences(){
     box.appendChild(img);
     box.appendChild(name);
     box.appendChild(skorEl);box.appendChild(skorSat);if(skorSat.__ozet)box.appendChild(skorSat.__ozet);if(skorSat.__oran)box.appendChild(skorSat.__oran);
+    {const oz=izOzetHtml(ref.name),izb=document.createElement("button"),izd=document.createElement("div"); /* s194: 📉 İzleme */
+     izb.style.cssText="width:100%;margin:4px 0 0;padding:6px 4px;font-size:12px;background:"+(oz?"#1e3a5f":"#1f2937");
+     izb.textContent="📉 İzleme ("+(oz?oz.n:0)+")"+(oz?(izAcik.has(ref.name)?" ▴":" ▾"):" • henüz kayıt yok");
+     izd.className="small";izd.style.cssText="margin-top:4px;text-align:left;line-height:1.35;display:"+(oz&&izAcik.has(ref.name)?"block":"none");if(oz)izd.innerHTML=oz.html;
+     izb.onclick=()=>{if(!oz)return;if(izAcik.has(ref.name))izAcik.delete(ref.name);else izAcik.add(ref.name);izd.style.display=izAcik.has(ref.name)?"block":"none";izb.textContent="📉 İzleme ("+oz.n+")"+(izAcik.has(ref.name)?" ▴":" ▾");};
+     box.appendChild(izb);box.appendChild(izd);}
     box.appendChild(kralBtn);
     box.appendChild(del);
     box.appendChild(onay);
@@ -5299,7 +5336,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="14Ara-s193";
+const HZ_SURUM="14Ara-s194";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7360,6 +7397,18 @@ function kirpSor(img){
      (en eskiler düşer). Mum saklanmaz (Binance'ten zamanla yeniden çekilebilir). Sonuç bölümünün altında açılır özet. Kurallar değişmedi. */
   const COP_MAX=400; /* s193: 1000 → 400 (kayıt alanı) */let copKayit=[];try{copKayit=JSON.parse(localStorage.getItem("copKayit")||"[]");if(!Array.isArray(copKayit))copKayit=[];}catch(_){copKayit=[];}
   let copAcik=false;
+  /* s194: 📉 izleme kaydı — mumlar: girişten (eşleşme/teyit) sonra olay mumuna kadar TAM mumlar. Fiyatlar girişe göre %, formasyon yönüne
+     göre işaretli (+ = formasyon yönünde). bi = olay mumunun sırası (0 = kırılımdan sonraki 1. mum). */
+  function izKaydet(x,tur,sebep,mumlar,olayT,baz){try{if(typeof window.__izEkle!=="function")return;
+    const M=(mumlar||[]).filter(k=>olayT==null||k.t<=olayT),bas=baz||x.ilkFiyat||x.fiyat;if(!bas)return;
+    const pc=v=>Math.round((v-bas)/bas*100*x.yon*100)/100;let p=M.map(k=>pc(k.c));
+    if(p.length>80){const st=p.length/80,q=[];for(let i=0;i<80;i++)q.push(p[Math.floor(i*st)]);q[79]=p[p.length-1];p=q;}
+    const lehE=M.map(k=>pc(x.yon>0?k.h:k.l)),aleyE=M.map(k=>pc(x.yon>0?k.l:k.h));
+    window.__izEkle({id:x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+tur,ad:x.ad,sym:x.sym,coin:x.coin,ar:x.ar,y:x.yon,tur,sb:sebep||x.sebep||"",z:Date.now(),
+      gir:baz?"devam":"esl",t0:x.ilkT0||x.t0,n:M.length,bi:M.length?M.length-1:null,p,
+      mx:lehE.length?Math.max(...lehE):null,mn:aleyE.length?Math.min(...aleyE):null,
+      hd:x.yak!=null?Math.round((x.yak-bas)/bas*100*x.yon*100)/100:null,bz:x.bozSinir!=null?Math.round((x.bozSinir-bas)/bas*100*x.yon*100)/100:null,
+      ht:x.hedefTip||null,lst:x.liste||null,f:x.fut?1:0});}catch(_){}}
   function copEkle(x,tur,sebep){try{copKayit.push({c:x.coin,s:x.sym,f:x.fut?1:0,ar:x.ar,t0:x.ilkT0||x.t0,ad:x.ad,y:x.yon,p:x.ilkFiyat||x.fiyat,tur,sb:sebep||x.sebep||"",z:Date.now()});
     if(copKayit.length>COP_MAX)copKayit.splice(0,copKayit.length-COP_MAX);localStorage.setItem("copKayit",JSON.stringify(copKayit));}catch(_){}}
   let devamCalisiyor=false;
@@ -7424,6 +7473,7 @@ function kirpSor(img){
           adaySilinen.unshift({coin:x.coin,ad:x.ad,t:Date.now(),y:Math.round(tersY*100)/100});adaySilinen=adaySilinen.slice(0,10);
           try{localStorage.setItem("adaySilinen",JSON.stringify(adaySilinen));}catch(_){}
           copEkle(x,"kanal","kanalın ters tarafında "+ADAY_DIS+" tam mum"); /* s184 */
+          izKaydet(x,"kanal","kanalın ters tarafında "+ADAY_DIS+" tam mum",bak); /* s194 */
           const i=takip.indexOf(x);if(i>=0)takip.splice(i,1);birinciSil(x);takipKaydet();takipCiz();continue;}
         const kanalOk=x.kanal&&(lehK||tam.length>=ADAY_BEKLE);
         if(r2Ters){x.durum="elendi2";x.sebep="yeniden taramada ters formasyon: "+x.r2.ad;}
@@ -7438,6 +7488,7 @@ function kirpSor(img){
         else if(!x.kanal&&tam.length>=ADAY_MAX){x.durum="elendi2";x.sebep=ADAY_MAX+" tam mumda teyit gelmedi";}
         else if(!x.kanal&&s2.length===2&&ters===2&&(fy-x.fiyat)*x.yon<0){x.durum="elendi2";x.sebep="son 2 tam mum ters, fiyat ters";}
         if(x.durum==="elendi2"&&!x.copta){x.copta=true;copEkle(x,/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":"sure");} /* s184 */
+        if(x.durum==="elendi2"&&!x.izde){x.izde=true;izKaydet(x,/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/2 tam mum ters/.test(x.sebep||"")?"fiyatTers":"sure",x.sebep,tam);} /* s194 */
         if(x.durum!=="aday")birinciSil(x);
         /* 11Ara-s148 (kullanıcı: "2 kez formasyon kontrolü yapıyoruz; sonuçta puan alan/almayan sıralamayla tespit edilecek"): 🚫 devam etmedi → −1 */
         /* 12Ara-s162 (kullanıcı: "sıkı mod eleme yapınca puan neden değişsin?"): 1. eşleşme artık gevşek (s161) → sıkı modun elemesi
@@ -7477,6 +7528,8 @@ function kirpSor(img){
            Kütüphanedeki ↶ ile geri alınabilir (elle günlüğüne yazılır). Kural öncesi bitmiş eski sonuçlara dokunulmaz. */
         if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){
           const ok=window.__formasyonSonuc(x.ad,x.durum==="hedef",x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?(x.durum==="hedef"?"+1":"−1"):"yok";}
+        if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.izde){x.izde=true; /* s194: girişten olay mumuna kadar */
+          izKaydet(x,x.durum,x.durum==="hedef"?"hedefe ulaştı"+(x.hedefTip==="igne"?" (iğne)":x.hedefTip==="kapanis"?" (kapanış)":""):"bozulma sınırı altında 2 ters mum",sonra,x.durum==="hedef"?x.hedefKT:x.bozT,x.fiyat);}
         else if(lehte>=0)x.durum="devam";
         else x.durum="zayif";
         takipKaydet();takipCiz();

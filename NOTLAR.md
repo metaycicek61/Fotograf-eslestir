@@ -1180,3 +1180,13 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   elenir (puan yok, Elenenler'e "⏳ süre"). Ağ hatasında (veri hiç gelmez) eleme YOK.
 - Test: FTM okunmadı + eski FTM adayı elendi, yeni aday kaldı; kota dolu senaryoda azaltma ile kayıt başarılı (🚫 40, 🎯 200, aday korundu);
   hiç yer yoksa uyarı çıktı; e2e akışı (sıkı onay → Devam) bozulmadı; konsol hatası yok.
+
+## 14Ara-s194 — 📉 İzleme (aşama 1: kayıt + kütüphanede liste + yedek)
+- Kullanıcı: elenen/bozulan formasyonların nerede, hangi yönde kırıldığı kütüphanede formasyonun altında tutulsun; ~100 denemede doğru yön.
+- Veri IndexedDB "okuyucuIzleme"/"iz" (büyük alan; localStorage'ı doldurmaz). Kayıt: id = sym|ar|ilkT0|tur; tur: hedef, bozuldu, kanal,
+  ters, fiyatTers, siki, sure. p = girişten olay mumuna kapanışlar (% giriş, + = formasyon yönü, en çok 80 nokta), bi = olay mumu sırası,
+  mx/mn = en iyi/en kötü fitil %, hd = hedef %, bz = bozulma sınırı %, gir = esl (eşleşme fiyatı) | devam (Devam giriş fiyatı).
+- Kütüphane kartında "📉 İzleme (N)" → tür sayıları, bozulma ortanca mumu, ilk 3 mumda bozulan oranı (10'dan az örnekte uyarı), son 15 kayıt.
+- 💾 Yedek al → "izler" alanı; 📂 Yedekten yükle → id ile birleştirilir (aynı iz iki kez sayılmaz). Okuma/puan değişmedi.
+- Test: e2e hedef → iz (devam, 9 mum, en iyi %12,71, hedef %12,13); sıkı elenen → iz (siki); kart butonu/detay doğru; yedek al → sil → yükle ile 1 iz geri geldi.
+- Aşama 2 (yapılacak): izleri büyük görünümde formasyonun üstüne çiz (yeşil hedef, kırmızı bozulma, bozulma noktası işareti).
