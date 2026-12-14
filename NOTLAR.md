@@ -1163,3 +1163,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Karar: ŞİMDİLİK BEKLE. Birkaç gün sonra formasyonlar net sonuç vermezse SMC'ye bakılacak.
 - O zaman önerilecek yol: 15 dk formasyona aynı coinin 4 saatlik (uzun vade) SMC yönünü ETİKET olarak ekle (uyumlu / çelişkili / ters);
   filtre yapmadan önce Sonuç'ta başarı karşılaştırması. Filtre yapılırsa ters olanlar gölge (puansız) takiple izlenmeli.
+
+## 14Ara — Devam süre sınırı: KARAR = YOK (kalsın)
+- Örnek: ALT (LO · Düşen takoz) 107 mum Devam'da, fiyat +%0,27; hedef/bozulma ~%4 uzakta.
+- Kullanıcı: süre sınırı konmasın; uzun süren takip "piyasa çok durgun" bilgisini veriyor (BTC ile de görülüyor), pekiştirici bilgi.
+- İleride gerekirse: sonuç kartına "kaç mumda sonuçlandı" bilgisi eklenip geç gelen +1/−1'ler ayrı değerlendirilebilir (öneri, yapılmadı).
