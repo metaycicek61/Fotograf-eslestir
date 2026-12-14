@@ -1207,3 +1207,12 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   bi = eleme mumu, sonrası "sonra". Kütüphane İzleme'de SVG çizim: yeşil hedef, kırmızı bozulan/elenen, gri sıkı elenen, ● olay, sonrası kesik.
 - Test: B senaryosu +2 Adım 2 onay → Devam → +10 hedef (+1); A senaryosu +2 sıkı eleme → 8 mum sonra iz 10 mum (eleme sonrası %13 hedef yönünde gitmiş!);
   erken hedef senaryosu +1'de hedef → Sonuç +1; çizim ekran görüntüsü kontrol edildi; konsol hatası yok.
+
+## 14Ara-s197 — Ekran kapalıyken geçen zaman (gecikmeli kontrol)
+- Kullanıcı: "AI'yi telefonda açtım, ekranı kapatmak zorunda kaldım; açınca geçen zamandaki kontroller yapılacak mı?"
+- Ekran kapalıyken Safari sayfayı durdurur; açılınca kontrol geçmişe dönük çalışır (tüm mumlar girişten okunur). İki düzeltme:
+  1) Erken hedef yalnız Adım 2 mumuna kadar aranır (sonrası Devam kurallarıyla).
+  2) Adım 2 geçişi gecikmeliyse (Adım 2 mumu 2 aralıktan eski) giriş = Adım 2 mumunun kapanışı, t0 = o mum → aradaki mumlar
+     Devam'da geçmişe dönük değerlendirilir (eskiden giriş = açılış anındaki canlı fiyattı → aradaki hareket kayboluyordu). Kartta not yazılır.
+- Test: +1'den +7'ye atlama → giriş 0,2505 (Adım 2 kapanışı, canlı 0,232 değil), Devam +10'da hedef (zamanında çalışmayla aynı sonuç).
+- Ekran kapalıyken yeni TARAMA yapılamaz (o arada oluşan yeni formasyonlar kaçar); takip/kontroller kaybolmaz.

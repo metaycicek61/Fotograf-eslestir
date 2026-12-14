@@ -5356,7 +5356,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="14Ara-s196";
+const HZ_SURUM="14Ara-s197";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7489,7 +7489,10 @@ function kirpSor(img){
            Adım 1/2'de hedef tutarsa ERKEN HEDEF → doğrudan 📒 Sonuç (+1, "erken hedef (sıkı öncesi)"). Eski 3-mum kanal silme ve
            teyit/8 mum bekleme kaldırıldı. Elenenler 📉 İzleme'ye (eleme noktası + sonrası 8 mum). */
         const ilk0=x.ilkFiyat||x.fiyat;
-        {const hE=x.yak!=null?sonra.find(k=>x.yon>0?k.h>=x.yak:k.l<=x.yak):null;
+        /* s197 (kullanıcı: "ekranı kapattım, açınca geçen zamandaki kontroller yapılacak mı"): erken hedef YALNIZ Adım 2 mumuna (2. tam mum)
+           kadar aranır; sonrası Devam kurallarıyla geçmişe dönük değerlendirilir (ekran kapalıyken geçen mumlar karışmasın). */
+        const a2T=tam.length>=2?tam[1].t:Infinity;
+        {const hE=x.yak!=null?sonra.find(k=>k.t<=a2T&&(x.yon>0?k.h>=x.yak:k.l<=x.yak)):null;
          if(hE){x.durum="hedef";x.erkenHedef=true;x.gecis="erken hedef (sıkı öncesi)";x.bitisT=Math.min(Date.now(),hE.kapanis||Date.now());x.hedefKT=hE.t;x.hedefKap=hE.kapanis;
            x.hedefTip=Date.now()>hE.kapanis?((x.yon>0?hE.c>=x.yak:hE.c<=x.yak)?"kapanis":"igne"):"bekle";
            if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}
@@ -7515,7 +7518,12 @@ function kirpSor(img){
           if(r2Ters){x.durum="elendi2";x.elT=sikiT;x.sebep="Adım 2: yeniden taramada ters formasyon: "+x.r2.ad;}
           else if(!x.sikiOk){x.durum="elendi2";x.elT=sikiT;x.sebep="Adım 2: sıkı modda doğrulanmadı (eşleşme + 2 mum)";}
           else{const kT=tam[Math.min(tam.length,SIKI_BEKLE)-1];x.durum="izleniyor";x.gecis="Adım 2 sıkı onay (2 mum ≈ 30 dk)";x.teyitT=kT.t;x.teyitC=kT.c;
-            x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;x.girisKanal=x.kanalSon;}}
+            /* s197: kontrol zamanında yapıldıysa giriş = canlı fiyat (eskisi gibi). Ekran kapalı kaldığı için GECİKTİYSE (Adım 2 mumu 2 mum
+               aralığından eski) giriş = Adım 2 mumunun kapanışı, sayım o mumdan → aradaki mumlar Devam kurallarıyla geçmişe dönük değerlendirilir. */
+            const ivA=arDk(x.ar||"15m")*60000,gec2=Date.now()-kT.kapanis>2*ivA;
+            if(gec2){x.fiyat=kT.c;x.canliT=null;x.t0=kT.t;x.gecikmeli=true;x.gecis+=" • ekran kapalıydı: giriş Adım 2 mumu kapanışı";}
+            else{x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;}
+            x.girisKanal=x.kanal?kanalDeg(x.kanal,kT.t):x.kanalSon;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;}}
         if(x.durum==="elendi2"&&!x.copta){x.copta=true;copEkle(x,/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/Adım 1/.test(x.sebep||"")?"kanal":"sure");} /* s184 */
         if(x.durum==="elendi2"&&!x.izde){x.izde=true;const tr=/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/Adım 1/.test(x.sebep||"")?"kanal":"sure";
           x.izTur=tr;x.izSon=(x.elT||Date.now())+8*arDk(x.ar||"15m")*60000;izKaydet(x,tr,x.sebep,tam,x.elT);} /* s194/s196: + sonrası 8 mum takip */
