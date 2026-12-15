@@ -1265,3 +1265,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   her izde kütüphane anında yeniden çizilir, Takip kapalıyken de kartlar çizilir, sıkı kontrol her pencereyi taze okur.
 - Geri dönüş: s202'nin üç değişikliği geri alınır (git revert dd9afb9 ya da elle); s202 sonrası eklenen başka değişiklikler korunur.
 - Not: s202 okuma/eşleştirme/kararları değiştirmez; dönüş yalnız görüntünün anlık güncellenmesi için.
+
+## 15Ara-s203 — İzleme: HEDEFE GÖRE ölçek + hedef doğruluğu + hedef/bozulma sonrası 8 mum
+- Kullanıcı: kesik çizgiler formasyondan sonra tam hangi noktayı işaret ediyor; sitenin bitiş fiyatı (hedef) ne kadar doğru — hedefi net elde edelim.
+- Çizim artık hedefe göre ölçekli: 0 = giriş, 1 = sitenin hedefi, ½ ve 1½ çizgileri; ● olay, ○ fiyatın en uç noktası (fitil). Eski % çizimi düğmeyle açılır (silinmedi).
+- "🎯 Hedef doğruluğu" özeti (hedefe ulaşan / bozulan / elenen ayrı): en uç nokta ortancası (hedefin kaç katı), en uca kaçıncı mumda,
+  hedefin %50 / %100 / %150'sine ulaşan sayısı; %1 altı (kolay) hedef sayısı.
+- Hedefe ulaşan ve bozulan kayıtlar da olaydan sonra 8 mum izlenir (izTakipTamamla; taban = Devam girişi). İz alanları: ti (en uç mum), mxO (olaya kadarki en uç), tam.
+- Okuma/karar/puan DEĞİŞMEDİ. Test: e2e hedef izi 9 → 14 mum (hedefin ~1,7 katı aşım görüldü), elenen izi 2 → 10 mum; çizim/özet ekran görüntüsüyle kontrol; hata yok.

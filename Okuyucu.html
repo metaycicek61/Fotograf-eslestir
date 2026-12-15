@@ -1386,6 +1386,31 @@ function izSvg(L){const K=L.filter(k=>Array.isArray(k.p)&&k.p.length).sort((a,b)
     g+='<circle cx="'+X(b).toFixed(1)+'" cy="'+Y(v[b]).toFixed(1)+'" r="2.6" fill="'+renk(k)+'"/>';});
   return '<div style="margin:4px 0"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#0b1220;border-radius:8px">'+g+'</svg>'
     +'<div style="color:#94a3b8">Gri çizgi = kırılım/giriş (0) • <span style="color:#f59e0b">kesik sarı = hedef (ortanca %'+(hm!=null?hm.toFixed(2).replace('.',','):'—')+')</span> • <span style="color:#22c55e">yeşil hedef</span> • <span style="color:#ef4444">kırmızı bozulan/elenen</span> • gri sıkı elenen • ● olay noktası, sonrası kesik = elendikten sonraki 8 mum • son '+K.length+' iz, ilk '+nMax+' mum</div></div>';}
+/* 15Ara-s203 (kullanıcı: "kesik çizgiler formasyondan sonra tam hangi noktayı işaret ediyor; bitiş fiyatı ne kadar doğru — formasyon
+   hedefini tam net elde edelim"): HEDEFE GÖRE ölçekli çizim (0 = giriş, 1 = sitenin hedefi) + en uç nokta işareti + hedef doğruluk özeti. */
+const izOrt=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null;};
+function izHedefOzet(L){const K=L.filter(k=>k.hd!=null&&k.hd>0&&k.mx!=null),f=v=>v.toFixed(2).replace(".",",");if(!K.length)return'';
+  const grp=[["🎯 Hedefe ulaşanlar",K.filter(k=>k.tur==="hedef")],["❌ Bozulanlar",K.filter(k=>k.tur==="bozuldu")],["🔒📐 Elenenler (sonrası 8 mum dahil)",K.filter(k=>k.tur!=="hedef"&&k.tur!=="bozuldu")]];
+  const sat=([ad,G])=>{if(!G.length)return'';const r=G.map(k=>k.mx/k.hd),y=t=>G.filter((k,i)=>r[i]>=t).length,tp=G.filter(k=>k.ti!=null).map(k=>k.ti+1),tm=G.filter(k=>k.tam).length;
+    return '<div style="border-top:1px solid #334155;padding:3px 0"><b>'+ad+'</b> ('+G.length+(tm<G.length?', sonrası tamamlanan '+tm:'')+')<br>'
+      +'Fiyatın en uç noktası (ortanca): <b>hedefin '+f(izOrt(r))+' katı</b> • en uca '+(tp.length?izOrt(tp):'—')+'. mumda'
+      +'<br>Hedefin %50\'sine: '+y(0.5)+' • %100\'üne: '+y(1)+' • %150\'sine: '+y(1.5)+' (/'+G.length+')</div>';};
+  const kucuk=K.filter(k=>k.hd<1).length;
+  return '<div style="margin-top:4px;padding:6px;border:1px solid #475569;border-radius:8px"><b>🎯 Hedef doğruluğu</b> (hedef = sitenin bitiş fiyatı; en uç nokta = fitil dahil formasyon yönünde en ileri fiyat)'
+    +grp.map(sat).join('')+'<div style="color:#94a3b8;margin-top:2px">Okuma: hedefe ulaşanların en ucu 1\'e yakınsa hedef isabetli; 1,5\'in üstündeyse hedef temkinli (fiyat daha ileri gidiyor); elenenlerin çoğu 1\'i geçiyorsa eleme fazla sıkı.'
+    +(kucuk?' • Hedefi %1\'den küçük '+kucuk+' kayıt var (kolay hedef).':'')+'</div></div>';}
+function izSvgHedef(L){const K=L.filter(k=>Array.isArray(k.p)&&k.p.length&&k.hd>0).sort((a,b)=>a.z-b.z).slice(-60);if(!K.length)return'';
+  const W=320,H=190,P=6,LO=-1.5,HI=2.2,nMax=Math.min(24,Math.max(...K.map(k=>k.p.length))),
+    X=i=>P+i*(W-2*P-26)/Math.max(1,nMax),Y=v=>P+(HI-Math.max(LO,Math.min(HI,v)))/(HI-LO)*(H-2*P),renk=k=>k.tur==="hedef"?"#22c55e":k.tur==="siki"?"#94a3b8":"#ef4444";
+  let g='';[[0,"#64748b","",'giriş'],[0.5,"#334155","3 3",'½'],[1,"#f59e0b","5 4",'hedef'],[1.5,"#334155","3 3",'1½']].forEach(([v,c,d,t])=>{
+    g+='<line x1="'+P+'" x2="'+(W-P-26)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="'+c+'" stroke-width="1"'+(d?' stroke-dasharray="'+d+'"':'')+'/><text x="'+(W-P-24)+'" y="'+(Y(v)+3).toFixed(1)+'" fill="'+c+'" font-size="9">'+t+'</text>';});
+  K.forEach(k=>{const v=[0].concat(k.p.slice(0,nMax)).map(x=>x/k.hd),b=Math.min((k.bi!=null?k.bi:k.p.length-1)+1,v.length-1),pt=(a,e)=>v.slice(a,e+1).map((y,i)=>X(a+i).toFixed(1)+','+Y(y).toFixed(1)).join(' ');
+    g+='<polyline points="'+pt(0,b)+'" fill="none" stroke="'+renk(k)+'" stroke-width="1.3" opacity=".55"/>';
+    if(b<v.length-1)g+='<polyline points="'+pt(b,v.length-1)+'" fill="none" stroke="'+renk(k)+'" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>';
+    g+='<circle cx="'+X(b).toFixed(1)+'" cy="'+Y(v[b]).toFixed(1)+'" r="2.4" fill="'+renk(k)+'"/>';
+    if(k.ti!=null&&k.mx!=null&&k.ti+1<=nMax)g+='<circle cx="'+X(k.ti+1).toFixed(1)+'" cy="'+Y(k.mx/k.hd).toFixed(1)+'" r="3" fill="none" stroke="#e5e7eb" stroke-width="1"/>';});
+  return '<div style="margin:4px 0"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#0b1220;border-radius:8px">'+g+'</svg>'
+    +'<div style="color:#94a3b8">HEDEFE GÖRE ölçek: giriş = 0, <span style="color:#f59e0b">sitenin hedefi = 1</span> • ● olay • ○ fiyatın en uç noktası (fitil) • kesik = olaydan sonraki 8 mum • son '+K.length+' iz, ilk '+nMax+' mum</div></div>';}
 function izOzetHtml(ad){const L=IZ.liste.filter(k=>k.ad===ad);if(!L.length)return null;
   const say={};L.forEach(k=>{say[k.tur]=(say[k.tur]||0)+1;});
   const kotu=L.filter(k=>k.tur!=="hedef"&&k.tur!=="siki"&&k.n);
@@ -1395,7 +1420,9 @@ function izOzetHtml(ad){const L=IZ.liste.filter(k=>k.ad===ad);if(!L.length)retur
   const satir=k=>{const d=new Date(k.z);return '<div style="border-top:1px solid #334155;padding:3px 0">'+(IZ_TUR[k.tur]||k.tur)+' • '+(k.y>0?'LO ▲':'SH ▼')+' • '+k.coin+' '+(k.ar||'')
     +' • '+(k.n||0)+' mum'+(k.bi!=null?' (olay '+(k.bi+1)+'. mum)':'')+(k.mx!=null?' • en iyi %'+k.mx.toFixed(2).replace('.',',')+' en kötü %'+k.mn.toFixed(2).replace('.',','):'')
     +(k.hd!=null?' • hedef %'+k.hd.toFixed(2).replace('.',','):'')+'<br><span style="color:#94a3b8">'+(k.sb||'')+' • '+d.getDate()+'.'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</span></div>';};
-  return {n:L.length,html:'<div>'+Object.keys(say).map(t=>(IZ_TUR[t]||t)+' '+say[t]).join(' • ')+ozet+'</div>'+izSvg(L)+L.slice().sort((a,b)=>b.z-a.z).slice(0,15).map(satir).join('')+(L.length>15?'<div style="color:#94a3b8">… son 15 gösteriliyor (toplam '+L.length+')</div>':'')};}
+  const yzd=izSvg(L);
+  return {n:L.length,html:'<div>'+Object.keys(say).map(t=>(IZ_TUR[t]||t)+' '+say[t]).join(' • ')+ozet+'</div>'+izHedefOzet(L)+izSvgHedef(L)
+    +(yzd?'<button onclick="const d=this.nextElementSibling;d.style.display=d.style.display===\'none\'?\'block\':\'none\'" style="width:100%;margin:2px 0;padding:4px;font-size:11px;background:#1f2937">% ölçekli eski çizim ▾</button><div style="display:none">'+yzd+'</div>':'')+L.slice().sort((a,b)=>b.z-a.z).slice(0,15).map(satir).join('')+(L.length>15?'<div style="color:#94a3b8">… son 15 gösteriliyor (toplam '+L.length+')</div>':'')};}
 const izAcik=new Set();
 function renderReferences(){
 
@@ -5406,7 +5433,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="15Ara-s202";
+const HZ_SURUM="15Ara-s203";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7491,17 +7518,19 @@ function kirpSor(img){
     const pc=v=>Math.round((v-bas)/bas*100*x.yon*100)/100;let p=M.map(k=>pc(k.c));
     if(p.length>80){const st=p.length/80,q=[];for(let i=0;i<80;i++)q.push(p[Math.floor(i*st)]);q[79]=p[p.length-1];p=q;}
     const lehE=M.map(k=>pc(x.yon>0?k.h:k.l)),aleyE=M.map(k=>pc(x.yon>0?k.l:k.h));
+    const tepeI=lehE.length?lehE.indexOf(Math.max(...lehE)):null,ft=lehE.slice(0,(bi==null?lehE.length:bi+1)); /* s203: en uç nokta ve olaya kadarki en uç */
     window.__izEkle({id:x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+tur,ad:x.ad,sym:x.sym,coin:x.coin,ar:x.ar,y:x.yon,tur,sb:sebep||x.sebep||"",z:x.izZ||Date.now(),
       gir:baz?"devam":"esl",t0:x.ilkT0||x.t0,n:M.length,bi,p,sonra:sonT!=null?Math.max(0,M.length-1-(bi||0)):0,
       mx:lehE.length?Math.max(...lehE):null,mn:aleyE.length?Math.min(...aleyE):null,
       hd:x.yak!=null?Math.round((x.yak-bas)/bas*100*x.yon*100)/100:null,bz:x.bozSinir!=null?Math.round((x.bozSinir-bas)/bas*100*x.yon*100)/100:null,
-      ht:x.hedefTip||null,lst:x.liste||null,f:x.fut?1:0,eh:x.erkenHedef?1:0});if(!x.izZ)x.izZ=Date.now();}catch(_){}}
+      ht:x.hedefTip||null,lst:x.liste||null,f:x.fut?1:0,eh:x.erkenHedef?1:0,
+      ti:tepeI,mxO:ft.length?Math.max(...ft):null,tam:sonT!=null?1:0});if(!x.izZ)x.izZ=Date.now();}catch(_){}}
   /* s196: elenenlerin eleme noktasından sonraki 8 mumu — süre dolunca TEK istekle yol tamamlanır, iz güncellenir (bi = eleme mumu) */
   async function izTakipTamamla(){let n=0;
-    for(const x of takip.filter(x=>x.durum==="elendi2"&&x.izSon&&!x.izTam&&Date.now()>x.izSon+arDk(x.ar||"15m")*60000)){if(n>=25)break;n++;
+    for(const x of takip.filter(x=>(x.durum==="elendi2"||x.durum==="hedef"||x.durum==="bozuldu")&&x.izSon&&!x.izTam&&Date.now()>x.izSon+arDk(x.ar||"15m")*60000)){if(n>=25)break;n++;
       try{const veri=await devamMumlar(x);x.izTam=true;if(!veri.length)continue;
         const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],kapanis:k[6]})).filter(k=>k.t>x.t0&&Date.now()>k.kapanis);
-        izKaydet(x,x.izTur||"sure",x.sebep,m,x.elT,null,x.izSon);}catch(_){}}
+        izKaydet(x,x.izTur||"sure",x.izSebep||x.sebep,m,x.elT,x.izBaz||null,x.izSon);}catch(_){}}
     if(n)takipKaydet();}
   function copEkle(x,tur,sebep){try{copKayit.push({c:x.coin,s:x.sym,f:x.fut?1:0,ar:x.ar,t0:x.ilkT0||x.t0,ad:x.ad,y:x.yon,p:x.ilkFiyat||x.fiyat,tur,sb:sebep||x.sebep||"",z:Date.now()});
     if(copKayit.length>COP_MAX)copKayit.splice(0,copKayit.length-COP_MAX);localStorage.setItem("copKayit",JSON.stringify(copKayit));}catch(_){}}
@@ -7563,7 +7592,7 @@ function kirpSor(img){
            x.hedefTip=Date.now()>hE.kapanis?((x.yon>0?hE.c>=x.yak:hE.c<=x.yak)?"kapanis":"igne"):"bekle";
            if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}
            if(!x.skorlandi&&typeof window.__formasyonSonuc==="function"){const ok=window.__formasyonSonuc(x.ad,true,x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?"+1":"yok";}
-           if(!x.izde){x.izde=true;izKaydet(x,"hedef","erken hedef (sıkı öncesi)",sonra,hE.t);}}}
+           if(!x.izde){x.izde=true;x.izTur="hedef";x.izSebep="erken hedef (sıkı öncesi)";x.elT=hE.t;x.izBaz=null;x.izSon=hE.t+8*arDk(x.ar||"15m")*60000;izKaydet(x,"hedef","erken hedef (sıkı öncesi)",sonra,hE.t);}}}
         if(x.durum==="aday"&&!x.adim1&&tam.length>=1){const k1=tam[0];let tersK;
           if(x.kanal){const b=kanalDeg(x.kanal,k1.t);tersK=x.yon>0?k1.c<b.alt:k1.c>b.ust;}
           else tersK=((k1.c>=k1.o?1:-1)!==x.yon)&&(x.yon>0?k1.c<ilk0:k1.c>ilk0);
@@ -7633,7 +7662,10 @@ function kirpSor(img){
         if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){
           const ok=window.__formasyonSonuc(x.ad,x.durum==="hedef",x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?(x.durum==="hedef"?"+1":"−1"):"yok";}
         if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.izde){x.izde=true; /* s194: girişten olay mumuna kadar */
-          izKaydet(x,x.durum,x.durum==="hedef"?"hedefe ulaştı"+(x.hedefTip==="igne"?" (iğne)":x.hedefTip==="kapanis"?" (kapanış)":""):"bozulma sınırı altında 2 ters mum",sonra,x.durum==="hedef"?x.hedefKT:x.bozT,x.fiyat);}
+          const sb2=x.durum==="hedef"?"hedefe ulaştı"+(x.hedefTip==="igne"?" (iğne)":x.hedefTip==="kapanis"?" (kapanış)":""):"bozulma sınırı altında 2 ters mum",oT=x.durum==="hedef"?x.hedefKT:x.bozT;
+          /* s203: hedef/bozulmadan sonra da 8 mum izlenir (hedef ne kadar aşıldı / bozulma sonrası ne oldu) */
+          x.izTur=x.durum;x.izSebep=sb2;x.elT=oT;x.izBaz=x.fiyat;if(oT)x.izSon=oT+8*arDk(x.ar||"15m")*60000;
+          izKaydet(x,x.durum,sb2,sonra,oT,x.fiyat);}
         else if(lehte>=0)x.durum="devam";
         else x.durum="zayif";
         takipKaydet();takipCiz();
