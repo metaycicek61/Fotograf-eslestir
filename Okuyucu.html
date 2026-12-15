@@ -1120,6 +1120,38 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
   const temiz=r=>{const c=JSON.parse(JSON.stringify(r));if(c.hazir)delete c.hazir._R;return c;};
   /* s208: yedeğe girmeyen anahtarlar — kütüphane (zaten 'kayitlar'da), takip/elenenler (ayrı alanlarda), tur ilerlemesi (6 saatte geçersiz),
      cihaz içi depolama işareti. Yüklerken AI aç/kapa (otoMod) da aktarılmaz: yeni cihazda AI kendiliğinden başlamasın. */
+  /* 15Ara-s209 (kullanıcı: "yedek alınca tüm site de — okuyucu, tarayıcı hepsi — son sürüm olarak ayrı yedeklensin"): SİTE ZIP'i.
+     Dosya listesi GitHub'dan canlı alınır (depodaki her dosya; liste hep güncel), her dosya önce sitenin kendi adresinden, olmazsa
+     GitHub ham dosyasından çekilir, tarayıcıda sıkıştırmasız ZIP yapılır. Alınamayan dosya varsa zip içine EKSIK.txt yazılır.
+     Okuma/tarama/puan kodu DEĞİŞMEDİ. */
+  const DEPO="metaycicek61/Fotograf-eslestir",DAL="main";
+  const CRC=(()=>{const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0;}
+    return u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};})();
+  function zipYap(dosyalar){ /* [{ad, veri:Uint8Array}] → Blob (yöntem: store, UTF-8 adlar) */
+    const te=new TextEncoder(),d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,
+      dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF,parca=[],merkez=[];let ofs=0;
+    for(const f of dosyalar){const ad=te.encode(f.ad),v=f.veri,c=CRC(v),h=new DataView(new ArrayBuffer(30));
+      h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);
+      h.setUint32(14,c,true);h.setUint32(18,v.length,true);h.setUint32(22,v.length,true);h.setUint16(26,ad.length,true);h.setUint16(28,0,true);
+      parca.push(h.buffer,ad,v);
+      const m=new DataView(new ArrayBuffer(46));m.setUint32(0,0x02014b50,true);m.setUint16(4,20,true);m.setUint16(6,20,true);m.setUint16(8,0x0800,true);
+      m.setUint16(10,0,true);m.setUint16(12,dt,true);m.setUint16(14,dd,true);m.setUint32(16,c,true);m.setUint32(20,v.length,true);m.setUint32(24,v.length,true);
+      m.setUint16(28,ad.length,true);m.setUint32(42,ofs,true);merkez.push(m.buffer,ad);ofs+=30+ad.length+v.length;}
+    const mb=merkez.reduce((a,x)=>a+x.byteLength,0),s=new DataView(new ArrayBuffer(22));
+    s.setUint32(0,0x06054b50,true);s.setUint16(8,dosyalar.length,true);s.setUint16(10,dosyalar.length,true);s.setUint32(12,mb,true);s.setUint32(16,ofs,true);
+    return new Blob([...parca,...merkez,s.buffer],{type:"application/zip"});}
+  async function siteZip(adim){
+    const r=await fetch("https://api.github.com/repos/"+DEPO+"/git/trees/"+DAL+"?recursive=1",{cache:"no-store"});
+    if(!r.ok)throw new Error("dosya listesi alınamadı ("+r.status+")");
+    const j=await r.json(),yollar=(j.tree||[]).filter(x=>x.type==="blob").map(x=>x.path);if(!yollar.length)throw new Error("dosya listesi boş");
+    const kok=new URL("./",location.href),kod=p=>p.split("/").map(encodeURIComponent).join("/"),dosyalar=[],eksik=[];
+    for(let i=0;i<yollar.length;i++){const p=yollar[i];if(adim)adim(i+1,yollar.length);let v=null;
+      for(const u of[new URL(kod(p),kok).href,"https://raw.githubusercontent.com/"+DEPO+"/"+DAL+"/"+kod(p)]){
+        try{const q=await fetch(u,{cache:"no-store"});if(q.ok){v=new Uint8Array(await q.arrayBuffer());break;}}catch(_){}}
+      if(v)dosyalar.push({ad:p,veri:v});else eksik.push(p);}
+    if(eksik.length)dosyalar.push({ad:"EKSIK.txt",veri:new TextEncoder().encode("Alınamayan dosyalar:\n"+eksik.join("\n")+"\n")});
+    return{blob:zipYap(dosyalar),n:dosyalar.length-(eksik.length?1:0),eksik:eksik.length};}
+  window.__siteZip=siteZip; /* test için */
   const YEDEK_DISI=new Set([STORAGE_KEY,"takipKayit","copKayit","otoIlerleme","kutIDB"]),YUKLEME_DISI=new Set(["otoMod"]);
   $y("yedekAl").onclick=async()=>{
     await KUT.P; /* s200: görseller yüklenmeden yedek alınmaz */
@@ -1135,14 +1167,23 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
       takip:TY?TY.takip:null,cop:TY?TY.cop:null,depo /* s208 */};
     const metin=JSON.stringify(veri),boyut=(metin.length/1048576).toFixed(1);
     const dosya=new File([metin],ad,{type:"application/json"});
+    /* s209: ikinci dosya — tüm site (son sürüm) zip */
+    let zipF=null,zipNot="";
+    try{durum("⏳ Site yedeği hazırlanıyor…");
+      const Z=await siteZip((i,n)=>{if(i%5===0||i===n)durum("⏳ Site yedeği hazırlanıyor… "+i+"/"+n+" dosya");});
+      const zad="TumSite-"+(typeof HZ_SURUM!=="undefined"?HZ_SURUM:"")+"-"+t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())+"-"+pad(t.getHours())+pad(t.getMinutes())+".zip";
+      zipF=new File([Z.blob],zad,{type:"application/zip"});
+      zipNot=" • 🗂 Site: "+Z.n+" dosya, "+(Z.blob.size/1048576).toFixed(1)+" MB"+(Z.eksik?" (⚠️ "+Z.eksik+" dosya alınamadı, EKSIK.txt'ye yazıldı)":"");
+    }catch(e){zipF=null;zipNot=" • ⚠️ Site yedeği alınamadı ("+(e&&e.message||e)+"); veri yedeği yine de alındı";}
+    const hepsi=zipF?[dosya,zipF]:[dosya];
     try{
-      if(navigator.canShare&&navigator.canShare({files:[dosya]})){
-        await navigator.share({files:[dosya],title:"Formasyon kütüphanesi yedeği",text:references.length+" formasyon • "+t.toLocaleString("tr-TR")});
-        durum("✅ Yedek hazırlandı: "+references.length+" formasyon • "+boyut+" MB. (Gmail / Dosyalar seçildiyse oraya gitti.)");return;}
+      if(navigator.canShare&&navigator.canShare({files:hepsi})){
+        await navigator.share({files:hepsi,title:"Formasyon Okuyucu yedeği",text:references.length+" formasyon"+(zipF?" + tüm site":"")+" • "+t.toLocaleString("tr-TR")});
+        durum("✅ Yedek hazırlandı: "+references.length+" formasyon • "+boyut+" MB"+zipNot+". (Gmail / Dosyalar seçildiyse oraya gitti.)");return;}
     }catch(e){if(e&&e.name==="AbortError"){durum("Paylaşım iptal edildi.");return;}}
-    const a=document.createElement("a");a.href=URL.createObjectURL(dosya);a.download=ad;document.body.appendChild(a);a.click();
-    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
-    durum("✅ Yedek indirildi: "+ad+" • "+references.length+" formasyon • "+boyut+" MB. Dosyalar → İndirilenler'de; oradan Gmail'e ekleyebilirsin.");
+    hepsi.forEach((f,i)=>setTimeout(()=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);},i*1200));
+    durum("✅ Yedek indirildi: "+ad+(zipF?" + "+zipF.name:"")+" • "+references.length+" formasyon • "+boyut+" MB"+zipNot+". Dosyalar → İndirilenler'de; oradan Gmail'e ekleyebilirsin.");
   };
   $y("yedekYukleBtn").onclick=()=>$y("yedekDosya").click();
   $y("yedekDosya").onchange=async e=>{
@@ -5497,7 +5538,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="15Ara-s208";
+const HZ_SURUM="15Ara-s209";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){

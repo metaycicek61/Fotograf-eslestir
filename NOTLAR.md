@@ -1319,3 +1319,12 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 📂 Yedekten yükle: takip birleştirilir (kimlik = coin|formasyon|aralık|ilk eşleşme zamanı; aynı kayıt iki kez yazılmaz; yerelde aktif, yedekte bitmiş kayıt → bitmiş hâli alınır). Yedek **24 saatten eskiyse** yarım takipler sürdürülmez, 🗑 Elenenler'e "📦 eski yedek" notuyla arşivlenir (yanlış sonuç hiç sonuçtan kötü). Ayarlar yalnız cihazda yoksa yazılır; AI aç/kapa aktarılmaz.
 - Test (s208.py): yedek içeriği, yeni cihaza yükleme, ikinci yükleme tekrar yazmıyor, yenileme sonrası kalıcı, 3 gün eski yedek arşivliyor, aktif→hedef güncelleme, eski biçim yükleniyor.
 - Sıradaki (s209): yedek alırken TÜM SİTE zip'i (yayında otomatik üretilecek) de insin.
+
+## 15Ara-s209 — Tüm site zip yedeği
+- Kullanıcı: "yedek alınca tüm site de — okuyucu, tarayıcı hepsi — son sürüm olarak ayrı yedeklensin; başka yere yükleyince site eksiksiz gelsin".
+- 💾 Yedek al artık İKİ dosya verir: veri yedeği (JSON, s208) + `TumSite-<sürüm>-<tarih>.zip` (depodaki TÜM dosyalar: Okuyucu, index/İndex, perde.js, service-worker, hazır kütüphane resimleri, araçlar, NOTLAR, .github/workflows/static.yml).
+- Yöntem: dosya listesi api.github.com (git/trees/main?recursive=1) ile canlı alınır; her dosya önce sitenin kendi adresinden, olmazsa raw.githubusercontent'tan çekilir; tarayıcıda sıkıştırmasız zip (UTF-8 adlar). Alınamayan dosya → zip içinde EKSIK.txt. Liste alınamazsa (ör. depo gizliye alınırsa) site zip'i atlanır, veri yedeği yine alınır.
+- Neden yayın sırasında (workflow) üretilmedi: sitede iki dağıtım (static.yml + Pages otomatik derleme) aynı anda çalışıyor; hangisi son biterse o yayında kalıyor → zip bazen kaybolurdu.
+- Git kancasıyla dosya listesi üretme denendi; otomatik güvenlik kontrolü engelledi, kullanılmadı.
+- NOT (Cloudflare/gizli depo planı): depo gizliye alınırsa api.github.com listesi çalışmaz → o zaman sitede bir dosya listesi tutulmalı.
+- Test (s209.py, yerel sunucu): 66 dosya, zip bütünlüğü sağlam, içerik depoyla birebir; eksik dosya → EKSIK.txt; liste alınamazsa yalnız veri yedeği. Okuma/tarama/puan DEĞİŞMEDİ.
