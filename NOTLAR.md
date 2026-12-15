@@ -1300,3 +1300,7 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 ## 15Ara-s205 — "1 tur" düğmesi rengi
 - Kullanıcı: 1 tur çalışırken kırmızı (Başlat/Durdur gibi), durunca eski renk. Çalışırken #b91c1c; tur bitince mod Sadece takip olduğundan düğme eski (gri) renge döner.
 - Açıklama yazısı düzeltildi: "tur bitince AI durur" → "tur bitince 👁 Sadece takip moduna geçilir" (s198 davranışı).
+
+## 15Ara-s206 — Sonuç kartlarında büyük durum şeridi
+- Kullanıcı: Sonuç gözle fark edilmiyor; boş alana belirgin "❌ elendi / hedef OK". Kartta başlangıç/hedef satırının altına büyük şerit:
+  ✅ HEDEF OK (yeşil; erken, +1) • ❌ BOZULDU (kırmızı; −1) • ❌ ELENDİ • puan yok (koyu kırmızı; Adım 1 / Adım 2). Yalnız görsel.

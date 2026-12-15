@@ -5480,7 +5480,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="15Ara-s205";
+const HZ_SURUM="15Ara-s206";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7982,6 +7982,10 @@ function kirpSor(img){
             +'<div class="small" style="margin:2px 0 4px">'+(x.canliT?tarihS(x.canliT)+' canlı':tarihS(x.t0))+fiyatS+(x.yak!=null&&x.anlik!=null&&x.durum!=="hedef"?' • kalan '+yz((x.yak-x.anlik)/x.anlik*100):'')
               +(AKTIF.has(x.durum)&&x.bozSinir!=null?' • <b style="color:#fca5a5">🛑 bozulma '+fmt(x.bozSinir)+(x.girisKanal||x.kanalSon?' (kanal '+(x.yon>0?'altı':'üstü')+')':' (%2)')+'</b>':'')+'</div>')
           :'<br><span class="small">'+(x.canliT?saat(x.canliT)+' canlı':saat(x.t0))+' • '+fmt(x.fiyat)+fiyatS+hedefS+'</span>')
+        /* 15Ara-s206 (kullanıcı: "Sonuç bölümü gözle fark edilmiyor; boş alana belirgin ❌ ELENDİ / HEDEF OK yazsın") */
+        +(BITEN.has(x.durum)?(()=>{const H=x.durum==="hedef",B=x.durum==="bozuldu",E=x.durum==="elendi2";
+          const t=H?'✅ HEDEF OK'+(x.erkenHedef?' • erken':'')+(x.skorlandi==="+1"?' • +1':''):B?'❌ BOZULDU'+(x.skorlandi==="−1"?' • −1':''):E?'❌ ELENDİ • puan yok'+(/Adım 1/.test(x.sebep||'')?' (Adım 1)':/Adım 2|sıkı/.test(x.sebep||'')?' (Adım 2)':''):'⏹ '+x.durum;
+          return '<div style="margin:6px 0 4px;padding:8px 6px;border-radius:10px;text-align:center;font-size:20px;font-weight:900;letter-spacing:.5px;color:#fff;background:'+(H?'#15803d':B?'#b91c1c':'#7f1d1d')+';border:2px solid '+(H?'#86efac':'#fca5a5')+'">'+t+'</div>';})():'')
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' kapanış = Adım 1\'de elenir</span>':'')
         +(x.durum==="aday"&&!x.kanal?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal yok • 1. mum ters renk ve '+fmt(x.ilkFiyat||x.fiyat)+(x.yon>0?' altında':' üstünde')+' kapanırsa Adım 1\'de elenir</span>':'')
         +(x.durum==="aday"?'<br><span style="font-size:14px;font-weight:800;color:'+(x.sikiOk?'#86efac':'#fbbf24')+'">'+(x.sikiOk?'🔒 Sıkı mod: doğrulandı ('+x.sikiAd+')':(x.sikiDenendi?'🔒 Sıkı mod: doğrulanmadı':(!x.adim1?'🔒 Adım 1 • 1. tam mum + kanal kontrolü bekleniyor':'🔒 Adım 2 • 1. mum geçti ✅ • 2. tam mum + sıkı kontrol bekleniyor')))+'</span>':'')+(x.r2&&x.durum==="aday"?'<br><span class="small" style="color:#c4b5fd">🔭 Yeniden tarama ('+saat(x.r2T)+' mumu): '+(x.r2.yok?'formasyon görünmüyor ('+x.r2.etiket+')':(x.r2.yon===yonu(x.ad)?'✅ hâlâ uyuyor • '+x.r2.ad:'❌ ters • '+x.r2.ad))+'</span>':'')
