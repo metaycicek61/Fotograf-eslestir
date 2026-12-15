@@ -1366,7 +1366,8 @@ function izYaz(kayitlar){return new Promise(async res=>{if(!IZ.db)await izAc();i
   try{const tx=IZ.db.transaction("iz","readwrite"),st=tx.objectStore("iz");let n=0;
     kayitlar.forEach(k=>{if(!k||!k.id)return;const i=IZ.liste.findIndex(x=>x.id===k.id);if(i<0){IZ.liste.push(k);n++;}else IZ.liste[i]=k;st.put(k);});
     tx.oncomplete=()=>res(n);tx.onerror=()=>res(0);}catch(_){res(0);}});}
-window.__izEkle=k=>{izYaz([k]).then(n=>{if(n){try{renderReferences();}catch(_){}}});};
+/* s202: her yeni izde tüm kütüphaneyi yeniden çizmek yavaş tablette ağırdı → en çok 8 sn'de bir, toplu çizim */
+let izCizZ=null;window.__izEkle=k=>{izYaz([k]).then(n=>{if(n&&!izCizZ)izCizZ=setTimeout(()=>{izCizZ=null;try{renderReferences();}catch(_){}},8000);});};
 window.__izListe=()=>IZ.liste;
 izYukle();
 /* s196: 📉 izlerin çizimi — x: kırılımdan (giriş) sonraki tam mumlar, y: girişe göre % (yukarı = formasyon yönünde). 🟢 hedef, 🔴 bozulan /
@@ -5405,7 +5406,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="15Ara-s201";
+const HZ_SURUM="15Ara-s202";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6858,7 +6859,9 @@ function kirpSor(img){
   async function coinOku(sym,fut,siki=true,sonT){ /* s182: sonT verilirse yalnız o mum dahil öncesi okunur (eşleşme anındaki pencere) */
     const coin=sym.replace(/USDT$/,"");
     try{
-      const ham=await mumlar(sym,true,fut),m=kapanmis(ham).filter(k=>sonT==null||k.t<=sonT); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
+      /* 15Ara-s202 (kullanıcı: tablet "coin başı 19 sn"): sıkı pencere okumasında (sonT) aynı coinin mumları 60 sn önbellekten —
+         Adım 2'nin 3 penceresi tek istekle okunur. Canlı tarama (sonT yok) eskisi gibi her seferinde taze. Okuma kuralı aynı. */
+      const ham=await mumlar(sym,sonT==null,fut),m=kapanmis(ham).filter(k=>sonT==null||k.t<=sonT); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
       /* 10Ara-s120 (kullanıcı, LQTY: "fiyat okurken canlı fiyatı okumalı, son 15 dk mumun fiyatını değil"):
          eşleştirme yine TAM mumlarla; BAŞLANGIÇ FİYATI = tarama anındaki canlı fiyat (açık mumun son fiyatı).
          Yaklaşan bitiş / takip / kalan % bu fiyattan. t0 (BTC, devam kontrolü) son tam mum olarak kalır. */
@@ -7869,6 +7872,9 @@ function kirpSor(img){
      const onN=ady.filter(x=>x.sikiOk).length,ynN=ady.filter(x=>!x.sikiOk&&!(x.r2N>0)).length; /* s166/s170 */
      document.querySelectorAll("[data-tsay]").forEach(e=>{e.textContent=say[e.dataset.tsay]+(takipSekme===e.dataset.tsay?" ▴":" ▾");});
      document.querySelectorAll("[data-tsekme]").forEach(b=>{b.style.outline=takipSekme===b.dataset.tsekme?"3px solid #fff":"none";});} /* s136: sayılar oran sanılmasın */
+    /* s202: Takip bölümleri KAPALIYKEN yüzlerce kart yeniden çizilmez (yalnız sayılar güncellenir) — yavaş tablette büyük yük.
+       Bir bölüm açılınca her şey eskisi gibi tam çizilir. */
+    if(!takipSekme){const ic0=$("takipIcerik");if(ic0)ic0.innerHTML="";return;}
     const yz=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",",")+"%";
     const DUR={izleniyor:["⏳","izleniyor","#9ca3af"],bekliyor:["⏳","izleniyor","#9ca3af"],devam:["✅","Devam ediyor","#4ade80"],zayif:["⏸","Zayıf (formasyona ters)","#fbbf24"],
       hedef:["🎯","Hedefe ulaşıldı","#4ade80"],bozuldu:["❌","Bozuldu (2 ters mum, kanal dışına kapanış)","#f87171"],dogru:["✅","(eski) 5 mumda doğru","#9ca3af"],yanlis:["❌","(eski) 5 mumda yanlış","#9ca3af"],yatay:["➖","(eski) yatay","#9ca3af"],aday:["🔭","Formasyon devamı bekleniyor","#c4b5fd"],elendi2:["🚫","Formasyon devam etmedi","#f87171"]};

@@ -1251,3 +1251,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   (mum kapanışını beklemeden anlık fiyatla kontrol).
 - ÖNKOŞUL: önce kütüphanenin hazır olması (📉 İzleme verileriyle formasyonların doğrulanması / düzeltilmesi). O zamana kadar
   kontroller tam (kapanmış) mumlarla yapılmaya devam eder; iğneler mumun en yüksek/en düşük değeriyle zaten yakalanıyor.
+
+## 15Ara-s202 — Tablet yavaşlığı (coin başı 19 sn) için hız düzeltmeleri
+- Sebep adayları (s194–s196 sonrası): her yeni 📉 izde tüm kütüphane yeniden çiziliyordu (40+ eleme = 40+ tam çizim); Takip kapalıyken
+  bile yüzlerce kart her kontrolde yeniden çiziliyordu; Adım 2 sıkı kontrolü aynı coin için 3 ayrı mum isteği yapıyordu.
+- Düzeltme (okuma/karar DEĞİŞMEDİ): kütüphane çizimi izlerde en çok 8 sn'de bir toplu; Takip bölümleri kapalıyken kartlar çizilmez
+  (yalnız sayılar); sıkı pencere okuması aynı coinin mumlarını 60 sn önbellekten alır (3 pencere = 1 istek). Canlı tarama hep taze.
+- Test: e2e (Adım 2 onay → Devam → +10 hedef, izler) ve izleme çizimi çalıştı; hata yok.
