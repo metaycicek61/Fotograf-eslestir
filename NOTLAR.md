@@ -1305,5 +1305,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: Sonuç gözle fark edilmiyor; boş alana belirgin "❌ elendi / hedef OK". Kartta başlangıç/hedef satırının altına büyük şerit:
   ✅ HEDEF OK (yeşil; erken, +1) • ❌ BOZULDU (kırmızı; −1) • ❌ ELENDİ • puan yok (koyu kırmızı; Adım 1 / Adım 2). Yalnız görsel.
 
-## BİR SONRAKİ GÜNCELLEMEDE YAPILACAK (kullanıcı, 15Ara 22:29)
+## BİR SONRAKİ GÜNCELLEMEDE YAPILACAK (kullanıcı, 15Ara 22:29) — YAPILDI s207
 - s206 Sonuç durum şeridi biraz küçültülsün: 📈 Grafik düğmesi ölçüsünde yeterli (şu an 20px, tam genişlik). Şimdi değil, sonraki güncellemeyle birlikte.
+
+## 15Ara-s207 — Devam durumları tek ad: "Devam ediyor" + Sonuç şeridi küçüldü
+- Kullanıcı: Devam'daki "⏸ Zayıf (formasyona ters)" de "Devam ediyor" görünsün; hepsi düzeltilsin. izleniyor / bekliyor / devam / zayif
+  → "✅ Devam ediyor"; zayif'e küçük not "• şu an formasyona ters". Karar kuralları aynı (yalnız etiket). Açıklama satırı güncellendi.
+- s206 şeridi küçültüldü (bekleyen not): Grafik düğmesi ölçüsünde, 16px, hap biçimli.
