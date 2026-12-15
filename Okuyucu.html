@@ -5480,7 +5480,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="15Ara-s204";
+const HZ_SURUM="15Ara-s205";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7436,9 +7436,9 @@ function kirpSor(img){
     /* s172: tarama modu seçici */
     /* s173 (kullanıcı: "sürekli taramayı kaldır, kafa karıştırıyor, AI modu zaten o"): yalnız iki seçmeli düğme; seçili olana tekrar dokun = normal AI */
     {const md=[["birTur","1️⃣ 1 tur → sonra takip"],["kapali","👁 Sadece takip"]];
-     h+='<div style="display:flex;gap:4px;margin-top:6px">'+md.map(([k,a])=>'<button data-tmod="'+k+'" style="flex:1;margin:0;padding:6px 2px;font-size:12px;font-weight:800;background:'+(oto.taramaMod===k?(k==="kapali"?'#7c3aed':'#0e7490'):'#374151')+'">'+a+'</button>').join("")+'</div>';
+     h+='<div style="display:flex;gap:4px;margin-top:6px">'+md.map(([k,a])=>'<button data-tmod="'+k+'" style="flex:1;margin:0;padding:6px 2px;font-size:12px;font-weight:800;background:'+(oto.taramaMod===k?(k==="kapali"?'#7c3aed':(k==="birTur"&&oto.acik?'#b91c1c':'#0e7490')):'#374151')+'">'+a+'</button>').join("")+'</div>'; /* s205: 1 tur çalışırken kırmızı (Durdur gibi), bitince eski renk */
      if(oto.taramaMod==="kapali")h+='<div class="small" style="margin-top:4px;color:#ddd6fe;font-weight:700">👁 Sadece takip: yeni coin taranmaz; Eşleşme, Devam ve Sonuç durmadan, her yeni mumda kontrol edilir.</div>';
-     else if(oto.taramaMod==="birTur")h+='<div class="small" style="margin-top:4px;color:#a5f3fc;font-weight:700">1️⃣ Bütün listeler bir kez taranır, tur bitince AI durur.</div>';}
+     else if(oto.taramaMod==="birTur")h+='<div class="small" style="margin-top:4px;color:#a5f3fc;font-weight:700">1️⃣ Bütün listeler bir kez taranır; tur bitince 👁 Sadece takip moduna geçilir (bulunanlar takip edilir).</div>';}
     if(oto.acik)h+='<div class="small" style="margin-top:4px;color:#d1fae5;font-weight:700">'+(oto.adim?'🔭 '+oto.adim:(oto.bekleBitis?(oto.taramaMod==="kapali"?'👁 Bekçi • sıradaki Eşleşme + Devam kontrolü: '+saat(oto.bekleBitis):'⏳ Tüm listeler bu mumla tarandı • yeni mumla devam: '+saat(oto.bekleBitis)):'🔭 başlıyor…'))
       +(oto.kilit?' • 🔆':' • ⚠️ ekran kapanırsa durur')+'</div>';
     else h+='<div class="small" style="margin-top:4px;color:#9ca3af">Başlat\'a bas ve sayfayı açık bırak: site bütün listeleri sırayla kendisi tarar, bitince baştan başlar. Bulduklarını Takip\'e koyar ve kendisi kontrol eder. Sayfa ve ekran açık kalmalı (şarja tak).</div>';

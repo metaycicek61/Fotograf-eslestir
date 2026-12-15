@@ -1296,3 +1296,7 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   2) özet: "Devam girişinde hedefe kalan mesafe";
   3) görsel: taşan çizgileri kırp, "%1 altı hedefleri gizle";
   4) %1 altı / kalan mesafesi küçük hedefler puanlamada ayrı ("kolay hedef") — ölçümü etkiler, kullanıcı kararı.
+
+## 15Ara-s205 — "1 tur" düğmesi rengi
+- Kullanıcı: 1 tur çalışırken kırmızı (Başlat/Durdur gibi), durunca eski renk. Çalışırken #b91c1c; tur bitince mod Sadece takip olduğundan düğme eski (gri) renge döner.
+- Açıklama yazısı düzeltildi: "tur bitince AI durur" → "tur bitince 👁 Sadece takip moduna geçilir" (s198 davranışı).
