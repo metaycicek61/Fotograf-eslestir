@@ -1258,3 +1258,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Düzeltme (okuma/karar DEĞİŞMEDİ): kütüphane çizimi izlerde en çok 8 sn'de bir toplu; Takip bölümleri kapalıyken kartlar çizilmez
   (yalnız sayılar); sıkı pencere okuması aynı coinin mumlarını 60 sn önbellekten alır (3 pencere = 1 istek). Canlı tarama hep taze.
 - Test: e2e (Adım 2 onay → Devam → +10 hedef, izler) ve izleme çizimi çalıştı; hata yok.
+
+## 15Ara — SÜRÜM NOTU (kullanıcı isteği): cihaz yenilenirse dönülecek düzen
+- s202 (commit dd9afb9) YALNIZ yavaş tablet (Doogee Tab 20, Unisoc T310) için hız ayarıdır.
+- s202'den ÖNCEKİ sürüm: **15Ara-s201** (commit 3e7b16e). Sürekli tarama için daha güçlü cihaza geçilirse bu düzene dönülecek:
+  her izde kütüphane anında yeniden çizilir, Takip kapalıyken de kartlar çizilir, sıkı kontrol her pencereyi taze okur.
+- Geri dönüş: s202'nin üç değişikliği geri alınır (git revert dd9afb9 ya da elle); s202 sonrası eklenen başka değişiklikler korunur.
+- Not: s202 okuma/eşleştirme/kararları değiştirmez; dönüş yalnız görüntünün anlık güncellenmesi için.
