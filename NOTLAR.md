@@ -1283,3 +1283,16 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Devam girişi olanlar 2 mum sağdan başlar; ● olay, ○ en uç nokta.
 - Açma: kütüphane büyük görünümünde "📉 İzler" düğmesi ve İzleme bölümünde "🖼 Devam izlerini formasyonun üstünde göster". Yalnız gösterim.
 - Test: klasik kütüphanede Ayı flaması / Boğa flaması / Kahve fincanı için sentetik izlerle çizim doğru; hata yok.
+
+## 15Ara akşam — GÖZLEM NOTU (kullanıcı: "erken, bekleyelim, not edelim"; kod değişmedi)
+- Gerçek izler formasyon resminin üstünde (s204) ilk kez incelendi. Piyasa günlerdir aşağı yönlü → yukarı yönlü dönemle karşılaştırılınca karar verilecek.
+- SH · OBO: yeşiller site hedefine iniyor, birkaçı geçiyor → hedef isabetli/temkinli.
+- SH · Ayı flaması: girişin hemen yanında dikey yeşil sütun = ilk 1–2 mumda "hedef" (çok küçük hedefler); normal yeşillerin çoğu hedefi geçiyor;
+  bazı yeşiller hedeften sonra sert yukarı dönüyor; kırmızılar bozulmadan sonra yukarı devam (bozulma kararı doğru).
+- LO · Düşen takoz: yeşiller site hedefine hiç yaklaşmadan girişin çevresinde → "hedef" çok küçük.
+- Olası sebep: Devam girişi eşleşmeden 2 mum sonra; o arada fiyat hedefe yaklaştıysa Devam'da "kalan hedef" küçülüyor → kolay hedef / şişen başarı.
+- Bekleyen öneriler (yukarı yönlü dönem verisiyle birlikte değerlendirilecek):
+  1) izde ilk eşleşme fiyatı + Devam giriş fiyatı + hedef fiyatı ayrı kayıt; çizimde iz gerçek giriş noktasından başlasın;
+  2) özet: "Devam girişinde hedefe kalan mesafe";
+  3) görsel: taşan çizgileri kırp, "%1 altı hedefleri gizle";
+  4) %1 altı / kalan mesafesi küçük hedefler puanlamada ayrı ("kolay hedef") — ölçümü etkiler, kullanıcı kararı.
