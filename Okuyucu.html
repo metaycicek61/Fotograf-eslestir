@@ -591,7 +591,7 @@ document.getElementById("sonucBaslik").onclick=function(){
   <!-- 8Ara-s79: 💾 Kütüphane yedeği — tek dosya (Gmail / Dosyalar / iCloud'a gönderilebilir) ve yedekten geri yükleme -->
   <div style="margin-top:10px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #0e7490">
     <div style="font-weight:800;font-size:17px">💾 Kütüphane yedeği</div>
-    <div class="small" style="margin-top:4px">Kütüphane yalnız bu telefonun Safari hafızasında durur. Yedek al → dosyayı Gmail'e kendine gönder ya da Dosyalar'a kaydet. Silinirse / telefon değişirse "Yedekten yükle" ile geri gelir.</div>
+    <div class="small" style="margin-top:4px">Kütüphane, takip (Eşleşme/Sıkı/Devam/Sonuç), elenenler, izler ve ayarlar yalnız bu cihazın Safari hafızasında durur — her cihazda ayrı yedek al. Yedek al → dosyayı Gmail'e kendine gönder ya da Dosyalar'a kaydet. Silinirse / telefon değişirse "Yedekten yükle" ile geri gelir.</div>
     <button id="yedekAl" style="background:#0e7490">💾 Yedek al</button>
     <button id="yedekYukleBtn" style="background:#374151">📂 Yedekten yükle</button>
     <input id="yedekDosya" type="file" accept=".json,application/json" style="display:none">
@@ -1118,14 +1118,21 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
 (function(){
   const $y=id=>document.getElementById(id),durum=t=>{$y("yedekDurum").innerHTML=t;};
   const temiz=r=>{const c=JSON.parse(JSON.stringify(r));if(c.hazir)delete c.hazir._R;return c;};
+  /* s208: yedeğe girmeyen anahtarlar — kütüphane (zaten 'kayitlar'da), takip/elenenler (ayrı alanlarda), tur ilerlemesi (6 saatte geçersiz),
+     cihaz içi depolama işareti. Yüklerken AI aç/kapa (otoMod) da aktarılmaz: yeni cihazda AI kendiliğinden başlamasın. */
+  const YEDEK_DISI=new Set([STORAGE_KEY,"takipKayit","copKayit","otoIlerleme","kutIDB"]),YUKLEME_DISI=new Set(["otoMod"]);
   $y("yedekAl").onclick=async()=>{
     await KUT.P; /* s200: görseller yüklenmeden yedek alınmaz */
-    if(!references.length){durum("Kütüphane boş, yedeklenecek kayıt yok.");return;}
+    /* s208: takip + Elenenler + ayarlar da yedekte (tam veri yedeği) */
+    let TY=null;try{TY=typeof window.__takipYedek==="function"?window.__takipYedek():null;}catch(_){TY=null;}
+    const depo={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!YEDEK_DISI.has(k))depo[k]=localStorage.getItem(k);}}catch(_){}
+    if(!references.length&&!(TY&&TY.takip.length)){durum("Kütüphane boş, yedeklenecek kayıt yok.");return;}
     const t=new Date(),pad=n=>String(n).padStart(2,"0");
     const ad="formasyon-kutuphane-"+t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())+"-"+pad(t.getHours())+pad(t.getMinutes())+".json";
-    const veri={tur:"FormasyonOkuyucuYedek",surum:1,tarih:t.toISOString(),siteSurum:(typeof HZ_SURUM!=="undefined"?HZ_SURUM:""),adet:references.length,kayitlar:references.map(temiz),
+    const veri={tur:"FormasyonOkuyucuYedek",surum:2,tarih:t.toISOString(),siteSurum:(typeof HZ_SURUM!=="undefined"?HZ_SURUM:""),adet:references.length,kayitlar:references.map(temiz),
       tablolar:(()=>{try{return JSON.parse(localStorage.getItem("veriTablolar")||"null");}catch(e){return null;}})(),
-      izler:IZ.liste /* s194: 📉 izleme kayıtları da yedekte */};
+      izler:IZ.liste /* s194: 📉 izleme kayıtları da yedekte */,
+      takip:TY?TY.takip:null,cop:TY?TY.cop:null,depo /* s208 */};
     const metin=JSON.stringify(veri),boyut=(metin.length/1048576).toFixed(1);
     const dosya=new File([metin],ad,{type:"application/json"});
     try{
@@ -1154,6 +1161,16 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
       if(v&&v.tablolar&&!localStorage.getItem("veriTablolar")){try{localStorage.setItem("veriTablolar",JSON.stringify(v.tablolar));}catch(err){}}
       let izN=0;if(v&&Array.isArray(v.izler)&&v.izler.length){izN=await izYaz(v.izler);try{renderReferences();}catch(_){}} /* s194 */
       if(izN)setTimeout(()=>{const d=$y("yedekDurum");if(d)d.innerHTML+=" • 📉 "+izN+" yeni izleme kaydı eklendi";},0);
+      /* s208: takip + Elenenler birleştirilir; ayarlar yalnız bu cihazda yoksa yazılır (var olan ayar EZİLMEZ) */
+      let tk=null,ayar=0;
+      if(v&&(Array.isArray(v.takip)||Array.isArray(v.cop))&&typeof window.__takipBirlestir==="function"){
+        try{tk=window.__takipBirlestir(v.takip,v.cop,Date.parse(v.tarih)||0);}catch(_){tk=null;}}
+      if(v&&v.depo&&typeof v.depo==="object"){for(const k of Object.keys(v.depo)){
+        if(YEDEK_DISI.has(k)||YUKLEME_DISI.has(k)||typeof v.depo[k]!=="string")continue;
+        try{if(localStorage.getItem(k)==null){localStorage.setItem(k,v.depo[k]);ayar++;}}catch(_){}}}
+      if(tk||ayar)setTimeout(()=>{const d=$y("yedekDurum");if(!d)return;
+        d.innerHTML+=(tk?" • 📒 takip: "+tk.eklendi+" kayıt eklendi"+(tk.guncellendi?", "+tk.guncellendi+" sonuçlandı":"")+(tk.arsiv?", "+tk.arsiv+" yarım takip eski olduğu için 🗑 Elenenler'e arşivlendi":"")+(tk.cop?" • 🗑 "+tk.cop+" elenen kaydı eklendi":""):"")
+          +(ayar?" • ⚙️ "+ayar+" ayar alındı (sayfayı yenileyince geçerli olur)":"");},0);
       durum("✅ Yedekten yüklendi: "+eklendi+" formasyon eklendi"+(atlandi?" • "+atlandi+" tanesi zaten vardı":"")+" • 🔄 "+(birlesO?birlesF+" formasyonda "+birlesO+" yeni puan kaydı birleştirildi":"yeni puan kaydı yok (puanlar aynı)")+" • toplam "+references.length+".");
     }catch(err){durum("❌ "+(err&&err.message||err));}
   };
@@ -5480,7 +5497,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="15Ara-s207";
+const HZ_SURUM="15Ara-s208";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7497,6 +7514,27 @@ function kirpSor(img){
   window.__depoKB=()=>{let t=0;const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),n=(localStorage.getItem(k)||"").length*2;t+=n;d[k]=n;}}catch(_){}
     return{top:Math.round(t/1024),kut:Math.round((d["chartReferences"]||0)/1024),takip:Math.round((d["takipKayit"]||0)/1024),cop:Math.round((d["copKayit"]||0)/1024)};};
   window.__kayitUyar=()=>{setTimeout(()=>{try{takipCiz();}catch(_){}},0);};
+  /* 15Ara-s208 (kullanıcı: "yedek alınca telefondakiler, sitedekiler, kütüphane hepsi yedeklensin"): TAM VERİ YEDEĞİ — takip kayıtları
+     (Eşleşme/Sıkı/Devam/Sonuç) + Elenenler kaydı yedeğe girer. Geri yüklerken BİRLEŞTİRİLİR (aynı kayıt iki kez yazılmaz; kimlik =
+     coin|formasyon|aralık|ilk eşleşme zamanı). Burada bitmiş, yedekte bitmiş kayıt yerel aktif kaydın yerine geçer. Yedek 24 saatten
+     ESKİYSE yarım kalmış takipler (aday/devam) kaldığı yerden sürdürülmez — aradaki mumlar kaçtığı için yanlış sonuç üretebilir —
+     Elenenler kaydına "📦 eski yedek" notuyla arşivlenir (görünür, puan almaz). Okuma/tarama/puan kuralları DEĞİŞMEDİ. */
+  window.__takipYedek=()=>({takip:JSON.parse(JSON.stringify(takip)),cop:copKayit.slice()});
+  window.__takipBirlestir=(liste,copL,yedekT)=>{
+    const sonuc={eklendi:0,guncellendi:0,arsiv:0,cop:0};
+    const kim=x=>x.sym+"|"+x.ad+"|"+x.ar+"|"+(x.ilkT0||x.t0),eski=!(yedekT>0)||Date.now()-yedekT>24*3600000;
+    if(Array.isArray(liste)){const M=new Map(takip.map(x=>[kim(x),x]));
+      for(const y of liste){if(!y||!y.sym||!y.ad||!y.ar||!(y.ilkT0||y.t0))continue;const L=M.get(kim(y));
+        if(L){if(BITEN.has(y.durum)&&!BITEN.has(L.durum)){const i=takip.indexOf(L);if(i>=0){takip[i]=y;M.set(kim(y),y);sonuc.guncellendi++;}}continue;}
+        if(BITEN.has(y.durum)){takip.push(y);M.set(kim(y),y);sonuc.eklendi++;continue;}
+        if(!eski){takip.push(y);M.set(kim(y),y);sonuc.eklendi++;continue;}
+        copEkle(y,"sure","📦 eski yedek — aradaki mumlar kaçtı, takip sürdürülmedi");sonuc.arsiv++;}}
+    if(Array.isArray(copL)&&copL.length){const ck=k=>k.s+"|"+k.ad+"|"+k.ar+"|"+k.t0+"|"+k.tur,V=new Set(copKayit.map(ck));
+      for(const k of copL){if(!k||!k.s||V.has(ck(k)))continue;copKayit.push(k);V.add(ck(k));sonuc.cop++;}
+      copKayit.sort((a,b)=>(a.z||0)-(b.z||0));if(copKayit.length>COP_MAX)copKayit.splice(0,copKayit.length-COP_MAX);
+      try{localStorage.setItem("copKayit",JSON.stringify(copKayit));}catch(_){}}
+    takipKaydet();try{takipCiz();}catch(_){}
+    return sonuc;};
   function takipEkle(r,fut,k){
     if(!r||!r.bas||!r.bas.t0)return;
     const yon=r.hedef?(r.hedef>0?1:-1):(yonu(r.ad)==="LO"?1:yonu(r.ad)==="SH"?-1:0);if(!yon)return;

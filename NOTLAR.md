@@ -1312,3 +1312,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: Devam'daki "⏸ Zayıf (formasyona ters)" de "Devam ediyor" görünsün; hepsi düzeltilsin. izleniyor / bekliyor / devam / zayif
   → "✅ Devam ediyor"; zayif'e küçük not "• şu an formasyona ters". Karar kuralları aynı (yalnız etiket). Açıklama satırı güncellendi.
 - s206 şeridi küçültüldü (bekleyen not): Grafik düğmesi ölçüsünde, 16px, hap biçimli.
+
+## 15Ara-s208 — Tam veri yedeği
+- Kullanıcı: "yedek alınca telefondakiler, sitedekiler, kütüphane hepsi yedeklensin; veri kaybolmasın".
+- 💾 Yedek al artık: kütüphane + izler + **takip kayıtları (Eşleşme/Sıkı/Devam/Sonuç)** + **Elenenler kaydı** + **tüm ayarlar** (bu cihazdaki tüm kayıtlar; tur ilerlemesi ve depolama işareti hariç). Yedek biçimi surum:2 (eski surum:1 yedekler aynen yüklenir).
+- 📂 Yedekten yükle: takip birleştirilir (kimlik = coin|formasyon|aralık|ilk eşleşme zamanı; aynı kayıt iki kez yazılmaz; yerelde aktif, yedekte bitmiş kayıt → bitmiş hâli alınır). Yedek **24 saatten eskiyse** yarım takipler sürdürülmez, 🗑 Elenenler'e "📦 eski yedek" notuyla arşivlenir (yanlış sonuç hiç sonuçtan kötü). Ayarlar yalnız cihazda yoksa yazılır; AI aç/kapa aktarılmaz.
+- Test (s208.py): yedek içeriği, yeni cihaza yükleme, ikinci yükleme tekrar yazmıyor, yenileme sonrası kalıcı, 3 gün eski yedek arşivliyor, aktif→hedef güncelleme, eski biçim yükleniyor.
+- Sıradaki (s209): yedek alırken TÜM SİTE zip'i (yayında otomatik üretilecek) de insin.
