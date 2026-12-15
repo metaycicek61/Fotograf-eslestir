@@ -1304,3 +1304,6 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 ## 15Ara-s206 — Sonuç kartlarında büyük durum şeridi
 - Kullanıcı: Sonuç gözle fark edilmiyor; boş alana belirgin "❌ elendi / hedef OK". Kartta başlangıç/hedef satırının altına büyük şerit:
   ✅ HEDEF OK (yeşil; erken, +1) • ❌ BOZULDU (kırmızı; −1) • ❌ ELENDİ • puan yok (koyu kırmızı; Adım 1 / Adım 2). Yalnız görsel.
+
+## BİR SONRAKİ GÜNCELLEMEDE YAPILACAK (kullanıcı, 15Ara 22:29)
+- s206 Sonuç durum şeridi biraz küçültülsün: 📈 Grafik düğmesi ölçüsünde yeterli (şu an 20px, tam genişlik). Şimdi değil, sonraki güncellemeyle birlikte.
