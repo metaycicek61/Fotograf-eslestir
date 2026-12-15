@@ -1411,6 +1411,48 @@ function izSvgHedef(L){const K=L.filter(k=>Array.isArray(k.p)&&k.p.length&&k.hd>
     if(k.ti!=null&&k.mx!=null&&k.ti+1<=nMax)g+='<circle cx="'+X(k.ti+1).toFixed(1)+'" cy="'+Y(k.mx/k.hd).toFixed(1)+'" r="3" fill="none" stroke="#e5e7eb" stroke-width="1"/>';});
   return '<div style="margin:4px 0"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#0b1220;border-radius:8px">'+g+'</svg>'
     +'<div style="color:#94a3b8">HEDEFE GÖRE ölçek: giriş = 0, <span style="color:#f59e0b">sitenin hedefi = 1</span> • ● olay • ○ fiyatın en uç noktası (fitil) • kesik = olaydan sonraki 8 mum • son '+K.length+' iz, ilk '+nMax+' mum</div></div>';}
+/* 15Ara-s204 (kullanıcı: "sadece devam eden formasyonlar kesik çizgiyle formasyonun ÜSTÜNDE devam edecek şekilde gösterilsin;
+   maksat formasyona koyulan fiyatın gerçek noktasını ve formasyonun gözle görülen bir hatası olup olmadığını izlemek"):
+   kütüphane resmi sağa uzatılır; resimdeki mumlardan sitenin HEDEFİ aynı formülle (bitisHesap) hesaplanıp çizilir; yalnız Devam'dan
+   sonuçlanan (🎯 hedef / ❌ bozuldu) izler son mumdan itibaren kesik çizgiyle, hedefe göre ölçeklenip çizilir. Yalnız gösterim. */
+window.__izDevamSay=ad=>IZ.liste.filter(k=>k.ad===ad&&(k.tur==="hedef"||k.tur==="bozuldu")&&k.hd>0&&Array.isArray(k.p)&&k.p.length).length;
+function izMumBul(cv){const w=cv.width,h=cv.height;let d;try{d=cv.getContext("2d").getImageData(0,0,w,h).data;}catch(_){return[];}
+  const tip=i=>{const r=d[i],g=d[i+1],b=d[i+2];if(r>150&&g<115&&b<135&&r-g>80)return 1;if(g>105&&r<140&&b<160&&g-r>35)return 2;return 0;};
+  const col=new Uint16Array(w);for(let x=0;x<w;x++){let n=0;for(let y=0;y<h;y++)if(tip((y*w+x)*4))n++;col[x]=n;}
+  const sp=[];let a=-1;for(let x=0;x<=w;x++){const on=x<w&&col[x]>=2;if(on&&a<0)a=x;if(!on&&a>=0){if(x-a>=2)sp.push([a,x-1]);a=-1;}}
+  return sp.map(([x0,x1])=>{let top=h,bot=-1,t1=0,t2=0;const rw=[];
+    for(let y=0;y<h;y++){let n=0;for(let x=x0;x<=x1;x++){const t=tip((y*w+x)*4);if(t){n++;if(t===1)t1++;else t2++;}}if(n){if(y<top)top=y;if(y>bot)bot=y;}rw.push(n);}
+    const bw=x1-x0+1,gov=[];rw.forEach((n,y)=>{if(n>=Math.max(2,bw*.6))gov.push(y);});const g=t2>t1,bt=gov.length?gov[0]:top,bb=gov.length?gov[gov.length-1]:bot;
+    return{x:(x0+x1)/2,hi:top,lo:bot,o:g?bb:bt,c:g?bt:bb,g};}).filter(k=>k.lo>k.hi);}
+window.__izResimCiz=async function(ref){
+  const L=IZ.liste.filter(k=>k.ad===ref.name&&(k.tur==="hedef"||k.tur==="bozuldu")&&k.hd>0&&Array.isArray(k.p)&&k.p.length).sort((a,b)=>a.z-b.z).slice(-60);
+  if(!L.length)return{yok:"Bu formasyonda Devam'dan sonuçlanmış iz yok"};
+  await KUT.P;let base=window.refPreview(ref,"temiz");
+  if(base.tagName==="IMG"){await new Promise(r=>{if(base.complete&&base.naturalWidth)r();else{base.onload=r;base.onerror=r;}});
+    const c=document.createElement("canvas");c.width=base.naturalWidth;c.height=base.naturalHeight;c.getContext("2d").drawImage(base,0,0);base=c;}
+  else await new Promise(r=>setTimeout(r,700));
+  const M=izMumBul(base);if(M.length<4)return{yok:"Resimdeki mumlar okunamadı"};
+  const ps=[];for(let i=1;i<M.length;i++)ps.push(M[i].x-M[i-1].x);const pitch=Math.max(4,izOrt(ps)||8),son=M[M.length-1],y0=son.c;
+  const SH=String(ref.name).startsWith("SH");let yH=null,yaklasik=false;
+  try{const R=window.__bitisHesap&&window.__bitisHesap({ad:ref.name,m:M.map(k=>({h:-k.hi,l:-k.lo,o:-k.o,c:-k.c})),bas:{fiyat:-y0},k20:null});if(R&&isFinite(R.yak))yH=-R.yak;}catch(_){}
+  if(yH==null||Math.abs(yH-y0)<3){yaklasik=true;const H=Math.max(...M.map(k=>k.lo))-Math.min(...M.map(k=>k.hi));yH=y0+(SH?1:-1)*H*.5;}
+  const NM=16,lw0=Math.max(1.5,base.width/500),ek=Math.round(NM*pitch+lw0*60),dy=yH-y0,ust=Math.max(0,-Math.min(0,y0+3*dy,y0-1.5*dy)+lw0*16),alt=Math.max(0,Math.max(y0+3*dy,y0-1.5*dy)-base.height+20);
+  const cv=document.createElement("canvas");cv.width=base.width+ek;cv.height=Math.round(base.height+ust+alt);const ctx=cv.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,ust);
+  const sx=son.x,X=i=>sx+i*pitch,Y=v=>ust+y0+v*dy,lw=Math.max(1.5,base.width/500);
+  ctx.setLineDash([]);ctx.strokeStyle="#cbd5e1";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(base.width,0);ctx.lineTo(base.width,cv.height);ctx.stroke();
+  const yat=(v,c,ds,t)=>{ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.setLineDash(ds);ctx.beginPath();ctx.moveTo(sx,Y(v));ctx.lineTo(cv.width-lw*48,Y(v));ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle=c;ctx.font="bold "+Math.round(lw*7)+"px sans-serif";ctx.fillText(t,cv.width-lw*46,Y(v)+lw*3);};
+  yat(0,"#64748b",[],"giriş");yat(1,"#d97706",[lw*5,lw*3],"site hedefi");yat(.5,"#e2e8f0",[lw*2,lw*3],"½");
+  L.forEach(k=>{const v=[0].concat(k.p.slice(0,NM)).map(x=>x/k.hd),b=Math.min((k.bi!=null?k.bi:k.p.length-1)+1,v.length-1),off=k.gir==="devam"?2:0,
+    col=k.tur==="hedef"?"rgba(22,163,74,.75)":"rgba(220,38,38,.75)";
+    ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash([lw*3,lw*2.5]);ctx.beginPath();
+    v.forEach((y,i)=>{const px=X(i+off),py=Y(y);i?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(b+off),Y(v[b]),lw*2.2,0,7);ctx.fill();
+    if(k.ti!=null&&k.mx!=null&&k.ti+1<=NM){ctx.strokeStyle=col;ctx.lineWidth=lw*.8;ctx.beginPath();ctx.arc(X(k.ti+1+off),Y(k.mx/k.hd),lw*3,0,7);ctx.stroke();}});
+  ctx.fillStyle="#334155";ctx.font=Math.round(lw*6.5)+"px sans-serif";
+  ["devam izleri: yeşil = 🎯 hedef, kırmızı = ❌ bozuldu","● olay • ○ en uç nokta (fitil)","Devam girişi eşleşmeden 2 mum sonra"].forEach((t,i)=>ctx.fillText(t,base.width+8,lw*9*(i+1)));
+  return{cv,n:L.length,yaklasik};};
 function izOzetHtml(ad){const L=IZ.liste.filter(k=>k.ad===ad);if(!L.length)return null;
   const say={};L.forEach(k=>{say[k.tur]=(say[k.tur]||0)+1;});
   const kotu=L.filter(k=>k.tur!=="hedef"&&k.tur!=="siki"&&k.n);
@@ -1421,7 +1463,10 @@ function izOzetHtml(ad){const L=IZ.liste.filter(k=>k.ad===ad);if(!L.length)retur
     +' • '+(k.n||0)+' mum'+(k.bi!=null?' (olay '+(k.bi+1)+'. mum)':'')+(k.mx!=null?' • en iyi %'+k.mx.toFixed(2).replace('.',',')+' en kötü %'+k.mn.toFixed(2).replace('.',','):'')
     +(k.hd!=null?' • hedef %'+k.hd.toFixed(2).replace('.',','):'')+'<br><span style="color:#94a3b8">'+(k.sb||'')+' • '+d.getDate()+'.'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</span></div>';};
   const yzd=izSvg(L);
-  return {n:L.length,html:'<div>'+Object.keys(say).map(t=>(IZ_TUR[t]||t)+' '+say[t]).join(' • ')+ozet+'</div>'+izHedefOzet(L)+izSvgHedef(L)
+  const dvN=window.__izDevamSay(ad);
+  return {n:L.length,html:'<div>'+Object.keys(say).map(t=>(IZ_TUR[t]||t)+' '+say[t]).join(' • ')+ozet+'</div>'
+    +(dvN?'<button data-izresim="'+String(ad).replace(/"/g,'&quot;')+'" style="width:100%;margin:4px 0;padding:6px;font-size:13px;background:#14532d">🖼 Devam izlerini formasyonun üstünde göster ('+dvN+')</button>':'')
+    +izHedefOzet(L)+izSvgHedef(L)
     +(yzd?'<button onclick="const d=this.nextElementSibling;d.style.display=d.style.display===\'none\'?\'block\':\'none\'" style="width:100%;margin:2px 0;padding:4px;font-size:11px;background:#1f2937">% ölçekli eski çizim ▾</button><div style="display:none">'+yzd+'</div>':'')+L.slice().sort((a,b)=>b.z-a.z).slice(0,15).map(satir).join('')+(L.length>15?'<div style="color:#94a3b8">… son 15 gösteriliyor (toplam '+L.length+')</div>':'')};}
 const izAcik=new Set();
 function renderReferences(){
@@ -1541,6 +1586,8 @@ function renderReferences(){
      izb.style.cssText="width:100%;margin:4px 0 0;padding:6px 4px;font-size:12px;font-weight:"+(oz&&oz.n>=IZ_HEDEF?"900":"400")+";background:"+(oz?(oz.n>=IZ_HEDEF?"#a16207":"#1e3a5f"):"#1f2937");
      izb.textContent=izEt();
      izd.className="small";izd.style.cssText="margin-top:4px;text-align:left;line-height:1.35;display:"+(oz&&izAcik.has(ref.name)?"block":"none");if(oz)izd.innerHTML=oz.html;
+     izd.querySelectorAll("[data-izresim]").forEach(b=>b.onclick=e=>{e.stopPropagation();b.textContent="⏳ çiziliyor…";
+       window.__izResimCiz(ref).then(o=>{b.textContent="🖼 Devam izlerini formasyonun üstünde göster";if(o&&o.cv)window.openZoomEl(o.cv,"📉 "+ref.name+" • devam izleri ("+o.n+")"+(o.yaklasik?" • hedef yaklaşık":""));else b.textContent="⚠️ "+((o&&o.yok)||"çizilemedi");});});
      izb.onclick=()=>{if(!oz)return;if(izAcik.has(ref.name))izAcik.delete(ref.name);else izAcik.add(ref.name);izd.style.display=izAcik.has(ref.name)?"block":"none";izb.textContent=izEt();};
      box.appendChild(izb);box.appendChild(izd);}
     box.appendChild(kralBtn);
@@ -5433,7 +5480,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="15Ara-s203";
+const HZ_SURUM="15Ara-s204";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6509,6 +6556,7 @@ function tahminText(t){
   <div id="zoomStage" style="position:absolute;left:0;top:0;transform-origin:0 0"></div>
   <div style="position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:rgba(0,0,0,.6);color:#fff;font:14px -apple-system,sans-serif">
     <div id="zoomTitle" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+    <button id="zoomIz" style="width:auto;margin:0;padding:8px 10px;background:#1e3a5f;display:none">📉 İzler</button>
     <button id="zoomMod" style="width:auto;margin:0;padding:8px 12px;background:#0f766e;display:none">👁 Orijinal</button>
     <button id="zoomFit" style="width:auto;margin:0;padding:8px 12px;background:#374151">Sığdır</button>
     <button id="zoomClose" style="width:auto;margin:0;padding:8px 14px;background:#dc2626">✕</button>
@@ -6535,6 +6583,10 @@ function tahminText(t){
   function show(refit){const ref=curRef;
     const has=!ref._el&&(!ref.hazir||!!(ref.hazir.temizOrj&&ref.hazir.orijinal)); /* s116: kanallı kayıtta da Orijinal düğmesi */
     MB.style.display=has?"":"none";MB.textContent=mod==="temiz"?"👁 Orijinal":"🧹 Temiz";
+    {const ib=document.getElementById("zoomIz");if(ib){const var_=!ref._el&&window.__izDevamSay&&window.__izDevamSay(ref.name)>0;ib.style.display=var_?"":"none";
+      ib.onclick=()=>{const r0=curRef;ib.textContent="⏳";window.__izResimCiz(r0).then(o=>{ib.textContent="📉 İzler";
+        if(o&&o.cv)window.openZoomEl(o.cv,"📉 "+r0.name+" • devam izleri ("+o.n+")"+(o.yaklasik?" • hedef yaklaşık":""));
+        else document.getElementById("zoomTitle").textContent=(o&&o.yok)||"İzler çizilemedi";});};}}
     const keep={sc,tx,ty};
     el=ref._el||window.refPreview(ref,mod);el.style.width="";el.style.maxWidth="none";el.style.display="block";
     S.innerHTML="";S.appendChild(el);
@@ -6963,6 +7015,7 @@ function kirpSor(img){
   /* 9Ara-s94: 🎯 bitiş satırı — eşleşen penceredeki gerçek fiyat boyu × formasyonun bitiş oranı */
   /* 9Ara-s97: kütüphane başlığındaki başlangıç satırının altına da kısa "⚠️ Yaklaşan bitiş" (kullanıcı) */
   /* 9Ara-s100: bitiş hesabı tek yerde. Klasiklerde formasyonun kendi boyu (kaynak tanımı), diğerlerinde s94 oranı. */
+  window.__bitisHesap=r=>bitisHesap(r); /* s204: izlerin formasyon resmine çizimi için */
   function bitisHesap(r){
     const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad);if(!B||!r.m||!r.bas)return null;
     const n=Math.min(r.m.length,(r.k20&&r.k20.n)||r.m.length),w=r.m.slice(-n),lo=yonu(r.ad)!=="SH",s0=r.bas.fiyat,sg=lo?1:-1;

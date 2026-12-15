@@ -1273,3 +1273,13 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   hedefin %50 / %100 / %150'sine ulaşan sayısı; %1 altı (kolay) hedef sayısı.
 - Hedefe ulaşan ve bozulan kayıtlar da olaydan sonra 8 mum izlenir (izTakipTamamla; taban = Devam girişi). İz alanları: ti (en uç mum), mxO (olaya kadarki en uç), tam.
 - Okuma/karar/puan DEĞİŞMEDİ. Test: e2e hedef izi 9 → 14 mum (hedefin ~1,7 katı aşım görüldü), elenen izi 2 → 10 mum; çizim/özet ekran görüntüsüyle kontrol; hata yok.
+
+## 15Ara-s204 — Devam izleri formasyon resminin ÜSTÜNDE
+- Kullanıcı: yalnız devam eden formasyonların izleri kesik çizgiyle formasyonun üstünde devam etsin; formasyona koyulan fiyatın gerçek
+  noktası ve formasyonun gözle görülen hatası izlensin.
+- Kütüphane resmi (temiz önizleme) sağa ~16 mum uzatılır. Resimdeki mumlar renkle okunur (izMumBul: kırmızı/yeşil; kanal çizgileri hariç),
+  sitenin HEDEFİ aynı formülle (bitisHesap, window.__bitisHesap) resim pikseli üzerinde hesaplanıp "site hedefi" çizgisi olarak çizilir
+  (okunamazsa boyun yarısı, "hedef yaklaşık"). Yalnız 🎯 hedef / ❌ bozuldu izleri: 0 = son mum kapanışı (giriş), 1 = site hedefi;
+  Devam girişi olanlar 2 mum sağdan başlar; ● olay, ○ en uç nokta.
+- Açma: kütüphane büyük görünümünde "📉 İzler" düğmesi ve İzleme bölümünde "🖼 Devam izlerini formasyonun üstünde göster". Yalnız gösterim.
+- Test: klasik kütüphanede Ayı flaması / Boğa flaması / Kahve fincanı için sentetik izlerle çizim doğru; hata yok.
