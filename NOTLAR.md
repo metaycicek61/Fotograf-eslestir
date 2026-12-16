@@ -1328,3 +1328,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Git kancasıyla dosya listesi üretme denendi; otomatik güvenlik kontrolü engelledi, kullanılmadı.
 - NOT (Cloudflare/gizli depo planı): depo gizliye alınırsa api.github.com listesi çalışmaz → o zaman sitede bir dosya listesi tutulmalı.
 - Test (s209.py, yerel sunucu): 66 dosya, zip bütünlüğü sağlam, içerik depoyla birebir; eksik dosya → EKSIK.txt; liste alınamazsa yalnız veri yedeği. Okuma/tarama/puan DEĞİŞMEDİ.
+
+## 16Ara-s210 — 📊 Genel karne (Sonuç başlığı altında)
+- Kullanıcı: "Sıkı modu geçip Devam'a düşenler artık bilgi sayılmalı; hepsinin toplamı ve başarı oranı yüzde olarak (ör. toplam 500, Devam 200, hedef 100 %50, bozuldu 100 %50)".
+- Taban = Sıkı'yı geçen = şu an Devam'da (bekliyor/izleniyor/devam/zayif) + 🎯 hedef + ❌ bozuldu. 🚫 sıkı modda elenenler ve Adım 1/2'deki adaylar tabana GİRMEZ.
+- Başarı % = hedef ÷ (hedef+bozuldu); başarısız % = bozuldu ÷ (hedef+bozuldu). Devam'dakiler sonuçlanmadığı için orana girmez. ⚡ erken hedef (+1 puanlı) hedefe dahil, ayrıca yazılır.
+- Sınır: Sonuç listesi son 300 🎯/❌ tutar; 300'e ulaşınca satırda "(son 300 sonuç)" yazar. Kalıcı puanlar kütüphanede.
+- Test (s210.py): 3 devam + 4 hedef (1 erken) + 2 bozuldu + 5 elenen + 2 aday → "Sıkı'yı geçen 9 • Devam 3 • Sonuca giden 6 • ✅4 %67 • ❌2 %33". Okuma/tarama/puan DEĞİŞMEDİ.
