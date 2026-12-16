@@ -1335,3 +1335,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Başarı % = hedef ÷ (hedef+bozuldu); başarısız % = bozuldu ÷ (hedef+bozuldu). Devam'dakiler sonuçlanmadığı için orana girmez. ⚡ erken hedef (+1 puanlı) hedefe dahil, ayrıca yazılır.
 - Sınır: Sonuç listesi son 300 🎯/❌ tutar; 300'e ulaşınca satırda "(son 300 sonuç)" yazar. Kalıcı puanlar kütüphanede.
 - Test (s210.py): 3 devam + 4 hedef (1 erken) + 2 bozuldu + 5 elenen + 2 aday → "Sıkı'yı geçen 9 • Devam 3 • Sonuca giden 6 • ✅4 %67 • ❌2 %33". Okuma/tarama/puan DEĞİŞMEDİ.
+
+## 16Ara-s211 — Genel karne kalıcı sayaçtan
+- Kullanıcı: "Kayıttan silinse bile skoru etkilediği için yüzdelik dilimde kalması gerekiyor".
+- 📊 Genel karnede hedef/bozuldu sayıları artık kütüphanedeki KALICI sonuç sayaçlarının toplamı (her formasyonun sonucSay'ı; window.__genelSonuc). Liste 300'de kırpılsa, 🗑 Takipten çık / 🧹 temizle yapılsa da düşmez; yedek birleştirmede çift sayılmaz; ↶ geri alınan sonuç düşer.
+- Devam'daki sayı canlı listeden. ⚡ erken hedef kalıcı sayaçta ayrı tutulmadığı için yalnız "listede erken: N" notu.
+- Not: kalıcı sayaç s149'dan beri tutuluyor → yeni akıştan (s196) önceki otomatik sonuçlar da toplamın içinde.
+- Test (s211.py): 4 hedef + 2 bozuldu işlendi (tekrar çağrı çift saymadı) → %67/%33; Sonuç listesi silindikten sonra karne aynı kaldı. Okuma/tarama/puan DEĞİŞMEDİ.

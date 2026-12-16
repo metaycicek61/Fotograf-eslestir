@@ -1073,6 +1073,9 @@ window.__formasyonSkorDuzelt=(ad,aralik,dt,dd,dp)=>{
     if(r.puan[aralik]>=KRAL_PUAN&&!(r.kralAralik&&r.kralAralik[aralik])){r.kralAralik=r.kralAralik||{};r.kralAralik[aralik]=true;r.kralTarih=new Date().toISOString();}}
   try{saveReferences();}catch(e){}renderReferences();return true;
 };
+/* 16Ara-s211: kalıcı genel sonuç toplamı — her formasyonun sonucSay'ı (otomatik Sonuç +1/−1 olayları; liste kırpılsa da silinmez,
+   yedek birleştirmede çift sayılmaz, ↶ geri alınırsa düşer) toplanır → 📊 Genel karne bunu kullanır. */
+window.__genelSonuc=()=>{let t=0,d=0;for(const r of references){const q=r.sonucSay;if(q){t+=q.t||0;d+=q.d||0;}}return{t,d};};
 window.__formasyonSonuc=(ad,basari,kimlik)=>{ /* s147: Sonuç → net skor +1 / −1 (↶ ile geri alınabilir); s155: kimlikli olay */
   const r=references.find(x=>x.name===ad);if(!r)return false;
   const o={id:kimlik?"S|"+kimlik:olayKimlik("S"),k:"sonuc",s:basari?"+":"-"};
@@ -5538,7 +5541,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="16Ara-s210";
+const HZ_SURUM="16Ara-s211";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8100,17 +8103,22 @@ function kirpSor(img){
       +(akt.length?akt.slice().reverse().map(satir).join(""):'<div class="small" style="color:#9ca3af">Şu an yok. 1. eşleşmede kanal içinde kalan ya da formasyon yönünde kıran coin buraya geçer; 🎯 hedef ya da ❌ bozulma burada izlenir.</div>')
       +'</div><div data-bolum="sonuc"><div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#1f2937;font-weight:800;font-size:16px;color:#e5e7eb">📒 4. Sonuç ('+takip.filter(x=>BITEN.has(x.durum)).length+')'+(()=>{const h=takip.filter(x=>x.durum==="hedef"&&x.hedefTip);if(!h.length)return'';const k=h.filter(x=>x.hedefTip==="kapanis").length,ig=h.filter(x=>x.hedefTip==="igne").length,f=h.filter(x=>x.igneBoz!=null).length;return'<div class="small" style="font-weight:600;color:#9ca3af">🎯 ✅ kapanışla '+k+' • 📍 iğneyle '+ig+' • ⚡ önce fitille sınırı delen '+f+'</div>';})()+'</div>'
       /* 16Ara-s210 (kullanıcı: "sıkı modu geçip devama düşenler artık bilgi sayılmalı; hepsinin toplamı ve başarı oranı yüzde olarak"):
-         📊 GENEL KARNE — taban = Sıkı'yı geçenler (şu an Devam'da olanlar + Sonuç'a giden 🎯 hedef + ❌ bozuldu). Başarı % = hedef ÷ (hedef+bozuldu),
-         başarısız % = bozuldu ÷ (hedef+bozuldu); Devam'dakiler henüz sonuçlanmadığı için orana girmez. ⚡ erken hedef (Adım 2'den önce tutan, +1 puanlı)
-         hedefe dahil ve ayrıca yazılır. 🚫 sıkı modda elenenler tabana GİRMEZ. Liste son 300 🎯/❌ tutar; dolarsa satırda belirtilir. */
-      +(()=>{const dv=takip.filter(x=>AKTIF.has(x.durum)).length,hd=takip.filter(x=>x.durum==="hedef"),bz=takip.filter(x=>x.durum==="bozuldu").length,
-          er=hd.filter(x=>x.erkenHedef).length,sy=hd.length+bz,top=dv+sy;if(!top)return'';const yz=n=>sy?Math.round(n/sy*100):0;
+         📊 GENEL KARNE — taban = Sıkı'yı geçen = şu an Devam'da olanlar + sonuca giden 🎯 hedef + ❌ bozuldu. Başarı % = hedef ÷ (hedef+bozuldu).
+         Devam'dakiler orana girmez; 🚫 sıkı modda elenenler tabana GİRMEZ.
+         16Ara-s211 (kullanıcı: "kayıttan silinse bile skoru etkilediği için yüzdede kalmalı"): hedef/bozuldu sayıları artık Sonuç LİSTESİNDEN değil,
+         kütüphanedeki KALICI sonuç sayaçlarından (window.__genelSonuc) gelir — liste 300'de kırpılsa ya da 🗑 Takipten çık/🧹 temizle yapılsa da düşmez.
+         Sayaç yoksa (eski sürüm) listeden hesaplanır. ⚡ erken hedef kalıcı sayaçta ayrı tutulmadığı için yalnız listedeki adet olarak yazılır. */
+      +(()=>{const dv=takip.filter(x=>AKTIF.has(x.durum)).length,lh=takip.filter(x=>x.durum==="hedef"),lb=takip.filter(x=>x.durum==="bozuldu").length;
+          let G=null;try{G=typeof window.__genelSonuc==="function"?window.__genelSonuc():null;}catch(_){G=null;}
+          const kal=!!(G&&G.t),h=kal?G.d:lh.length,bz=kal?G.t-G.d:lb,er=lh.filter(x=>x.erkenHedef).length,sy=h+bz,top=dv+sy;if(!top)return'';
+          const yz=n=>sy?Math.round(n/sy*100):0;
           return'<div style="margin:6px 0 6px;padding:10px 12px;border-radius:10px;background:#0b1220;border:1px solid #475569;color:#e5e7eb;font-size:15px;line-height:1.55">'
             +'<div style="font-weight:800;font-size:16px">📊 Genel karne • Sıkı\'yı geçen: '+top+'</div>'
             +'<div>🧪 Devam\'da (henüz sonuçlanmadı): <b>'+dv+'</b></div>'
-            +'<div>📒 Sonuca giden: <b>'+sy+'</b>'+(sy>=300?' <span style="color:#fbbf24">(son 300 sonuç)</span>':'')+'</div>'
-            +(sy?'<div style="color:#86efac;font-weight:700">✅ Hedef tuttu: '+hd.length+' • başarı %'+yz(hd.length)+(er?' <span style="font-weight:400;color:#9ca3af">(⚡ erken '+er+' dahil)</span>':'')+'</div>'
+            +'<div>📒 Sonuca giden (tüm zamanlar): <b>'+sy+'</b></div>'
+            +(sy?'<div style="color:#86efac;font-weight:700">✅ Hedef tuttu: '+h+' • başarı %'+yz(h)+'</div>'
               +'<div style="color:#fca5a5;font-weight:700">❌ Bozuldu: '+bz+' • başarısız %'+yz(bz)+'</div>':'')
+            +'<div class="small" style="color:#9ca3af;margin-top:2px">'+(kal?'Kütüphanedeki kalıcı sayaçtan: listeden silinenler de dahil.':'Listedeki kayıtlardan.')+(er?' Listede ⚡ erken hedef: '+er+'.':'')+'</div>'
             +'</div>';})()
       +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 1. eşleşmede kanal dışına çıkıp silinenler: '+adaySilinen.slice(0,8).map(k=>k.coin+' ('+saat(k.t)+')').join(" • ")+'</div>':'')
       +(bitTum.length?gunGruplari.map(g=>{const ac=sonucGunAcik.has(g.k),hd=g.L.filter(x=>x.durum==="hedef"),ks=g.L.filter(x=>x.durum==="bozuldu").length,el=g.L.filter(x=>x.durum==="elendi2").length,sy=hd.length+ks; /* s165: 🚫 ayrı, başarıya girmez */
