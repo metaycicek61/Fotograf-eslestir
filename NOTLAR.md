@@ -1348,3 +1348,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Karneye eklendi: 🔭 Yakalanan (kütüphanedeki kalıcı tespit toplamı; her eşleşme bir kez, s149'dan beri), 🚫 Sıkı'da elenen (= yakalanan − Sıkı'yı geçen − şu an Adım 1/2'de bekleyen) ve oranı, 🧪 Sıkı'yı geçen + "yakalanana oranı %", ✅ hedef satırına "yakalanana oranı %" (gerçek isabet). Başarı % (hedef ÷ sonuçlanan) aynen.
 - Not: tespit ve sonuç sayaçları s149'dan beri; eski akış dönemindeki kayıtlar da içinde → "elenen" bir hesap (fark) olduğundan yaklaşık.
 - Test (s212.py): 16 yakalanan (çift tespit çağrısı çift saymadı) → elenen 5 (%31), bekleyen 2, geçen 9 (%56), hedef 4 (%67 başarı, yakalanana %25); liste silinince aynı. Okuma/tarama/puan DEĞİŞMEDİ.
+
+## 16Ara gözlem notu (05:40, izler formasyon üstünde) — BEKLİYOR
+- QM (SH) temiz: yeşiller hedefe iniyor/geçiyor. OBO (SH) yoğun ama yön doğru.
+- Düşen takoz (LO): yeşil (hedef) izlerin HİÇBİRİ site hedefine çıkmıyor, giriş çevresinde kalıyor → kayıt hedefleri çizilen hedeften çok küçük → "kolay hedef" en net kanıt.
+- Ayı/Boğa flaması: küçük hedefli izler hedefe göre ölçeklenince resmi taşıyor (dikey çizgiler) → okunmuyor.
+- Kullanıcı kararı: BEKLE (erken). Yükseliş piyasası verisiyle karşılaştırınca: <%1 hedefleri ayrı göster/gizle + taşan çizgileri kırp + kolay hedef puanlaması.
