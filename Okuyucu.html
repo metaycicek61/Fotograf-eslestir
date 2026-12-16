@@ -5541,7 +5541,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="16Ara-s212";
+const HZ_SURUM="16Ara-s213";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8081,8 +8081,13 @@ function kirpSor(img){
     const dk=window.__depoKB?window.__depoKB():null,kayitUyari=(window.__takipKayitHata||window.__kutKayitHata)
       ?'<div style="background:#7f1d1d;color:#fff;font-weight:800;padding:8px 10px;border-radius:10px;margin:0 0 6px;font-size:14px">⚠️ KAYIT YAPILAMIYOR — site kayıt alanı dolu ('+(dk?dk.top+' KB':'')+'). '+(window.__kutKayitHata?'Kütüphane puanları kaydedilemedi! ':'')+'Sayfayı yenilemeyin, ekran görüntüsü alıp gönderin.</div>'
       :(dk?'<div class="small" style="color:#9ca3af;margin:0 0 4px">💾 Kayıt alanı: '+dk.top+' KB (kütüphane '+dk.kut+' • takip '+dk.takip+' • elenen '+dk.cop+')'+(window.__takipKayitAzaltildi?' • ⚠️ alan dolduğu için eski Sonuç/elenen kayıtlar azaltıldı':'')+'</div>':'');
-    const izH=window.__izHazirlar?window.__izHazirlar():[],izE=window.__izEnCok?window.__izEnCok():null; /* s195 */
-    const izSat=izH.length?'<div style="background:#a16207;color:#fff;font-weight:800;padding:8px 10px;border-radius:10px;margin:0 0 6px;font-size:14px">📉 100 izlemeye ulaşan formasyon: '+izH.map(a=>a[0]+' ('+a[1]+')').join(', ')+' — Kütüphane → 📉 İzleme, incelemeye hazır</div>'
+    /* 16Ara-s213 (kullanıcı: "izler kalsın ama inceledikten sonra uyarı vermesine gerek yok"): şeride ✓ İncelendi — basınca o anki
+       formasyonlar 'izIncelendi' listesine yazılır, şeritte BİR DAHA çıkmaz. İzler SİLİNMEZ, birikmeye devam eder (kütüphanedeki
+       📉 İzleme sayısı ve sarı "incelemeye hazır" etiketi aynen kalır). Liste yedeğe girer (s208 ayarlar). */
+    let izInc=[];try{izInc=JSON.parse(localStorage.getItem("izIncelendi")||"[]");if(!Array.isArray(izInc))izInc=[];}catch(_){izInc=[];}
+    const izH=(window.__izHazirlar?window.__izHazirlar():[]).filter(a=>!izInc.includes(a[0])),izE=window.__izEnCok?window.__izEnCok():null; /* s195 */
+    const izSat=izH.length?'<div style="background:#a16207;color:#fff;font-weight:800;padding:8px 10px;border-radius:10px;margin:0 0 6px;font-size:14px">📉 100 izlemeye ulaşan formasyon: '+izH.map(a=>a[0]+' ('+a[1]+')').join(', ')+' — Kütüphane → 📉 İzleme, incelemeye hazır'
+      +'<div style="text-align:right;margin-top:6px"><button id="izIncBtn" style="display:inline-block;width:auto;margin:0;padding:6px 14px;font-size:14px;background:#14532d;color:#fff;border-radius:999px">✓ İncelendi</button></div></div>'
       :(izE?'<div class="small" style="color:#9ca3af;margin:0 0 4px">📉 İzleme: en çok iz '+izE[0]+' — '+izE[1]+'/100</div>':'');
     $("takipIcerik").innerHTML=kayitUyari+izSat+'<button id="devamBtn" style="margin:0 0 6px;background:#0e7490;font-size:16px">'+(devamCalisiyor?devamIlMetin():'🔁 Kontrol et (Sıkı '+adyS.length+' + Devam '+akt.length+')')+'</button>'
       +(()=>{const sira=x=>{const K=typeof window.__formasyonKarne==="function"?window.__formasyonKarne(x.ad):null;return K?K.sira:999;};
@@ -8156,6 +8161,10 @@ function kirpSor(img){
       const ok=typeof window.__kutuphaneGoster==="function"&&window.__kutuphaneGoster(e.dataset.kgit);
       if(!ok){e.insertAdjacentHTML("afterend",'<div class="small" style="color:#fbbf24">Bu formasyon kütüphanede bulunamadı (silinmiş ya da adı değişmiş olabilir).</div>');e.onclick=null;}});
     /* s122: 🗑 iki dokunuş: 1. "Emin misin?" (3 sn), 2. siler */
+    {const ib=$("izIncBtn");if(ib)ib.onclick=()=>{ /* s213 */
+      try{const L=JSON.parse(localStorage.getItem("izIncelendi")||"[]");const Y=Array.isArray(L)?L:[];
+        for(const a of izH)if(!Y.includes(a[0]))Y.push(a[0]);localStorage.setItem("izIncelendi",JSON.stringify(Y));}catch(_){}
+      takipCiz();};}
     $("takipIcerik").querySelectorAll("[data-tsil]").forEach(b=>b.onclick=()=>{
       if(b.dataset.onay!=="1"){b.dataset.onay="1";b.textContent="❓ Emin misin? Tekrar dokun";b.style.background="#dc2626";
         setTimeout(()=>{if(b.isConnected){b.dataset.onay="";b.textContent="🗑 Takipten çık";b.style.background="#7f1d1d";}},3000);return;}

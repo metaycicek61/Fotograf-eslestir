@@ -1354,3 +1354,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Düşen takoz (LO): yeşil (hedef) izlerin HİÇBİRİ site hedefine çıkmıyor, giriş çevresinde kalıyor → kayıt hedefleri çizilen hedeften çok küçük → "kolay hedef" en net kanıt.
 - Ayı/Boğa flaması: küçük hedefli izler hedefe göre ölçeklenince resmi taşıyor (dikey çizgiler) → okunmuyor.
 - Kullanıcı kararı: BEKLE (erken). Yükseliş piyasası verisiyle karşılaştırınca: <%1 hedefleri ayrı göster/gizle + taşan çizgileri kırp + kolay hedef puanlaması.
+
+## 16Ara-s213 — 📉 100 iz şeridine "✓ İncelendi"
+- Kullanıcı: "izler kalsın ama inceledikten sonra uyarı vermesine gerek yok; daha çok çizgi oluşsun, sonuç gözle belirgin olsun; ileride fiyatlama için gerekebilir".
+- Şeritte ✓ İncelendi → o anki formasyonlar localStorage 'izIncelendi' listesine; şeritte bir daha çıkmaz. Yeni bir formasyon 100'e ulaşırsa yalnız o görünür. İzler SİLİNMEZ, birikmeye devam eder; kütüphane kartındaki 📉 İzleme (N) ve sarı etiket aynen. Liste yedeğe girer (s208).
+- Test (s213.py): 2 formasyon şeritte → bas → kayboldu; yenileme sonrası kalıcı; yeni formasyon (QM) tek başına çıktı. Okuma/tarama/puan DEĞİŞMEDİ.
