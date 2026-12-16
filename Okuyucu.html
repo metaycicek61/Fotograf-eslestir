@@ -1075,7 +1075,7 @@ window.__formasyonSkorDuzelt=(ad,aralik,dt,dd,dp)=>{
 };
 /* 16Ara-s211: kalıcı genel sonuç toplamı — her formasyonun sonucSay'ı (otomatik Sonuç +1/−1 olayları; liste kırpılsa da silinmez,
    yedek birleştirmede çift sayılmaz, ↶ geri alınırsa düşer) toplanır → 📊 Genel karne bunu kullanır. */
-window.__genelSonuc=()=>{let t=0,d=0;for(const r of references){const q=r.sonucSay;if(q){t+=q.t||0;d+=q.d||0;}}return{t,d};};
+window.__genelSonuc=()=>{let t=0,d=0,te=0;for(const r of references){const q=r.sonucSay;if(q){t+=q.t||0;d+=q.d||0;}te+=r.tespit||0;}return{t,d,te};}; /* s212: te = kalıcı yakalanan (tespit) toplamı */
 window.__formasyonSonuc=(ad,basari,kimlik)=>{ /* s147: Sonuç → net skor +1 / −1 (↶ ile geri alınabilir); s155: kimlikli olay */
   const r=references.find(x=>x.name===ad);if(!r)return false;
   const o={id:kimlik?"S|"+kimlik:olayKimlik("S"),k:"sonuc",s:basari?"+":"-"};
@@ -5541,7 +5541,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="16Ara-s211";
+const HZ_SURUM="16Ara-s212";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8112,11 +8112,18 @@ function kirpSor(img){
           let G=null;try{G=typeof window.__genelSonuc==="function"?window.__genelSonuc():null;}catch(_){G=null;}
           const kal=!!(G&&G.t),h=kal?G.d:lh.length,bz=kal?G.t-G.d:lb,er=lh.filter(x=>x.erkenHedef).length,sy=h+bz,top=dv+sy;if(!top)return'';
           const yz=n=>sy?Math.round(n/sy*100):0;
+          /* 16Ara-s212 (kullanıcı: "yakaladığımız toplam sayıda başarımızın ne olduğu önemli"): HUNİ — 🔭 yakalanan (kütüphanedeki kalıcı tespit
+             toplamı; her eşleşme bir kez) → 🚫 Sıkı'da elenen (= yakalanan − Sıkı'yı geçen − şu an Adım 1/2'de bekleyen) → 🧪 Sıkı'yı geçen
+             → ✅ hedef. "yakalananın %X'i" = hedef ÷ yakalanan (gerçek isabet). Başarı % (hedef ÷ sonuçlanan) aynen kalır. */
+          const te=kal&&G.te?G.te:0,bk=takip.filter(x=>x.durum==="aday").length,el=te?Math.max(0,te-top-bk):0,yk=n=>te?Math.round(n/te*100):0;
           return'<div style="margin:6px 0 6px;padding:10px 12px;border-radius:10px;background:#0b1220;border:1px solid #475569;color:#e5e7eb;font-size:15px;line-height:1.55">'
-            +'<div style="font-weight:800;font-size:16px">📊 Genel karne • Sıkı\'yı geçen: '+top+'</div>'
+            +(te?'<div style="font-weight:800;font-size:16px">📊 Genel karne • 🔭 Yakalanan: '+te+'</div>'
+              +'<div>🚫 Sıkı\'da elenen: <b>'+el+'</b> (%'+yk(el)+')'+(bk?' • 🔒 Adım 1/2\'de bekleyen: '+bk:'')+'</div>'
+              +'<div>🧪 Sıkı\'yı geçen: <b>'+top+'</b> (yakalanana oranı %'+yk(top)+')</div>'
+              :'<div style="font-weight:800;font-size:16px">📊 Genel karne • Sıkı\'yı geçen: '+top+'</div>')
             +'<div>🧪 Devam\'da (henüz sonuçlanmadı): <b>'+dv+'</b></div>'
             +'<div>📒 Sonuca giden (tüm zamanlar): <b>'+sy+'</b></div>'
-            +(sy?'<div style="color:#86efac;font-weight:700">✅ Hedef tuttu: '+h+' • başarı %'+yz(h)+'</div>'
+            +(sy?'<div style="color:#86efac;font-weight:700">✅ Hedef tuttu: '+h+' • başarı %'+yz(h)+(te?' <span style="font-weight:600;color:#fde68a">• yakalanana oranı %'+yk(h)+'</span>':'')+'</div>'
               +'<div style="color:#fca5a5;font-weight:700">❌ Bozuldu: '+bz+' • başarısız %'+yz(bz)+'</div>':'')
             +'<div class="small" style="color:#9ca3af;margin-top:2px">'+(kal?'Kütüphanedeki kalıcı sayaçtan: listeden silinenler de dahil.':'Listedeki kayıtlardan.')+(er?' Listede ⚡ erken hedef: '+er+'.':'')+'</div>'
             +'</div>';})()

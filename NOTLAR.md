@@ -1342,3 +1342,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Devam'daki sayı canlı listeden. ⚡ erken hedef kalıcı sayaçta ayrı tutulmadığı için yalnız "listede erken: N" notu.
 - Not: kalıcı sayaç s149'dan beri tutuluyor → yeni akıştan (s196) önceki otomatik sonuçlar da toplamın içinde.
 - Test (s211.py): 4 hedef + 2 bozuldu işlendi (tekrar çağrı çift saymadı) → %67/%33; Sonuç listesi silindikten sonra karne aynı kaldı. Okuma/tarama/puan DEĞİŞMEDİ.
+
+## 16Ara-s212 — Genel karne HUNİ: yakalanan → sıkı → hedef
+- Kullanıcı: "Yakaladığımız toplam sayıda başarımızın ne olduğu önemli".
+- Karneye eklendi: 🔭 Yakalanan (kütüphanedeki kalıcı tespit toplamı; her eşleşme bir kez, s149'dan beri), 🚫 Sıkı'da elenen (= yakalanan − Sıkı'yı geçen − şu an Adım 1/2'de bekleyen) ve oranı, 🧪 Sıkı'yı geçen + "yakalanana oranı %", ✅ hedef satırına "yakalanana oranı %" (gerçek isabet). Başarı % (hedef ÷ sonuçlanan) aynen.
+- Not: tespit ve sonuç sayaçları s149'dan beri; eski akış dönemindeki kayıtlar da içinde → "elenen" bir hesap (fark) olduğundan yaklaşık.
+- Test (s212.py): 16 yakalanan (çift tespit çağrısı çift saymadı) → elenen 5 (%31), bekleyen 2, geçen 9 (%56), hedef 4 (%67 başarı, yakalanana %25); liste silinince aynı. Okuma/tarama/puan DEĞİŞMEDİ.
