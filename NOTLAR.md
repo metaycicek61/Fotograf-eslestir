@@ -1364,3 +1364,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kaynak: kullanıcının gösterdiği sosyal medya "4 işlem kuralı" (15 dk kırılım, hacim ≥ 30 dk ortalamasının 2,5 katı, BTC işlem yönüne ters gitmesin, %1,5 stop, 20x). Değerlendirme: ① kırılım ve ④ stop/kaldıraç bizim için değil; ② HACİM ve ③ BTC YÖNÜ bilgi olarak değerli.
 - Fikir (okumaya/puana dokunmadan, yalnız etiket): her eşleşmede kaydet → (a) eşleşme mumunun hacmi / önceki ~2 mumun (30 dk) ortalaması ≥ 2,5 mı; (b) BTC aynı aralıkta formasyon yönünde mi, tersinde mi. Sonra Genel karnede etikete göre başarı % karşılaştır (hacimli/hacimsiz, BTC aynı/ters).
 - Kullanıcı kararı: SMC notu gibi BEKLE; yükseliş piyasası verisiyle birlikte değerlendir. Tablet yükü (ek BTC isteği) göz önünde tutulacak — BTC mumu her tur bir kez alınıp paylaşılabilir.
+
+## 17Ara-s214 — Site zip'ine eski Okuyucu girmesi düzeltildi
+- Kullanıcının iPhone'dan aldığı TumSite-16Ara-s213 zip'i incelendi: 66 dosya, zip sağlam AMA Okuyucu.html = 11Ara-s150 (eski), index.html de eski.
+- Sebep: eski sürümlerden telefonda kayıtlı kalan service-worker (fotograf-eslestir-v2) — sayfa gezinmelerini önbelleğe yazıyor, diğer GET isteklerini ÖNBELLEKTEN (cache-first) veriyor; fetch(...,{cache:"no-store"}) bunu aşmıyor. Hiçbir sayfa artık SW'yi kaydetmiyor ama eski kayıt cihazda duruyor.
+- Düzeltme: siteZip her dosyaya benzersiz ?yedek=<zaman> ekler → önbellekte eşi yok → dosya sunucudan taze gelir.
+- Test (sw_test.py, yerel sunucu + SW + önbelleğe konmuş "ESKİ" kopya): düz fetch eski kopyayı verdi; zip'teki Okuyucu güncel s214 ve depodakiyle birebir, 66 dosya, eksik 0.
+- s213 tarihli zip'ler GEÇERSİZ (Okuyucu eski) → s214 yayına girince yeni yedek alınmalı.

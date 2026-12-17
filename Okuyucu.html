@@ -1149,7 +1149,10 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
     const j=await r.json(),yollar=(j.tree||[]).filter(x=>x.type==="blob").map(x=>x.path);if(!yollar.length)throw new Error("dosya listesi boş");
     const kok=new URL("./",location.href),kod=p=>p.split("/").map(encodeURIComponent).join("/"),dosyalar=[],eksik=[];
     for(let i=0;i<yollar.length;i++){const p=yollar[i];if(adim)adim(i+1,yollar.length);let v=null;
-      for(const u of[new URL(kod(p),kok).href,"https://raw.githubusercontent.com/"+DEPO+"/"+DAL+"/"+kod(p)]){
+      /* 17Ara-s214: sitenin service-worker'ı aynı adresli istekleri ÖNBELLEKTEN verir (cache-first) → zip'e eski Okuyucu (s150) girmişti.
+         Her dosyaya benzersiz ?yedek= eklenir: önbellekte eşi olmaz, dosya sunucudan taze alınır. */
+      const tz="?yedek="+Date.now();
+      for(const u of[new URL(kod(p),kok).href+tz,"https://raw.githubusercontent.com/"+DEPO+"/"+DAL+"/"+kod(p)+tz]){
         try{const q=await fetch(u,{cache:"no-store"});if(q.ok){v=new Uint8Array(await q.arrayBuffer());break;}}catch(_){}}
       if(v)dosyalar.push({ad:p,veri:v});else eksik.push(p);}
     if(eksik.length)dosyalar.push({ad:"EKSIK.txt",veri:new TextEncoder().encode("Alınamayan dosyalar:\n"+eksik.join("\n")+"\n")});
@@ -5541,7 +5544,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="16Ara-s213";
+const HZ_SURUM="17Ara-s214";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
