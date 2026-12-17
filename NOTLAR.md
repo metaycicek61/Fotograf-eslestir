@@ -1385,3 +1385,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Çözüm: hazırlık bitince yedekDurum'da iki düğme: 1️⃣ 📚 Kütüphane yedeğini kaydet (.json), 2️⃣ 🗂 Site yedeğini kaydet (.zip). Her biri kendi dokunuşuyla: önce paylaşım (Dosyalar'a Kaydet / Gmail), olmazsa indirme. Altında her dosyanın sonucu (paylaşıldı/indirildi/iptal).
 - Yedeğin içeriği DEĞİŞMEDİ (s208/s209).
 - Test (s216.py, yerel sunucu, 07:33 yedeği yüklenmiş): hazır mesajı + iki düğme; tıklamadan iniş yok; düğmelerle JSON (40 formasyon, 462 takip, 2659 iz) ve ZIP (66 dosya, sağlam) indi.
+
+## 17Ara-s217 — Sürüm etiketindeki eski sabit yazı
+- Kullanıcı: "yenilemede hâlâ 151 görünüyor". Sebep: #surumEtiket'in HTML'de sabit metni "sürüm 11Ara-s151" idi; modül yüklenince HZ_SURUM yazılıyordu → açılışta bir an 151 görünüyordu. Eski KOD çalışmıyordu.
+- DÜZELTME (kayıt için): s215 notundaki "açılışta eski sayfa çalışıyordu" teşhisi YANLIŞTI — görünen yalnız bu sabit yazıydı. Zip'e eski Okuyucu girmesi (s214) ise gerçek SW önbellek sorunuydu. s215 temizliği zararsız, yerinde kalıyor.
+- Sabit yazı "sürüm …" yapıldı. Test: HTML'de "sürüm …", yüklenince "sürüm 17Ara-s217".
