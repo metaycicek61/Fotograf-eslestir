@@ -1188,15 +1188,22 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
       zipF=new File([Z.blob],zad,{type:"application/zip"});
       zipNot=" • 🗂 Site: "+Z.n+" dosya, "+(Z.blob.size/1048576).toFixed(1)+" MB"+(Z.eksik?" (⚠️ "+Z.eksik+" dosya alınamadı, EKSIK.txt'ye yazıldı)":"");
     }catch(e){zipF=null;zipNot=" • ⚠️ Site yedeği alınamadı ("+(e&&e.message||e)+"); veri yedeği yine de alındı";}
-    const hepsi=zipF?[dosya,zipF]:[dosya];
-    try{
-      if(navigator.canShare&&navigator.canShare({files:hepsi})){
-        await navigator.share({files:hepsi,title:"Formasyon Okuyucu yedeği",text:references.length+" formasyon"+(zipF?" + tüm site":"")+" • "+t.toLocaleString("tr-TR")});
-        durum("✅ Yedek hazırlandı: "+references.length+" formasyon • "+boyut+" MB"+zipNot+". (Gmail / Dosyalar seçildiyse oraya gitti.)");return;}
-    }catch(e){if(e&&e.name==="AbortError"){durum("Paylaşım iptal edildi.");return;}}
-    hepsi.forEach((f,i)=>setTimeout(()=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();
-      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);},i*1200));
-    durum("✅ Yedek indirildi: "+ad+(zipF?" + "+zipF.name:"")+" • "+references.length+" formasyon • "+boyut+" MB"+zipNot+". Dosyalar → İndirilenler'de; oradan Gmail'e ekleyebilirsin.");
+    /* 17Ara-s216: iPhone Safari'de dosyalar hazırlanırken geçen birkaç saniye "dokunuş" iznini düşürüyor → paylaşım açılmıyor, ikinci
+       indirme soruya takılıyor/kayboluyordu (kütüphane .json'u hiç inmedi). Artık dosyalar hazırlanınca İKİ AYRI DÜĞME çıkar; her biri
+       kendi dokunuşuyla açılır (önce paylaşım: Dosyalar'a Kaydet / Gmail; olmazsa indirme). Önce kütüphane, sonra site. */
+    const tekVer=async(f,bilgi)=>{
+      try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:bilgi,text:bilgi+" • "+t.toLocaleString("tr-TR")});return "paylaşıldı";}}
+      catch(e){if(e&&e.name==="AbortError")return "iptal";}
+      const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},8000);return "indirildi";};
+    const bStil='display:block;width:100%;margin:6px 0 0;padding:12px;font-size:16px;font-weight:800;border-radius:12px;color:#fff;border:0;';
+    durum("✅ Yedek hazır: "+references.length+" formasyon • "+boyut+" MB"+zipNot+".<br>Aşağıdaki düğmelere SIRAYLA bas, her birinde <b>Dosyalar'a Kaydet</b> (ya da Gmail) seç:"
+      +'<button id="yedekVerJson" style="'+bStil+'background:#15803d">1️⃣ 📚 Kütüphane yedeğini kaydet (.json)</button>'
+      +(zipF?'<button id="yedekVerZip" style="'+bStil+'background:#1d4ed8">2️⃣ 🗂 Site yedeğini kaydet (.zip)</button>':'')
+      +'<div id="yedekVerDurum" class="small" style="margin-top:4px"></div>');
+    const vd=t=>{const e=$y("yedekVerDurum");if(e)e.innerHTML+=t+"<br>";};
+    $y("yedekVerJson").onclick=async()=>{const r=await tekVer(dosya,"Formasyon kütüphanesi yedeği");vd("📚 "+ad+": "+r);};
+    if(zipF)$y("yedekVerZip").onclick=async()=>{const r=await tekVer(zipF,"Tüm site yedeği");vd("🗂 "+zipF.name+": "+r);};
   };
   $y("yedekYukleBtn").onclick=()=>$y("yedekDosya").click();
   $y("yedekDosya").onchange=async e=>{
@@ -5551,7 +5558,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="17Ara-s215";
+const HZ_SURUM="17Ara-s216";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){

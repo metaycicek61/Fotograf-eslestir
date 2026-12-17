@@ -1379,3 +1379,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - service-worker.js "kaldırma sürümü": fetch işleyicisi yok; activate'te önbellekleri silip kendini kaldırır (tarayıcı güncelleme kontrolünde alırsa).
 - Test (s215.py, yerel sunucu): ÖNCE SW 1, önbellek v2, fetch "ESKI s152" → s215 yüklenince SW 0, önbellek boş, localStorage aynen; ikinci açılışta SW yok, fetch taze.
 - Not: s214'teki ?yedek= düzeltmesi yerinde kalıyor (ek güvence).
+
+## 17Ara-s216 — Yedek: iki ayrı kaydetme düğmesi
+- Sorun (iPhone): Yedek al → dosyalar birkaç saniyede hazırlanınca Safari "dokunuş" iznini düşürüyor; paylaşım açılmıyor, otomatik iki indirme → ikincisi soru/kayıp. Kütüphane .json'ları hiç inmedi (İndirilenler'de yalnız zip'ler vardı).
+- Çözüm: hazırlık bitince yedekDurum'da iki düğme: 1️⃣ 📚 Kütüphane yedeğini kaydet (.json), 2️⃣ 🗂 Site yedeğini kaydet (.zip). Her biri kendi dokunuşuyla: önce paylaşım (Dosyalar'a Kaydet / Gmail), olmazsa indirme. Altında her dosyanın sonucu (paylaşıldı/indirildi/iptal).
+- Yedeğin içeriği DEĞİŞMEDİ (s208/s209).
+- Test (s216.py, yerel sunucu, 07:33 yedeği yüklenmiş): hazır mesajı + iki düğme; tıklamadan iniş yok; düğmelerle JSON (40 formasyon, 462 takip, 2659 iz) ve ZIP (66 dosya, sağlam) indi.
