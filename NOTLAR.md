@@ -1407,3 +1407,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Bitmiş kayıtlar değişmez; kural Devam'daki kayıtlara bundan sonra uygulanır. Sıkı Adım 1/2 kuralları DEĞİŞMEDİ.
 - Beklenen etki: başarı % düşebilir — bu gerçek oran.
 - Test (s218.py, 4 kayıt): fitil sınırı geçti → bozuldu (eski kuralda devam), fitil hedefe → hedef, aynı mum → bozuldu, hiçbiri → devam.
+
+## 18Ara-s219 — Otomatik okumalar sıraya alındı (kırpma ekranı takılması)
+- Kullanıcı: "Site sürekli 'Okunacak alanı seç' ekranını getiriyor, yenileyince geçiyor."
+- Sebep: iki otomatik okuma AYNI ANDA çalışabiliyordu (liste taraması + Sıkı kontrolü / elle Kontrol et; ktTara taraniyor'u liste yüklendikten SONRA kuruyordu). Ortak işaretler (__kirpAtla, __veriSiki, __veriOku, __sonTarama, ARALIK) biri bitince kapanıyor/değişiyordu → diğer okumada kırpma ekranı açılıp dokunuş bekliyordu. Aynı çakışma sıkı/normal modu, sonucu ve mum aralığını karıştırabilirdi (yanlış sonuç riski).
+- Düzeltme: coinOku artık KUYRUK — okumalar sırayla, biri bitmeden diğeri başlamaz (asıl gövde coinOkuIc). Otomatik okumada kırpma ekranı kuyruğun kendi işaretiyle (__otoOku) atlanır. Sıkı kontrolü genel ARALIK'ı değiştirmiyor; kaydın aralığı okumaya 5. değer olarak verilir, yalnız o okuma süresince kullanılır.
+- Okuma kuralları/eşikler DEĞİŞMEDİ. Elle Fotoğraf Oku'da kırpma ekranı aynen çıkar.
+- Test (s219.py): eski sürümde iki eşzamanlı okuma → kırpma ekranı açıldı, okuma takıldı; yeni sürümde ekran yok, iki sonuç tek tek okumayla birebir aynı; 30m verilen okuma 30m istedi. s218 devam testi yeniden geçti.

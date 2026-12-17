@@ -5558,7 +5558,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="17Ara-s218";
+const HZ_SURUM="18Ara-s219";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6710,7 +6710,7 @@ function tahminText(t){
 /* 7Ara-s53: kirpSor(img) → kullanıcı seçimine göre img'nin kendisi ya da görünen
    alandan (orijinal çözünürlükte, büyütme YOK) üretilmiş yeni bir Image döner. */
 function kirpSor(img){
-  if(window.__kirpAtla)return Promise.resolve(img); /* 7Ara-s57: 📡 Veri taramasında sorma */
+  if(window.__kirpAtla||window.__otoOku)return Promise.resolve(img); /* 7Ara-s57: 📡 Veri taramasında sorma; s219: otomatik okumada (kuyruk) hiç sorma */
   return new Promise(res=>{
     const ek=document.getElementById("kirpEkran"),cv=document.getElementById("kirpTuval");
     const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
@@ -7013,7 +7013,17 @@ function kirpSor(img){
      sıkı kurallar (pay %15, kanal içi %90, dizilim %77, son 2 mum yönü, s114 kırılım) UYGULANMAZ.
      2. EŞLEŞME (Devam'a geçiş) = her yeni tam mumda SIKI yeniden tarama; Devam'a geçmek için sıkı taramanın formasyonu aynı yönde
      en az bir kez doğrulaması gerekir. */
-  async function coinOku(sym,fut,siki=true,sonT){ /* s182: sonT verilirse yalnız o mum dahil öncesi okunur (eşleşme anındaki pencere) */
+  /* 18Ara-s219 (kullanıcı: "site sürekli 'Okunacak alanı seç' ekranını getiriyor, yenileyince geçiyor"): İKİ OTOMATİK OKUMA AYNI ANDA
+     çalışabiliyordu (ör. liste taraması + Sıkı kontrolü / elle Kontrol et). Ortak işaretler (__kirpAtla, __veriSiki, __veriOku, __sonTarama)
+     biri bitince kapanıyor → diğerinde kırpma ekranı açılıp tarama dokunuş bekliyor; ayrıca sıkı/normal modu ve SONUÇ karışabilirdi.
+     Artık coinOku SIRAYLA çalışır (kuyruk): bir okuma bitmeden diğeri başlamaz. Kırpma ekranı, otomatik okumada yalnız kuyruğun kendi
+     işaretiyle (__otoOku) atlanır. Okuma kuralları/eşikler DEĞİŞMEDİ. */
+  let okuKuyruk=Promise.resolve();
+  /* s219: 5. değer = okumanın mum aralığı (Sıkı kontrolü kaydın kendi aralığını verir). Genel ARALIK yalnız sıradaki okuma süresince
+     değişir ve hemen geri alınır → aynı anda çalışan liste taraması yanlış aralıkla okumaz. */
+  function coinOku(sym,fut,siki,sonT,ar){const p=okuKuyruk.then(async()=>{const e=ARALIK;if(ar)ARALIK=ar;
+      try{return await coinOkuIc(sym,fut,siki,sonT);}finally{ARALIK=e;}});okuKuyruk=p.catch(()=>{});return p;}
+  async function coinOkuIc(sym,fut,siki=true,sonT){ /* s182: sonT verilirse yalnız o mum dahil öncesi okunur (eşleşme anındaki pencere) */
     const coin=sym.replace(/USDT$/,"");
     try{
       /* 15Ara-s202 (kullanıcı: tablet "coin başı 19 sn"): sıkı pencere okumasında (sonT) aynı coinin mumları 60 sn önbellekten —
@@ -7030,7 +7040,8 @@ function kirpSor(img){
         return{coin,sym,ok:false,etiket:"işlem görmüyor",hata:"işlem görmüyor (son mum "+new Date(sk.t).toLocaleDateString("tr-TR")+")",mum:0,n:m.length};}
       window.__sonTarama=null;
       window.__veriSiki=!!siki;window.__veriOku=true; /* 8Ara-s73: sıkı mod yalnız bu okuma için; s161: 1. eşleşmede kapalı */
-      try{await window.__fotoDosyaOku(await okuyucuGorseli(m));}finally{window.__veriSiki=false;window.__veriOku=false;}
+      window.__otoOku=true; /* s219 */
+      try{await window.__fotoDosyaOku(await okuyucuGorseli(m));}finally{window.__veriSiki=false;window.__veriOku=false;window.__otoOku=false;}
       const st=window.__sonTarama,son=m[m.length-1],canliF=acikM&&isFinite(acikM.c)?acikM.c:null,
         bas={fiyat:canliF!=null?canliF:son.c,kapanisF:son.c,canli:canliF!=null,t0:son.t,ar:ARALIK,iv:aralikDk(),saat:canliF!=null?"canlı "+saat(Date.now()):saat(son.t)+" mumu kapanışı",aralik:aralikAd(),kontrol:saat(son.t+6*aralikDk()*60000)};
       if(!st||!st.sonuc||!st.sonuc.length)return{coin,sym,ok:false,hata:(document.getElementById("status")||{}).textContent||"sonuç yok",mum:st?st.mum:0,n:m.length};
@@ -7751,14 +7762,14 @@ function kirpSor(img){
           if(tersK){x.durum="elendi2";x.elT=k1.t;x.sebep=x.kanal?"Adım 1: 1. mum kanalın ters tarafında kapandı":"Adım 1: 1. mum ters renk, girişin ters tarafında kapandı";}
           else{x.adim1=true;x.adim1T=k1.t;}}
         const SIKI_BEKLE=2,sikiT=tam.length>=SIKI_BEKLE?tam[SIKI_BEKLE-1].t:null;x.sikiBekle=Math.min(tam.length,SIKI_BEKLE);
-        if(x.durum==="aday"&&x.adim1&&!x.sikiDenendi&&sikiT!=null&&!taraniyor){taraniyor=true;const kirpEski=window.__kirpAtla,arEski=ARALIK;window.__kirpAtla=true;ARALIK=x.ar; /* s161: coinin kendi aralığında */
+        if(x.durum==="aday"&&x.adim1&&!x.sikiDenendi&&sikiT!=null&&!taraniyor){taraniyor=true; /* s161: coinin kendi aralığında — s219: aralık okumaya parametre olarak verilir (genel ARALIK'a dokunulmaz) */
           try{ /* s185: eşleşme mumu, +1 ve +2 mum pencereleri sırayla sıkı okunur; biri aynı yönde onaylarsa yeter (pencere en çok 2 mum kayar) */
-            let R=null,ilkR=null;for(const sT of [x.ilkT0||x.t0,tam[0].t,sikiT]){R=await coinOku(x.sym,x.fut,true,sT);if(!ilkR)ilkR=R;x.r2N=(x.r2N||0)+1;
+            let R=null,ilkR=null;for(const sT of [x.ilkT0||x.t0,tam[0].t,sikiT]){R=await coinOku(x.sym,x.fut,true,sT,x.ar);if(!ilkR)ilkR=R;x.r2N=(x.r2N||0)+1;
               if(R&&R.ok&&yonu(R.ad)===yonu(x.ad)){x.r2T=sT;break;}R=null;}
             x.sikiDenendi=true;if(!R){R=ilkR;x.r2T=x.ilkT0||x.t0;}
             x.r2=R&&R.ok?{ad:R.ad,yon:yonu(R.ad),skor:R.skor}:{yok:true,etiket:R&&(R.etiket||R.hata)||"uyan yok"};
             if(R&&R.ok&&yonu(R.ad)===yonu(x.ad)){x.sikiOk=true;x.sikiAd=R.ad;}}
-          catch(_){}finally{taraniyor=false;window.__kirpAtla=kirpEski;ARALIK=arEski;}}
+          catch(_){}finally{taraniyor=false;}}
         const r2Ters=x.r2&&x.r2.yon&&x.r2.yon!==yonu(x.ad); /* s196: karar zinciri (Adım 2) */
         x.kanalSon=x.kanal&&tam.length?kanalDeg(x.kanal,tam[tam.length-1].t):(x.kanal?kanalDeg(x.kanal,x.t0+x.iv*60000):null);
         if(x.durum==="aday"&&x.sikiDenendi){
