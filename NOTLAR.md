@@ -1414,3 +1414,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Düzeltme: coinOku artık KUYRUK — okumalar sırayla, biri bitmeden diğeri başlamaz (asıl gövde coinOkuIc). Otomatik okumada kırpma ekranı kuyruğun kendi işaretiyle (__otoOku) atlanır. Sıkı kontrolü genel ARALIK'ı değiştirmiyor; kaydın aralığı okumaya 5. değer olarak verilir, yalnız o okuma süresince kullanılır.
 - Okuma kuralları/eşikler DEĞİŞMEDİ. Elle Fotoğraf Oku'da kırpma ekranı aynen çıkar.
 - Test (s219.py): eski sürümde iki eşzamanlı okuma → kırpma ekranı açıldı, okuma takıldı; yeni sürümde ekran yok, iki sonuç tek tek okumayla birebir aynı; 30m verilen okuma 30m istedi. s218 devam testi yeniden geçti.
+
+## 18Ara-s220 — Tur süresinden kapalı/arka plan süresi çıkarıldı
+- Kullanıcının tespiti: "AI modunda tarama başlıyor, ben siteyi kapatıyorum; site duruyor. 120 dk sonra açınca kaldığı yerden devam ediyor ve 'tur muma sığmıyor' diyor." → DOĞRU: s199 tur ilerlemesiyle birlikte tur BAŞLANGIÇ saatini de saklıyordu; süre = şimdi − başlangıç → kapalı kalınan süre tura ekleniyordu (ekran: 120 dk, coin başı 72 sn). Tarama yavaş DEĞİLDİ. (16:47'deki 159 dk / 68 sn de aynı sebep.)
+- Düzeltme: oto.dongu.durak = ara süresi. Açılışta (otoIlerleme'den devam) son kayıttan bu yana geçen süre + sayfa gizliyken (visibilitychange hidden→visible) geçen süre eklenir. Tur süresi/coin başı = (toplam − ara). Satırda "⏸ N dk ara verildi — süreye sayılmadı". Uyarı metni "tablet yavaş" → "cihaz yavaş".
+- Tarama/okuma/takip DEĞİŞMEDİ (yalnız ölçüm ve gösterim).
+- Test (s220.py): tur 120 dk önce başlamış, 105 dk kapalı → ara 105, süre 15 dk, coin başı 9 sn (eski hesap: 120 dk / 72 sn); +10 dk arka plan → ara 115.
+- Ders: yavaşlık şikâyetinde önce ölçümün kendisi doğru mu bakılmalı.
