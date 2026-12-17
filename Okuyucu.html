@@ -5558,7 +5558,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="17Ara-s217";
+const HZ_SURUM="17Ara-s218";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7798,9 +7798,12 @@ function kirpSor(img){
         {const yonK=k=>(k.c>=k.o?1:-1),band=x.girisKanal||x.kanalSon,g2=x.fiyat*(1-.02*x.yon);
           x.bozSinir=band?(x.yon>0?Math.min(band.alt,g2):Math.max(band.ust,g2)):g2;
           const hedefK=x.yak!=null?sonra.find(k=>x.yon>0?k.h>=x.yak:k.l<=x.yak):null;
-          let bozK=null;for(let i=1;i<tam.length;i++){const a=tam[i-1],b=tam[i];
-            if(yonK(a)!==x.yon&&yonK(b)!==x.yon&&(x.yon>0?b.c<x.bozSinir:b.c>x.bozSinir)){bozK=b;break;}}
-          if(hedefK&&(!bozK||hedefK.t<=bozK.t)){x.durum="hedef";x.bitisT=Math.min(Date.now(),hedefK.kapanis||Date.now());
+          /* 17Ara-s218 (kullanıcı: "hedef için uyguladığımız iğneler, hedef dışı için de kanal çizgisini geçince çalışmalı"): BOZULMA DA İĞNEYLE —
+             hedef gibi (açık mum dahil) fitil bozulma sınırını geçtiği ilk mum = bozulma. Eski kural (2 ardışık ters TAM mum + kapanış sınır
+             dışında) kaldırıldı: başarı fitille, başarısızlık 2 kapanışla sayılıyordu → başarı lehine kayıktı. Aynı mumda hem hedefe hem sınıra
+             değdiyse sıra bilinemez → BOZULDU (kuşkulu başarı yazılmaz). Bitmiş kayıtlar değişmez. */
+          const bozK=sonra.find(k=>x.yon>0?k.l<x.bozSinir:k.h>x.bozSinir)||null;
+          if(hedefK&&(!bozK||hedefK.t<bozK.t)){x.durum="hedef";x.bitisT=Math.min(Date.now(),hedefK.kapanis||Date.now());
             /* 13Ara-s186 (kullanıcı, B): yalnız ETİKET, karar değişmez. Hedef iğneyle mi değdi, kapanışla mı geçti?
                Ayrıca hedefe kadar fitil bozulma sınırını deldi mi (en derin % girişe göre) → ileride iğne bozulma oranı için veri. */
             {const kapandi=Date.now()>hedefK.kapanis;x.hedefKT=hedefK.t;x.hedefKap=hedefK.kapanis;
@@ -7808,7 +7811,9 @@ function kirpSor(img){
              let enD=null;for(const k of sonra){if(k.t>hedefK.t)break;const u=x.yon>0?k.l:k.h;if(x.yon>0?u<x.bozSinir:u>x.bozSinir){const d=Math.abs(u-x.fiyat)/x.fiyat*100;if(enD==null||d>enD)enD=d;}}
              x.igneBoz=enD;}
             if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
-          else if(bozK){x.durum="bozuldu";x.bitisT=bozK.kapanis;x.bozT=bozK.t;}}
+          else if(bozK){x.durum="bozuldu";x.bitisT=Math.min(Date.now(),bozK.kapanis||Date.now());x.bozT=bozK.t;
+            x.bozTip=Date.now()<=bozK.kapanis?"bekle":((x.yon>0?bozK.c<x.bozSinir:bozK.c>x.bozSinir)?"kapanis":"igne"); /* s218: etiket */
+            if(hedefK&&hedefK.t===bozK.t)x.bozAyni=true;}}
         /* 11Ara-s147 (kullanıcı: "artık taviz yok, sonuç bölümünde ya 0 ya 1"): 🎯 hedef → kütüphane skoru +1, ❌ bozuldu → −1; otomatik, bir kez.
            Kütüphanedeki ↶ ile geri alınabilir (elle günlüğüne yazılır). Kural öncesi bitmiş eski sonuçlara dokunulmaz. */
         if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){

@@ -1399,3 +1399,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yol haritası (her adım ayrı sürüm + test): 1) kaydırmalı arama — bul ve göster, konumu görselde işaretle, puan yok; kullanıcının gözle yakaladıklarıyla karşılaştır 2) geçmiş ölçüm + 🧪 Geçmiş test karnesi 3) az kaçırılanlar (1–3) takibe alınsın mı — 2. adım verisiyle karar.
 - Sınır: okuma, canlı eşleşme, Sıkı/Devam/Sonuç, puanlar DEĞİŞMEZ. Ağır iş (49 mumda 32, 21 mumda 60 konum) → önce telefonda / "1 tur"da; tablet şimdiki gibi.
 - Bekleyen kütüphane işi: aynı/çift kayıtlar şimdilik BEKLİYOR (12-07 03:41=04:06, LO 04:07=04:08, SH 04:08=04:09 birebir aynı görsel; 12-17 06:49↔21:15 kısa, 06:59↔21:14 kısa, 03:15↔03:15 yeni aynı mumlar).
+
+## 17Ara-s218 — Bozulma da iğneyle (hedefle simetrik)
+- Kullanıcı (BLESS 30dk SH Ayı flaması: fiyat bozulma sınırının %10 üstünde ama "devam"): "Hedef için uyguladığımız iğneler hedef dışı için de kanal çizgisini geçince çalışmalı; canlı veriyi bu yüzden eklemiştik."
+- Tespit: hedef (ve erken hedef) FİTİLLE (açık mum dahil) sayılıyordu; bozulma 2 ardışık ters TAM mum + kapanış sınır dışında istiyordu → kural başarı lehine kayıktı (Sonuç özeti: kapanışla 50 / iğneyle 81 hedef).
+- Yeni: Devam'da bozulma = fitilin bozulma sınırını (s164/s165: girişteki kanal ile girişin %2 tersinden uzak olanı) geçtiği ilk mum (açık mum dahil). Hedef ile hangisi ÖNCE ise o. Aynı mumda ikisi → BOZULDU (bozAyni; kuşkulu başarı yazılmaz). Etiket: bozTip = igne / kapanis / bekle.
+- Bitmiş kayıtlar değişmez; kural Devam'daki kayıtlara bundan sonra uygulanır. Sıkı Adım 1/2 kuralları DEĞİŞMEDİ.
+- Beklenen etki: başarı % düşebilir — bu gerçek oran.
+- Test (s218.py, 4 kayıt): fitil sınırı geçti → bozuldu (eski kuralda devam), fitil hedefe → hedef, aynı mum → bozuldu, hiçbiri → devam.
