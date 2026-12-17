@@ -1371,3 +1371,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Düzeltme: siteZip her dosyaya benzersiz ?yedek=<zaman> ekler → önbellekte eşi yok → dosya sunucudan taze gelir.
 - Test (sw_test.py, yerel sunucu + SW + önbelleğe konmuş "ESKİ" kopya): düz fetch eski kopyayı verdi; zip'teki Okuyucu güncel s214 ve depodakiyle birebir, 66 dosya, eksik 0.
 - s213 tarihli zip'ler GEÇERSİZ (Okuyucu eski) → s214 yayına girince yeni yedek alınmalı.
+
+## 17Ara-s215 — Eski service-worker kaldırıldı
+- Kullanıcı: "site yenilenince önce 152 sonra 214'e gidiyor, zararı var mı" → onayladı ("yap").
+- Risk: açılışta bir an eski sayfa (s150/s152) çalışıyordu; eski kod verileri eski kurallarla yazabilirdi.
+- Okuyucu.html <head> başında: navigator.serviceWorker kayıtları unregister + Cache Storage'daki fotograf-eslestir-* silinir. localStorage/IndexedDB'ye (kütüphane, takip, izler) DOKUNULMAZ.
+- service-worker.js "kaldırma sürümü": fetch işleyicisi yok; activate'te önbellekleri silip kendini kaldırır (tarayıcı güncelleme kontrolünde alırsa).
+- Test (s215.py, yerel sunucu): ÖNCE SW 1, önbellek v2, fetch "ESKI s152" → s215 yüklenince SW 0, önbellek boş, localStorage aynen; ikinci açılışta SW yok, fetch taze.
+- Not: s214'teki ?yedek= düzeltmesi yerinde kalıyor (ek güvence).

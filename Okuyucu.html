@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
+<script>
+/* 17Ara-s215 (kullanıcı onayı): eski sürümlerden telefonda kayıtlı kalan service-worker'ı (fotograf-eslestir-*) kaldır, eski sayfa
+   kopyalarını sil. Belirti: açılışta önce eski sürüm (s150/s152) görünüp sonra güncele geçiyordu; site zip'ine eski Okuyucu giriyordu.
+   Hiçbir sayfa artık SW kullanmıyor. Verilere (localStorage / IndexedDB: kütüphane, takip, izler) DOKUNMAZ — yalnız Cache Storage. */
+try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+  if(window.caches)caches.keys().then(ks=>ks.filter(k=>/^fotograf-eslestir-/.test(k)).forEach(k=>caches.delete(k))).catch(()=>{});}catch(_){}
+</script>
 <script src="perde.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5544,7 +5551,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="17Ara-s214";
+const HZ_SURUM="17Ara-s215";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
