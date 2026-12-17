@@ -1359,3 +1359,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "izler kalsın ama inceledikten sonra uyarı vermesine gerek yok; daha çok çizgi oluşsun, sonuç gözle belirgin olsun; ileride fiyatlama için gerekebilir".
 - Şeritte ✓ İncelendi → o anki formasyonlar localStorage 'izIncelendi' listesine; şeritte bir daha çıkmaz. Yeni bir formasyon 100'e ulaşırsa yalnız o görünür. İzler SİLİNMEZ, birikmeye devam eder; kütüphane kartındaki 📉 İzleme (N) ve sarı etiket aynen. Liste yedeğe girer (s208).
 - Test (s213.py): 2 formasyon şeritte → bas → kayboldu; yenileme sonrası kalıcı; yeni formasyon (QM) tek başına çıktı. Okuma/tarama/puan DEĞİŞMEDİ.
+
+## 17Ara fikir notu — Hacim ve BTC yönü etiketi — BEKLİYOR
+- Kaynak: kullanıcının gösterdiği sosyal medya "4 işlem kuralı" (15 dk kırılım, hacim ≥ 30 dk ortalamasının 2,5 katı, BTC işlem yönüne ters gitmesin, %1,5 stop, 20x). Değerlendirme: ① kırılım ve ④ stop/kaldıraç bizim için değil; ② HACİM ve ③ BTC YÖNÜ bilgi olarak değerli.
+- Fikir (okumaya/puana dokunmadan, yalnız etiket): her eşleşmede kaydet → (a) eşleşme mumunun hacmi / önceki ~2 mumun (30 dk) ortalaması ≥ 2,5 mı; (b) BTC aynı aralıkta formasyon yönünde mi, tersinde mi. Sonra Genel karnede etikete göre başarı % karşılaştır (hacimli/hacimsiz, BTC aynı/ters).
+- Kullanıcı kararı: SMC notu gibi BEKLE; yükseliş piyasası verisiyle birlikte değerlendir. Tablet yükü (ek BTC isteği) göz önünde tutulacak — BTC mumu her tur bir kez alınıp paylaşılabilir.
