@@ -1390,3 +1390,12 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "yenilemede hâlâ 151 görünüyor". Sebep: #surumEtiket'in HTML'de sabit metni "sürüm 11Ara-s151" idi; modül yüklenince HZ_SURUM yazılıyordu → açılışta bir an 151 görünüyordu. Eski KOD çalışmıyordu.
 - DÜZELTME (kayıt için): s215 notundaki "açılışta eski sayfa çalışıyordu" teşhisi YANLIŞTI — görünen yalnız bu sabit yazıydı. Zip'e eski Okuyucu girmesi (s214) ise gerçek SW önbellek sorunuydu. s215 temizliği zararsız, yerinde kalıyor.
 - Sabit yazı "sürüm …" yapıldı. Test: HTML'de "sürüm …", yüklenince "sürüm 17Ara-s217".
+
+## 17Ara PLAN — Kaydırmalı tarama (sağdan sola) — YARIN BAŞLANACAK
+- Kullanıcı gözlemi: tarama ekranındaki 80 mumluk şemalarda soldaki bölümde formasyonlar gözle seçiliyor; bitmiş, sonra yükselmiş/düşmüş ama site kaçırmış. Hem LO/SH hakkında fikir edinmek hem az kaçırılanları yakalamak istiyor.
+- Kullanıcının yöntemi: okuyucu okur, site çizer; eşleştirme formasyonu çizilen 80 mum üzerinde SAĞDAN SOLA kaydırarak arar (önce son mum, sonra birer mum sola).
+- Konumlar: 0 = şimdi bitti (bugünkü CANLI eşleşme, DEĞİŞMEZ) • 1–3 = "⏪ az kaçırıldı" (önce yalnız bilgi) • ≥4 = geçmişte kaldı → sağındaki mumlarla hedef/bozulma ANINDA ölçülür → 🧪 Geçmiş test karnesi.
+- Kural: eşleştirme yalnız formasyonun bittiği ana kadarki mumlarla (geleceği görmeden); aynı formasyon yan yana konumlarda tek örnek sayılır (bulununca yakın konumlar atlanır). Geçmiş test canlı puan/Sonuç'a KARIŞMAZ (ayrı karne).
+- Yol haritası (her adım ayrı sürüm + test): 1) kaydırmalı arama — bul ve göster, konumu görselde işaretle, puan yok; kullanıcının gözle yakaladıklarıyla karşılaştır 2) geçmiş ölçüm + 🧪 Geçmiş test karnesi 3) az kaçırılanlar (1–3) takibe alınsın mı — 2. adım verisiyle karar.
+- Sınır: okuma, canlı eşleşme, Sıkı/Devam/Sonuç, puanlar DEĞİŞMEZ. Ağır iş (49 mumda 32, 21 mumda 60 konum) → önce telefonda / "1 tur"da; tablet şimdiki gibi.
+- Bekleyen kütüphane işi: aynı/çift kayıtlar şimdilik BEKLİYOR (12-07 03:41=04:06, LO 04:07=04:08, SH 04:08=04:09 birebir aynı görsel; 12-17 06:49↔21:15 kısa, 06:59↔21:14 kısa, 03:15↔03:15 yeni aynı mumlar).
