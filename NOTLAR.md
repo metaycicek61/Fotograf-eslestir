@@ -1421,3 +1421,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Tarama/okuma/takip DEĞİŞMEDİ (yalnız ölçüm ve gösterim).
 - Test (s220.py): tur 120 dk önce başlamış, 105 dk kapalı → ara 105, süre 15 dk, coin başı 9 sn (eski hesap: 120 dk / 72 sn); +10 dk arka plan → ara 115.
 - Ders: yavaşlık şikâyetinde önce ölçümün kendisi doğru mu bakılmalı.
+
+## 18Ara-s221 — Açılışta: önce takip, sonra tarama; uzun arada tur baştan
+- Kullanıcı: "Önce yakalanan Eşleşme, Sıkı ve Devam kontrol edilsin, sonuçlar düzenlensin, sonra taramaya geçilsin; sonuçlar ilk başta daha önemli." + 2. seçenek (kısa arada kaldığı yerden, uzun arada baştan).
+- Sıra zaten doğruydu: AI döngüsü her yeni mumda (sayfa açılışı dahil, oto.devamMum=-1) ÖNCE devamKontrol (Eşleşme/Sıkı/Devam), SONRA liste taraması (s134). Değişmedi.
+- Yeni: liste taraması ilerlemesi (s199) yalnız KISA aradan sonra (< 15 dk = KISA_ARA) sürer. Daha uzun ara (sayfa kapalı ya da arka planda) → tur BAŞTAN (oto.yeniTur / otoIlerleme silinir). Eski mumlarla yarım tur + yeni mumlarla yarım tur karışmaz.
+- Eski davranış: s199'dan önce hep baştan; s199–s220 6 saate kadar hep kaldığı yerden.
+- Test (s221.py): 5 dk ara → liste 3'ten devam; 105 dk ara → liste 0, kayıt silindi; 5 dk arka plan → devam; 20 dk arka plan → yeni tur işareti.

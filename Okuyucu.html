@@ -5558,7 +5558,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="18Ara-s220";
+const HZ_SURUM="18Ara-s221";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7435,13 +7435,19 @@ function kirpSor(img){
   /* 14Ara-s199 (kullanıcı: "tarama yarım kalsa bile açıldığında kaldığı yerden devam etsin"): tur ilerlemesi (hangi liste, tur başı,
      bulunan/coin sayısı) kaydedilir; Safari sayfayı yeniden yüklese bile tur kaldığı listeden sürer. 6 saatten eski ilerleme yok sayılır. */
   const otoIlerKaydet=()=>{try{localStorage.setItem("otoIlerleme",JSON.stringify({ptr:oto.ptr,dongu:oto.dongu,z:Date.now()}));}catch(_){}};
-  try{const g=JSON.parse(localStorage.getItem("otoIlerleme")||"null");if(g&&Date.now()-g.z<6*3600000&&g.ptr>0){oto.ptr=g.ptr;if(g.dongu)oto.dongu=g.dongu;
+  /* 18Ara-s221 (kullanıcı: "önce yakalanan Eşleşme, Sıkı ve Devam kontrol edilsin, sonuçlar düzenlensin, sonra taramaya geçilsin"; 2. seçenek):
+     KISA ARA (< 15 dk, aynı mum içinde) → liste taraması kaldığı listeden sürer; UZUN ARA → tur BAŞTAN (eski mumlarla yarım tur kalmasın).
+     Takip (Eşleşme/Sıkı/Devam) her durumda önce kontrol edilir — döngü her yeni mumda önce devamKontrol yapar (s134), bu değişmedi. */
+  const KISA_ARA=15*60000;
+  try{const g=JSON.parse(localStorage.getItem("otoIlerleme")||"null");if(g&&Date.now()-g.z>=KISA_ARA)localStorage.removeItem("otoIlerleme");
+    else if(g&&g.ptr>0){oto.ptr=g.ptr;if(g.dongu)oto.dongu=g.dongu;
     /* 18Ara-s220 (kullanıcı: "telefonda siteyi kapatıyorum, 120 dk sonra açınca kaldığı yerden devam ediyor ve tur muma sığmıyor diyor"):
        sayfa kapalıyken geçen süre ARA sayılır, tur süresine eklenmez (son kayıttan bu açılışa kadar). */
     if(oto.dongu&&oto.dongu.t)oto.dongu.durak=(oto.dongu.durak||0)+Math.max(0,Date.now()-g.z);}}catch(_){}
   /* s220: sayfa arka plandayken (başka uygulama / kilit) geçen süre de ARA sayılır */
   document.addEventListener("visibilitychange",()=>{try{if(document.visibilityState==="hidden"){oto.gizliT=Date.now();}
-    else if(oto.gizliT){if(oto.dongu&&oto.dongu.t)oto.dongu.durak=(oto.dongu.durak||0)+(Date.now()-oto.gizliT);oto.gizliT=0;}}catch(_){}});
+    else if(oto.gizliT){const ara=Date.now()-oto.gizliT;if(oto.dongu&&oto.dongu.t)oto.dongu.durak=(oto.dongu.durak||0)+ara;oto.gizliT=0;
+      if(ara>=KISA_ARA&&oto.ptr>0)oto.yeniTur=true;}}catch(_){}}); /* s221: uzun arka plan → sıradaki adımda tur baştan */
   const turOlc=d=>{const ara=Math.max(0,d.durak||0),ak=Math.max(60000,Date.now()-(d.t||Date.now())-ara); /* s220: aktif süre = toplam − ara */
     return{sure:Math.max(1,Math.round(ak/60000)),sn:d.coin?Math.round(ak/1000/d.coin*10)/10:null,ara:Math.round(ara/60000)};};
   function otoPlanla(){ktCiz();}
@@ -7458,6 +7464,7 @@ function kirpSor(img){
            (kapanış +1 dk) yalnız Eşleşme + Devam kontrolünü yapar, yeni coin taramaz. */
         if(oto.taramaMod==="kapali"){oto.adim="";oto.bekleBitis=(hazir&&oto.devamMum===per?per+1:per)*OTO_P+60000;oto.sonraki=oto.bekleBitis;ktCiz();
           await otoUyku(Math.min(20000,Math.max(1000,oto.bekleBitis-Date.now())));continue;}
+        if(oto.yeniTur){oto.yeniTur=false;oto.ptr=0;oto.dongu={t:0,uyan:0,liste:0};try{localStorage.removeItem("otoIlerleme");}catch(_){}} /* s221 */
         const sira=[FUT0,FUT0+1,0,1,2,3,4,KADEME_SAYI,KADEME_SAYI+1,KADEME_SAYI+2].filter(k=>!(k>=KADEME_SAYI&&k<FUT0&&!tablolar[k-KADEME_SAYI].length));
         if(!(oto.ptr>=0&&oto.ptr<sira.length))oto.ptr=0;
         const k=sira[oto.ptr],etk=k>=FUT0?(k===FUT0?"Futures yükselenler":"Futures düşenler"):(k+1)+(k>=KADEME_SAYI?". tablo":". kademe");
