@@ -1428,3 +1428,7 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yeni: liste taraması ilerlemesi (s199) yalnız KISA aradan sonra (< 15 dk = KISA_ARA) sürer. Daha uzun ara (sayfa kapalı ya da arka planda) → tur BAŞTAN (oto.yeniTur / otoIlerleme silinir). Eski mumlarla yarım tur + yeni mumlarla yarım tur karışmaz.
 - Eski davranış: s199'dan önce hep baştan; s199–s220 6 saate kadar hep kaldığı yerden.
 - Test (s221.py): 5 dk ara → liste 3'ten devam; 105 dk ara → liste 0, kayıt silindi; 5 dk arka plan → devam; 20 dk arka plan → yeni tur işareti.
+
+## 18Ara karar — Sonuç listesi 450 sınırı kalıyor
+- Kullanıcı: "Sonuç dünden beri 450, değişmiyor" → sınır: s193'ten beri liste en çok 300 🎯/❌ + 150 🚫 tutar; dolunca en eski çıkar.
+- Karar (kullanıcı): sınır kalsın, her 450'de eskiler silinsin; kalıcı bilgi için 📉 İzleme (kütüphanedeki şimdiki hâliyle) yeterli. Puan/karne zaten kalıcı sayaçtan (s211/s212). Değişiklik YOK.
