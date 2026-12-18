@@ -1444,3 +1444,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 15 dk ve diğer aralıklar, Sıkı/Devam okumaları DEĞİŞMEDİ. Aynı formasyon önce canlı yakalandıysa 6 mum kuralı ikinci kaydı engeller.
 - Ölçüm (test, 38 formasyon): 15m coin başı ~1,0 sn (aynı); 5m ~1,7 sn. Rastgele veride 5m'de 12 coinden 6'sı geç yakalandı → Sıkı'ya daha çok aday girer (Sıkı eler).
 - Öneri: telefonda 5 dk + Tarama boyu 10 (tur 5 dk'lık muma sığsın). İleride karnede ⏪ kayıtların başarısı ayrı karşılaştırılabilir (kay alanı).
+
+## 19Ara-s224 — Sıkı pencere okuması her zaman 80 mum
+- Kullanıcı (5 dk deneme, ekran görüntüleri): "Mum okuma neden 80 değil, 43–49 çıkıyor? 80 mum tarama olmalı."
+- Neden: Sıkı Adım 2 okuması (sonT verilen pencere) s202'den beri coinin SON 81 mumunu (60 sn önbellek) alıp sonT sonrasını atıyordu. Kontrol gecikince (sayfa kapalı kaldı, çok aday sırada) pencerede 80 − (geçen mum) kadar mum kalıyordu (ör. 35 mum geç → 45 mum). Görsel daralıyor, uzun formasyonlar değerlendirilemiyordu. Canlı tarama ETKİLENMEMİŞTİ (hep 80).
+- Düzeltme: sonT öncesinde 80 tam mum yoksa o pencere Binance'ten endTime ile ayrıca çekilir (mumlarSon, 60 sn önbellek). Canlı tarama, eşikler, kurallar aynı.
+- Test: pencere 0/1/2/35 mum önce → hepsi 80 mum, görsel 1080 px; canlı taramada ek istek yok. Not: sıkı adımı başına en çok 3 ek Binance isteği.

@@ -5569,7 +5569,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="18Ara-s223";
+const HZ_SURUM="19Ara-s224";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6957,6 +6957,15 @@ function kirpSor(img){
     const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]}));
     onbellek[ak]={m,zaman:Date.now()};return m;
   }
+  async function mumlarSon(sym,fut,sonT){ /* s224: sonT mumu dahil, ona kadar 80 mum */
+    const ak="S:"+(fut?"F:":"")+ARALIK+":"+sym+":"+sonT;
+    if(onbellek[ak]&&Date.now()-onbellek[ak].zaman<60000)return onbellek[ak].m;
+    const e="&endTime="+(sonT+aralikDk()*60000-1);
+    const {veri}=fut?await getir("/fapi/v1/klines?symbol="+sym+"&interval="+ARALIK+"&limit=80"+e,8000,FKAYNAKLAR)
+                    :await getir("/api/v3/klines?symbol="+sym+"&interval="+ARALIK+"&limit=80"+e);
+    const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]}));
+    onbellek[ak]={m,zaman:Date.now()};return m;
+  }
   function tikla(sym){
     const t=tablolar[hedef],i=t.indexOf(sym);
     if(i>=0)t.splice(i,1);
@@ -7040,7 +7049,11 @@ function kirpSor(img){
     try{
       /* 15Ara-s202 (kullanıcı: tablet "coin başı 19 sn"): sıkı pencere okumasında (sonT) aynı coinin mumları 60 sn önbellekten —
          Adım 2'nin 3 penceresi tek istekle okunur. Canlı tarama (sonT yok) eskisi gibi her seferinde taze. Okuma kuralı aynı. */
-      const ham=await mumlar(sym,sonT==null,fut),m=kapanmis(ham).filter(k=>sonT==null||k.t<=sonT); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
+      const ham=await mumlar(sym,sonT==null,fut);let hamP=ham;
+      /* 19Ara-s224 (kullanıcı: "sıkı okumada 43–49 mum çıkıyor, 80 olmalı"): sıkı pencere okumasında önbellekteki son 81 mumdan sonT
+         öncesinde 80 tam mum kalmıyorsa (kontrol geç yapıldıysa) o pencere Binance'ten endTime ile ayrıca çekilir → her zaman 80 mum. */
+      if(sonT!=null&&kapanmis(ham).filter(k=>k.t<=sonT).length<80)hamP=await mumlarSon(sym,fut,sonT);
+      const m=kapanmis(hamP).filter(k=>sonT==null||k.t<=sonT); /* 8Ara-s60: yalnız kapanmış mumlar okunur */
       /* 10Ara-s120 (kullanıcı, LQTY: "fiyat okurken canlı fiyatı okumalı, son 15 dk mumun fiyatını değil"):
          eşleştirme yine TAM mumlarla; BAŞLANGIÇ FİYATI = tarama anındaki canlı fiyat (açık mumun son fiyatı).
          Yaklaşan bitiş / takip / kalan % bu fiyattan. t0 (BTC, devam kontrolü) son tam mum olarak kalır. */
