@@ -1437,3 +1437,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "Toplam 450'ye ulaşınca son günün kayıtları kalsın, diğerleri silinsin; izlerin kütüphanedeki formasyonda kalması yeterli."
 - takipKaydet: bitmiş kayıt (🎯/❌ + 🚫) sayısı ≥ 450 olunca SON 24 SAATTEN eski bitmiş kayıtların hepsi bir seferde silinir; izi tamamlanmamış (izSon var, izTam yok) kayıt korunur. 300/150 sınırı yalnız tek günde 450'yi aşma ihtimali için güvenlik olarak duruyor. Aktif kayıtlar (Eşleşme/Sıkı/Devam) etkilenmez. Puan/karne (kalıcı sayaç) ve izler (IndexedDB) etkilenmez.
 - Test (s222.py): 100 yeni + 358 eski + 2 izi yarım = 460 → kalan 102 (100 son 24 saat + 2 izi yarım), aktif 5 aynı; 300 bitmişte (450 altı) hiçbiri silinmedi.
+
+## 18Ara-s223 — 5 dk'da 4 mum kaydırmalı Eşleşme (geç yakalama)
+- Kullanıcı: "5 dk bölümde sağdan itibaren sadece 4 mum tarayalım (grafik hızlı oluşuyor; çok geride yakalanan işe yaramaz, formasyon bitmiş olur). Yalnız taramada. Yakalananlar kanalın içinden Sıkı moddan kontrole devam etsin, sonuçlara bakalım."
+- Yalnız ARALIK=5m + Eşleşme (canlı tarama, normal mod) okumasında: en sağda (konum 0) eşleşme YOKSA scanFormation grafik 1..4 mum önce bitmiş gibi (detected sağdan k mum eksik) AYNI kanal20Kontrol ile arar; ilk tutan mumda durur. coinOku ilk (en yakın) k'deki en iyi formasyonu seçer: r.m = o ana kadarki mumlar, bas.t0 = formasyonun bittiği mum, başlangıç fiyatı canlı. takipEkle kayda kay=k yazar → normal Sıkı Adım 1/2 → Devam → Sonuç (puan normal). Kartta "⏪ k mum geç yakalandı".
+- 15 dk ve diğer aralıklar, Sıkı/Devam okumaları DEĞİŞMEDİ. Aynı formasyon önce canlı yakalandıysa 6 mum kuralı ikinci kaydı engeller.
+- Ölçüm (test, 38 formasyon): 15m coin başı ~1,0 sn (aynı); 5m ~1,7 sn. Rastgele veride 5m'de 12 coinden 6'sı geç yakalandı → Sıkı'ya daha çok aday girer (Sıkı eler).
+- Öneri: telefonda 5 dk + Tarama boyu 10 (tur 5 dk'lık muma sığsın). İleride karnede ⏪ kayıtların başarısı ayrı karşılaştırılabilir (kay alanı).
