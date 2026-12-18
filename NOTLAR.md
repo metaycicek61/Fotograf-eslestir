@@ -1431,4 +1431,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 
 ## 18Ara karar — Sonuç listesi 450 sınırı kalıyor
 - Kullanıcı: "Sonuç dünden beri 450, değişmiyor" → sınır: s193'ten beri liste en çok 300 🎯/❌ + 150 🚫 tutar; dolunca en eski çıkar.
-- Karar (kullanıcı): sınır kalsın, her 450'de eskiler silinsin; kalıcı bilgi için 📉 İzleme (kütüphanedeki şimdiki hâliyle) yeterli. Puan/karne zaten kalıcı sayaçtan (s211/s212). Değişiklik YOK.
+- (İlk anlayışım yanlıştı — düzeltme s222'de.)
+
+## 18Ara-s222 — Sonuç 450'de toplu temizlik: son 24 saat kalır
+- Kullanıcı: "Toplam 450'ye ulaşınca son günün kayıtları kalsın, diğerleri silinsin; izlerin kütüphanedeki formasyonda kalması yeterli."
+- takipKaydet: bitmiş kayıt (🎯/❌ + 🚫) sayısı ≥ 450 olunca SON 24 SAATTEN eski bitmiş kayıtların hepsi bir seferde silinir; izi tamamlanmamış (izSon var, izTam yok) kayıt korunur. 300/150 sınırı yalnız tek günde 450'yi aşma ihtimali için güvenlik olarak duruyor. Aktif kayıtlar (Eşleşme/Sıkı/Devam) etkilenmez. Puan/karne (kalıcı sayaç) ve izler (IndexedDB) etkilenmez.
+- Test (s222.py): 100 yeni + 358 eski + 2 izi yarım = 460 → kalan 102 (100 son 24 saat + 2 izi yarım), aktif 5 aynı; 300 bitmişte (450 altı) hiçbiri silinmedi.

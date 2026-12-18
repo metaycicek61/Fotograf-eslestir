@@ -5558,7 +5558,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="18Ara-s221";
+const HZ_SURUM="18Ara-s222";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7582,7 +7582,14 @@ function kirpSor(img){
     takip.forEach(x=>{if(BITEN.has(x.durum)&&!x.bitisT)x.bitisT=x.kontrol||Date.now();}); /* s158: bitiş anı (süre hesabı) */
     /* 12Ara-s167: AI non-stop çok aday üretince 'son 200' kuralı Devam'daki eski kayıtları silebiliyordu. Artık: Eşleşme + Devam HEPSİ
        saklanır; Sonuç'tan son 300 🎯/❌ ve son 150 🚫 (sıkı modda elenen) tutulur. Puanlar zaten kütüphanede. */
-    const bt=x=>x.bitisT||x.kontrol||x.zaman||x.t0||0,acik=takip.filter(x=>!BITEN.has(x.durum)),
+    const bt=x=>x.bitisT||x.kontrol||x.zaman||x.t0||0;
+    /* 18Ara-s222 (kullanıcı: "toplam 450'ye ulaşınca son günün kayıtları kalsın, diğerleri silinsin; izlerin kütüphanede kalması yeterli"):
+       Sonuç (🎯/❌ + 🚫) 450'ye ulaşınca SON 24 SAATTEN eski bitmiş kayıtların HEPSİ bir seferde silinir. İzi henüz tamamlanmamış
+       (bitişten sonraki 8 mum izleniyor) kayıt silinmez. Puanlar/karne kalıcı sayaçta, izler kütüphanede — etkilenmez.
+       Aşağıdaki 300/150 sınırı yalnız tek günde 450'yi aşan durum için güvenlik olarak kalır. */
+    if(takip.filter(x=>BITEN.has(x.durum)).length>=450){const sinir=Date.now()-24*3600000;
+      takip=takip.filter(x=>!BITEN.has(x.durum)||bt(x)>=sinir||(x.izSon&&!x.izTam));}
+    const acik=takip.filter(x=>!BITEN.has(x.durum)),
       sk=takip.filter(x=>BITEN.has(x.durum)&&x.durum!=="elendi2").sort((a,b)=>bt(b)-bt(a)).slice(0,300),
       el=takip.filter(x=>x.durum==="elendi2").sort((a,b)=>bt(b)-bt(a)).slice(0,150),tut=new Set([...acik,...sk,...el]);
     if(tut.size<takip.length)takip=takip.filter(x=>tut.has(x));
