@@ -1490,3 +1490,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Test (test/zincir_test.py, sahte Binance + sahte saat): 🔢 40 formasyonlu coin → 40 eşleşme; yönünde giden 20 → 20 hedef; ters dönen 20 → 19 bozuldu, 1 hedef; sınırda benzeyen 10 → 9'u Adım 2'de, 1'i Adım 1'de elendi; kütüphane, izler, Elenenler öncesi/sonrası birebir aynı. 🖼: s226 ile aynı veride eşleşme, takip, puan, iz, Elenenler, ekran yazısı BİREBİR AYNI.
 - YAPILMADI: gerçek Binance verisiyle test (ortamdan erişim yok). İlk 🔢 turunda 140 coinde ~1–2 rastgele eşleşme beklenir; belirgin fazlaysa 🖼'a dön.
 - Sıradaki: 🔢 için ayrı karne; grafikte formasyon bölümünün işaretlenmesi.
+
+## 19Ara-s228 — 🔢 son 2 mum kuralı (kullanıcının kuralı)
+- Yalnız 🔢 Sayı kaynağı, Eşleşme ve Sıkı Adım 2: taranan grafiğin son 2 TAM mumu formasyonun son 2 mumuyla aynı yönde olmalı (LO 🟢🟢, SH 🔴🔴). s227'deki "son 3 mum net yönü" kalktı. Kırılım şartı yine yok. Açılışı = kapanışı olan mum yön saymaz (elenir).
+- 20 formasyonun 20'si kendi çiziminde geçiyor (doğrulandı).
+- EŞİKLER SABİT (s227 ile aynı dosya): yeni kuralla yeniden hesaplanırsa eşikler gevşer, kazanç geri verilir. kalibre.js bu yüzden eski net3 yönünü kendi içinde tutar.
+- Ölçüm (rastgele, aynı veri): Eşleşme %0,97 → %0,50; Sıkı eşiği tek pencere %0,19 → %0,10. (Kullanıcının ikinci kontrolcüsü: %1,24 → %0,69; aynı yön, veri üreteci farklı.) 140 coinde ~0,7 rastgele eşleşme.
+- Bedeli (yapay bozulmuş formasyon yakalama, s227 → s228): hafif %98 → %92; orta %93 → %76; sert %69 → %47; zaman kayması + hafif %80 → %74; + orta %67 → %53. Formasyon 1 mum önce bittiyse %76 → %38 → tur süresi daha da önemli.
+- Test: test.js (2b eklendi) ve zincir_test.py sayi geçti (40 formasyonlu coinden 37'si bulundu; kütüphane/iz/Elenenler değişmedi); 🖼 yolu s227 ile birebir aynı. Gerçek Binance verisiyle test YAPILMADI.

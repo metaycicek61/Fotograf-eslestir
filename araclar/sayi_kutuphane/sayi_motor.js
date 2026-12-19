@@ -9,7 +9,8 @@
        hareket : 3 mumluk iniş/çıkışların ilişkisi (korelasyon)
    - EŞİK HER FORMASYONUN KENDİSİNE AİTTİR (sayi_esik_20.json). Tek ortak eşik yanlıştır: düz giden takoz/flama
      rastgele grafiğe, zikzaklı QM'den çok daha kolay benzer (s223 hatasının sayı karşılığı).
-   - Son 3 mumun net yönü formasyonun yönüyle aynı olmalı (sitedeki "hedef yönü" kuralı).
+   - SON 2 MUM (s228, kullanıcının kuralı): grafiğin son 2 TAM mumu, formasyonun son 2 mumuyla aynı yönde olmalı (LO 🟢🟢, SH 🔴🔴).
+     Eşleşme ve Sıkı'da aynı. Açılışı = kapanışı olan mum yön saymaz. Kırılım şartı yok. (Önceki "son 3 mum net yönü" kaldırıldı.)
    - Veri eksik/bozuksa tahmin yapılmaz: durum "veri". Eşiği olmayan formasyon eşleşmez: durum "esik yok". */
 (function(kok){
   "use strict";
@@ -48,10 +49,8 @@
     const H=hazirla(F),a=orta(g),n=a.length;
     let s=0,u=0;for(let i=0;i<n;i++){const d=Math.abs(a[i]-H.b[i]);s+=d;if(d<=15)u++;}
     const sapma=s/n,konum=sinir(1-sapma/25),sekil=sinir(iliski(a,H.b)),hareket=sinir(iliski(fark3(a),H.db));
-    /* sitedeki sonYon ile aynı: son 3 mumun yolu son gövdenin yarısından kısaysa yönü son mum belirler */
-    const z=w[n-1],govde=Math.abs(z.c-z.o);let net=z.c-w[n-3].o;if(Math.abs(net)<govde*.5)net=z.c-z.o;
-    const yon=net>0?"LO":net<0?"SH":"";
-    return{puan:(konum+sekil+hareket)/3,konum,sekil,hareket,sapma,dizilim:u/n,yonUyum:yon===F.yon};
+    const yonu=k=>Math.sign(k.c-k.o),son2=[1,2].every(j=>{const y=yonu(w[n-j]);return y!==0&&y===yonu(F.mumlar[n-j]);});
+    return{puan:(konum+sekil+hareket)/3,konum,sekil,hareket,sapma,dizilim:u/n,yonUyum:son2};
   }
   /* mumlar: eskiden yeniye kapanmış mumlar [{t,o,h,l,c}] ; formasyonlar: kütüphane ; esikler: {ad: eşik} */
   function eslestir(mumlar,formasyonlar,esikler){
@@ -63,7 +62,7 @@
       if(!veriTamam(w))return{...r,durum:"veri"};
       const o=olc(w,F);if(!o)return{...r,durum:"veri"};
       const e=esikler[F.ad];
-      const durum=!(e>0)?"esik yok":o.puan<e?"benzemiyor":!o.yonUyum?"yon ters":"uydu";
+      const durum=!(e>0)?"esik yok":o.puan<e?"benzemiyor":!o.yonUyum?"son 2 mum ters":"uydu";
       /* bas/son: grafikte işaretlenecek bölüm (Adım 3) */
       return{...r,...o,esik:e,durum,gecti:durum==="uydu",bas:N-n,son:N-1,t0:w[0].t,t1:w[n-1].t};
     });

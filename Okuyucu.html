@@ -5582,7 +5582,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="19Ara-s227";
+const HZ_SURUM="19Ara-s228";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6799,7 +6799,8 @@ function kirpSor(img){
        hareket : 3 mumluk iniş/çıkışların ilişkisi (korelasyon)
    - EŞİK HER FORMASYONUN KENDİSİNE AİTTİR (sayi_esik_20.json). Tek ortak eşik yanlıştır: düz giden takoz/flama
      rastgele grafiğe, zikzaklı QM'den çok daha kolay benzer (s223 hatasının sayı karşılığı).
-   - Son 3 mumun net yönü formasyonun yönüyle aynı olmalı (sitedeki "hedef yönü" kuralı).
+   - SON 2 MUM (s228, kullanıcının kuralı): grafiğin son 2 TAM mumu, formasyonun son 2 mumuyla aynı yönde olmalı (LO 🟢🟢, SH 🔴🔴).
+     Eşleşme ve Sıkı'da aynı. Açılışı = kapanışı olan mum yön saymaz. Kırılım şartı yok. (Önceki "son 3 mum net yönü" kaldırıldı.)
    - Veri eksik/bozuksa tahmin yapılmaz: durum "veri". Eşiği olmayan formasyon eşleşmez: durum "esik yok". */
 (function(kok){
   "use strict";
@@ -6838,10 +6839,8 @@ function kirpSor(img){
     const H=hazirla(F),a=orta(g),n=a.length;
     let s=0,u=0;for(let i=0;i<n;i++){const d=Math.abs(a[i]-H.b[i]);s+=d;if(d<=15)u++;}
     const sapma=s/n,konum=sinir(1-sapma/25),sekil=sinir(iliski(a,H.b)),hareket=sinir(iliski(fark3(a),H.db));
-    /* sitedeki sonYon ile aynı: son 3 mumun yolu son gövdenin yarısından kısaysa yönü son mum belirler */
-    const z=w[n-1],govde=Math.abs(z.c-z.o);let net=z.c-w[n-3].o;if(Math.abs(net)<govde*.5)net=z.c-z.o;
-    const yon=net>0?"LO":net<0?"SH":"";
-    return{puan:(konum+sekil+hareket)/3,konum,sekil,hareket,sapma,dizilim:u/n,yonUyum:yon===F.yon};
+    const yonu=k=>Math.sign(k.c-k.o),son2=[1,2].every(j=>{const y=yonu(w[n-j]);return y!==0&&y===yonu(F.mumlar[n-j]);});
+    return{puan:(konum+sekil+hareket)/3,konum,sekil,hareket,sapma,dizilim:u/n,yonUyum:son2};
   }
   /* mumlar: eskiden yeniye kapanmış mumlar [{t,o,h,l,c}] ; formasyonlar: kütüphane ; esikler: {ad: eşik} */
   function eslestir(mumlar,formasyonlar,esikler){
@@ -6853,7 +6852,7 @@ function kirpSor(img){
       if(!veriTamam(w))return{...r,durum:"veri"};
       const o=olc(w,F);if(!o)return{...r,durum:"veri"};
       const e=esikler[F.ad];
-      const durum=!(e>0)?"esik yok":o.puan<e?"benzemiyor":!o.yonUyum?"yon ters":"uydu";
+      const durum=!(e>0)?"esik yok":o.puan<e?"benzemiyor":!o.yonUyum?"son 2 mum ters":"uydu";
       /* bas/son: grafikte işaretlenecek bölüm (Adım 3) */
       return{...r,...o,esik:e,durum,gecti:durum==="uydu",bas:N-n,son:N-1,t0:w[0].t,t1:w[n-1].t};
     });
@@ -7168,7 +7167,8 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   function coinOku(sym,fut,siki,sonT,ar,src){const p=okuKuyruk.then(async()=>{const e=ARALIK;if(ar)ARALIK=ar;
       try{return await coinOkuIc(sym,fut,siki,sonT,src);}finally{ARALIK=e;}});okuKuyruk=p.catch(()=>{});return p;}
   /* s227: aynı 80 kapanmış mum, resim yerine sayı motoru. Sıkı = aynı motor, formasyonun SIKI eşiği (rastgele uyma 10.000'de 1; Eşleşme'de 5).
-     Görseldeki "son 2 mum + kapanışla kırılım" şartı burada yok: 20 formasyonun 6'sının kendi çizimi bile kırılım şartını geçmiyor. */
+     s228 (kullanıcı): Eşleşme ve Sıkı'da son 2 TAM mum formasyonun son 2 mumuyla aynı yönde olmalı (LO 🟢🟢, SH 🔴🔴; motorun içinde).
+     Görseldeki "kapanışla kırılım" şartı burada yok: 20 formasyonun 6'sının kendi çizimi bile kırılım şartını geçmiyor. */
   function sayiOku(coin,sym,fut,siki,m,acikM){
     const son=m[m.length-1],canliF=acikM&&isFinite(acikM.c)?acikM.c:null;if(!son)return{coin,sym,src:"sayi",ok:false,hata:"mum yok",mum:0,n:0};
     const S=SAYI_MOTOR.eslestir(m,SAYI_KUT.f,siki?SAYI_KUT.sikiEsik:SAYI_KUT.esik),t=S.uyan[0];
@@ -7528,7 +7528,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
             :'<button data-tara="'+k+'" style="background:#7c3aed;font-size:18px"'+(ktTaranan>=0?' disabled':'')+'>🔭 '+(fut?(k===FUT0?'Yükselenleri tara':'Düşenleri tara'):(k+1)+(kul?'. tabloyu tara':'. kademeyi tara'))+'</button>')
           +(tar?'<button data-dur="1" style="background:#b91c1c;font-size:16px">⏹ Durdur</button>':'')
           /* 11Ara-s154 (kullanıcı: "bu yazıyı kaldırsak ya da saklasak"): sıkı mod kuralları kapalı ⓘ içinde (kural değişmedi) */
-          +'<details style="margin-top:4px"><summary class="small" style="color:#6b7280;cursor:pointer">ⓘ tarama kuralları</summary><div class="small" style="color:#9ca3af">1. eşleşme (bu tarama) NORMAL mod: kanal payı %20 • kanal içi en az %80 • son bölüm %85 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'. 🔢 Sayı kaynağında bunların yerine her formasyonun kendi benzerlik eşiği kullanılır. SIKI mod Devam\'a geçişte (her yeni mumda yeniden tarama): kanal payı %15 • kanal içi %90 • dizilim %77 • son 2 mum yönü formasyonla aynı • son mum kırılımı kapanışla.</div></details>'
+          +'<details style="margin-top:4px"><summary class="small" style="color:#6b7280;cursor:pointer">ⓘ tarama kuralları</summary><div class="small" style="color:#9ca3af">1. eşleşme (bu tarama) NORMAL mod: kanal payı %20 • kanal içi en az %80 • son bölüm %85 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'. 🔢 Sayı kaynağında bunların yerine her formasyonun kendi benzerlik eşiği + son 2 tam mumun formasyonla aynı yönde olması (LO 🟢🟢, SH 🔴🔴) aranır; kırılım şartı yoktur. SIKI mod Devam\'a geçişte (her yeni mumda yeniden tarama): kanal payı %15 • kanal içi %90 • dizilim %77 • son 2 mum yönü formasyonla aynı • son mum kırılımı kapanışla.</div></details>'
           +'<div style="margin-top:6px;font-weight:800">'+d.durum+'</div>'
           +'<div>'+ktSonucHtml(k)+'</div></div>';
       }
