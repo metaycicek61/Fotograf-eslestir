@@ -1450,3 +1450,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Neden: Sıkı Adım 2 okuması (sonT verilen pencere) s202'den beri coinin SON 81 mumunu (60 sn önbellek) alıp sonT sonrasını atıyordu. Kontrol gecikince (sayfa kapalı kaldı, çok aday sırada) pencerede 80 − (geçen mum) kadar mum kalıyordu (ör. 35 mum geç → 45 mum). Görsel daralıyor, uzun formasyonlar değerlendirilemiyordu. Canlı tarama ETKİLENMEMİŞTİ (hep 80).
 - Düzeltme: sonT öncesinde 80 tam mum yoksa o pencere Binance'ten endTime ile ayrıca çekilir (mumlarSon, 60 sn önbellek). Canlı tarama, eşikler, kurallar aynı.
 - Test: pencere 0/1/2/35 mum önce → hepsi 80 mum, görsel 1080 px; canlı taramada ek istek yok. Not: sıkı adımı başına en çok 3 ek Binance isteği.
+
+## 19Ara-s225 — s223 kaydırması KAPATILDI + yanlış kayıtlar temizlendi
+- Kullanıcı (telefon, 5 dk): "Site çıldırdı, hepsini uygun bulmuş" — 140 coinin 116'sında eşleşme, Eşleşme/Sıkı 142.
+- Neden (benim hatam, s223): kaydırmalı aramada yalnız %20 kanal testinin skoru (k20.skor) eşiğe bakılıyordu; normal eşleşmedeki şekil puanı (finalScore) hiç yoktu. 4 mum × 38 formasyon → neredeyse her coin "uydu". Testte de 12'de 8 çıkmıştı; uyarı işaretiydi, fark etmedim.
+- Yapılan: KAYDIR_MUM=0 (kod duruyor, şekil puanıyla yeniden yapılmadan açılmayacak). Açılışta bir kez: kay>0 olan takip kayıtları silinir; aynı kayıtların Elenenler, iz (📉) kayıtları silinir; kütüphanedeki tespit / sonuç / puan olayları geri alınır (iptal listesine yazılmaz). 15 dk ve kay'sız kayıtlar dokunulmaz.
+- Test: kay kaydı → takip/cop/iz'den silindi, tespit 150→149, sonuç 5/5→4/4; kay'sız kayıt aynen kaldı; ikinci açılışta tekrar geri alma yok.

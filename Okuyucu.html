@@ -1447,6 +1447,14 @@ function izYaz(kayitlar){return new Promise(async res=>{if(!IZ.db)await izAc();i
 /* s202: her yeni izde tüm kütüphaneyi yeniden çizmek yavaş tablette ağırdı → en çok 8 sn'de bir, toplu çizim */
 let izCizZ=null;window.__izEkle=k=>{izYaz([k]).then(n=>{if(n&&!izCizZ)izCizZ=setTimeout(()=>{izCizZ=null;try{renderReferences();}catch(_){}},8000);});};
 window.__izListe=()=>IZ.liste;
+window.__izSil=on=>new Promise(async res=>{if(!IZ.db)await izAc();if(!IZ.db)return res(0); /* s225: verilen kimlik önekleriyle başlayan izleri sil */
+  try{const sil=IZ.liste.filter(k=>on.some(o=>String(k.id).startsWith(o)));if(!sil.length)return res(0);const tx=IZ.db.transaction("iz","readwrite"),st=tx.objectStore("iz");
+    sil.forEach(k=>st.delete(k.id));IZ.liste=IZ.liste.filter(k=>!sil.includes(k));tx.oncomplete=()=>res(sil.length);tx.onerror=()=>res(0);}catch(_){res(0);}});
+/* s225: s223 kaydırmasının yanlış kayıtlarının puan/tespit/sonuç olaylarını geri al (iptal listesine yazmaz) */
+window.__olaySilKimlik=kim=>{if(!(references&&references.length))return null;let n=0;for(const r of references){if(!r.olaylar)continue;const sil=r.olaylar.filter(o=>kim.some(k=>String(o.id).endsWith("|"+k)&&/^[TSPK]\|/.test(o.id)));
+  if(!sil.length)continue;sil.forEach(o=>{olayUygula(r,o,-1);n++;});const ids=new Set(sil.map(o=>o.id));r.olaylar=r.olaylar.filter(o=>!ids.has(o.id));
+  if(r.elleLog)r.elleLog=r.elleLog.filter(l=>![...ids].some(i=>String(l).endsWith("|"+i)));}
+  if(n){try{saveReferences();}catch(_){}try{renderReferences();}catch(_){}}return n;};
 izYukle();
 /* s196: 📉 izlerin çizimi — x: kırılımdan (giriş) sonraki tam mumlar, y: girişe göre % (yukarı = formasyon yönünde). 🟢 hedef, 🔴 bozulan /
    kanal dışı / ters, ⚪ sıkı elenen. ● = olay (hedef / bozulma / eleme) noktası; ondan sonrası kesik çizgi (elendikten sonraki 8 mum). */
@@ -5569,7 +5577,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="19Ara-s224";
+const HZ_SURUM="19Ara-s225";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7027,7 +7035,7 @@ function kirpSor(img){
   function yonu(ad){const m=/^\s*(LO|SH)(?![A-Za-z])/i.exec(ad||""); /* 8Ara-s61: "LO_..." adları da tanınır */return m?m[1].toUpperCase():"";}
   /* 8Ara-s71 (kullanıcı): Veri taramasında en düşük eşleşme oranı %75 — altı gösterilmez (kamera etkilenmez) */
   const VERI_MIN_ORAN=.75;
-  const KAYDIR_MUM=4; /* s223: 5 dk'da en fazla 4 mum geriye */
+  const KAYDIR_MUM=0; /* s223: 5 dk'da en fazla 4 mum geriye — 19Ara-s225: KAPATILDI (kaydırmada şekil puanı yoktu, yalnız kanal testi → 140 coinin 116'sı "uydu"). Kod duruyor; şekil puanıyla yeniden yapılana kadar 0. */
   /* 8Ara-s61: tek coin okuma (Seçilenleri Tara ve Kütüphane Tarayıcı ortak kullanır; okuyucuya aynı yoldan gider) */
   /* 12Ara-s161 (kullanıcı: "ilk formasyon bulma yolumuz aynı kalmalıydı; tarama formasyonları bulsun, ELEME Devam'da sıkı modda"):
      coinOku(sym,fut,siki). 1. EŞLEŞME (kademe/Futures/tablo/ek tarama/AI) = NORMAL mod: kanal payı %20, kanal içi %80, oran ≥%75;
@@ -7612,6 +7620,16 @@ function kirpSor(img){
   let takip=[];try{takip=JSON.parse(localStorage.getItem(TAKIP_KEY)||"[]");if(!Array.isArray(takip))takip=[];}catch(e){takip=[];}
   /* 8Ara-s92: kütüphanede adı düzeltilen kayıt takipte de yeni adıyla görünsün */
   takip.forEach(k=>{if(k.ad==="LO · QM 11-04 02:42")k.ad="SH · QM 11-04 02:42";});
+  /* 19Ara-s225 (kullanıcı: "site çıldırdı, hepsini uygun bulmuş"): s223 kaydırmasıyla (kay>0) gelen kayıtlar yanlıştı → takipten,
+     Elenenler'den ve izlerden silinir; tespit/puan/sonuç sayaçları geri alınır. Bir kez çalışır (kay kaydı kalmayınca). */
+  {const kayL=takip.filter(x=>x&&x.kay>0);
+   if(kayL.length){const kim=[],on=[];kayL.forEach(x=>{[x.t0,x.ilkT0].forEach(t=>{if(t!=null){kim.push(x.sym+"|"+x.ar+"|"+t);on.push(x.sym+"|"+(x.ar||"")+"|"+t+"|");}});});
+     takip=takip.filter(x=>!(x&&x.kay>0));try{localStorage.setItem(TAKIP_KEY,JSON.stringify(takip));}catch(_){}
+     try{localStorage.setItem("s225Temiz",JSON.stringify({kim,on,n:kayL.length,z:Date.now()}));}catch(_){}}}
+  {let g=null;try{g=JSON.parse(localStorage.getItem("s225Temiz")||"null");}catch(_){}
+   if(g&&!g.bitti){let dene=0;const calis=async()=>{const a=typeof window.__olaySilKimlik==="function"?window.__olaySilKimlik(g.kim):null;if(a==null){if(dene++<60)setTimeout(calis,1000);return;}
+       const b=await window.__izSil(g.on);g.bitti=true;g.geri=a;g.iz=b;try{localStorage.setItem("s225Temiz",JSON.stringify(g));}catch(_){}
+       console.log("s225 temizlik:",g.n,"kayıt,",a,"olay geri alındı,",b,"iz silindi");};setTimeout(calis,1500);}}
   const takipKaydet=()=>{
     takip.forEach(x=>{if(BITEN.has(x.durum)&&!x.bitisT)x.bitisT=x.kontrol||Date.now();}); /* s158: bitiş anı (süre hesabı) */
     /* 12Ara-s167: AI non-stop çok aday üretince 'son 200' kuralı Devam'daki eski kayıtları silebiliyordu. Artık: Eşleşme + Devam HEPSİ
@@ -7729,6 +7747,9 @@ function kirpSor(img){
      süre dolan her aday küçük bir kayıt olarak (coin, aralık, eşleşme zamanı, formasyon, yön, fiyat, sebep) 'copKayit'e yazılır; en çok 1000
      (en eskiler düşer). Mum saklanmaz (Binance'ten zamanla yeniden çekilebilir). Sonuç bölümünün altında açılır özet. Kurallar değişmedi. */
   const COP_MAX=400; /* s193: 1000 → 400 (kayıt alanı) */let copKayit=[];try{copKayit=JSON.parse(localStorage.getItem("copKayit")||"[]");if(!Array.isArray(copKayit))copKayit=[];}catch(_){copKayit=[];}
+  try{const g=JSON.parse(localStorage.getItem("s225Temiz")||"null");if(g&&!g.cop){const K=new Set(g.kim);const once=copKayit.length; /* s225 */
+    copKayit=copKayit.filter(c=>!K.has(c.s+"|"+c.ar+"|"+c.t0));if(copKayit.length!==once)localStorage.setItem("copKayit",JSON.stringify(copKayit));
+    g.cop=once-copKayit.length+"";localStorage.setItem("s225Temiz",JSON.stringify(g));}}catch(_){}
   let copAcik=false;
   /* s194: 📉 izleme kaydı — mumlar: girişten (eşleşme/teyit) sonra olay mumuna kadar TAM mumlar. Fiyatlar girişe göre %, formasyon yönüne
      göre işaretli (+ = formasyon yönünde). bi = olay mumunun sırası (0 = kırılımdan sonraki 1. mum). */
