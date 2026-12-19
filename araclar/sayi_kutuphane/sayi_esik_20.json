@@ -1,0 +1,28 @@
+{
+ "surum": 1,
+ "tur": "sayiEsik",
+ "rastgeleOran": 0.0005,
+ "ornek": 200000,
+ "esik": {
+  "LO · QM 12-07 04:05": 0.816,
+  "SH · QM 12-07 04:08": 0.817,
+  "LO · Ters OBO": 0.725,
+  "SH · OBO": 0.719,
+  "LO · Boğa flaması": 0.792,
+  "SH · Ayı flaması": 0.794,
+  "LO · Düşen takoz": 0.747,
+  "SH · Ayı dikdörtgeni": 0.714,
+  "LO · QM 12-07 04:07": 0.717,
+  "SH · İkili tepe (M)": 0.769,
+  "LO · QM 12-07 03:41": 0.794,
+  "SH · QM 12-07 04:11": 0.708,
+  "LO · İkili dip (W)": 0.771,
+  "SH · Yükselen takoz": 0.787,
+  "SH · Alçalan üçgen": 0.702,
+  "SH · Simetrik üçgen": 0.666,
+  "SH · Ters kahve fincanı": 0.726,
+  "LO · Kahve fincanı": 0.729,
+  "LO · Yükselen üçgen": 0.699,
+  "SH · QM 12-07 04:10": 0.779
+ }
+}
