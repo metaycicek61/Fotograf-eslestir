@@ -1498,3 +1498,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Ölçüm (rastgele, aynı veri): Eşleşme %0,97 → %0,50; Sıkı eşiği tek pencere %0,19 → %0,10. (Kullanıcının ikinci kontrolcüsü: %1,24 → %0,69; aynı yön, veri üreteci farklı.) 140 coinde ~0,7 rastgele eşleşme.
 - Bedeli (yapay bozulmuş formasyon yakalama, s227 → s228): hafif %98 → %92; orta %93 → %76; sert %69 → %47; zaman kayması + hafif %80 → %74; + orta %67 → %53. Formasyon 1 mum önce bittiyse %76 → %38 → tur süresi daha da önemli.
 - Test: test.js (2b eklendi) ve zincir_test.py sayi geçti (40 formasyonlu coinden 37'si bulundu; kütüphane/iz/Elenenler değişmedi); 🖼 yolu s227 ile birebir aynı. Gerçek Binance verisiyle test YAPILMADI.
+
+## 19Ara-s229 — 🔢 Sayı kütüphanesi bölümü (yalnız görüntüleme)
+- 📚 Kütüphane'nin altında ayrı kart: "🔢 Sayı kütüphanesi" (kapalı gelir). 20 formasyon: önce LO (9), sonra SH (11); ad, yön (▲/▼), mum sayısı, numaralı mumlar (numaralar iki sıra). Çizime dokun = büyür.
+- Çizim doğrudan motorun karşılaştırdığı sayılardan (SAYI_KUT) → ekranda görülen = taramada kullanılan. Açılınca çizilir, kapanınca silinir.
+- Silme/düzenleme/ekleme yok; hiçbir kayda yazmaz. Mevcut koddan yalnız sürüm satırı değişti, gerisi ekleme.
+- Test: test/bolum_test.py (20 kart, ad/yön/mum sayısı/mum renkleri sayılarla aynı, depolama değişmedi, yatay taşma yok); 🔢 zincir testi yeniden geçti.

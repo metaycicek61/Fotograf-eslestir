@@ -615,6 +615,12 @@ document.getElementById("sonucBaslik").onclick=function(){
   </div>
 </div>
 
+<!-- 19Ara-s229 (kullanıcı): 🔢 Sayı kütüphanesi — yalnız GÖRÜNTÜLEME. 20 formasyon motorun kullandığı sayılardan (SAYI_KUT) çizilir. -->
+<div class="card" id="sayiKutCard">
+  <button id="sayiKutBaslik" style="margin-top:0;background:#155e75;font-size:20px">🔢 Sayı kütüphanesi <span id="sayiKutOk">▾</span></button>
+  <div id="sayiKutIcerik" style="display:none"></div>
+</div>
+
 <div class="info">
   İçi boş kutular algılama sensörüdür.
   Kırmızı veya yeşil kutu görünen mum okuyucu tarafından algılanmıştır.
@@ -5582,7 +5588,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="19Ara-s228";
+const HZ_SURUM="19Ara-s229";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6888,6 +6894,39 @@ window.SAYI_KUT={f:[
 ].map(([ad,yon,e,s,m])=>({ad,yon,e,s,mumlar:m.map(([o,h,l,c])=>({o,h,l,c}))}))};
 SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.s]));
 /* SAYI_SON */
+</script>
+
+<script>
+/* 19Ara-s229 (kullanıcı): 🔢 Sayı kütüphanesi bölümü — yalnız görüntüleme; hiçbir kayda yazmaz, eşleştirmeye dokunmaz.
+   Çizim doğrudan SAYI_KUT'tan (motorun karşılaştırdığı sayılar). Açılınca çizilir, kapanınca silinir (bellek). */
+(function(){
+  const $=id=>document.getElementById(id),Y="#089c58",K="#e02b3b";
+  function ciz(F){
+    const n=F.mumlar.length,W=1080,H=600,ust=20,alt=78,sol=16,ad=(W-2*sol)/n,bw=ad*.62,c=document.createElement("canvas");c.width=W;c.height=H;
+    const x=c.getContext("2d"),y=v=>ust+(100-v)/100*(H-ust-alt);x.fillStyle="#fff";x.fillRect(0,0,W,H);
+    x.textAlign="center";x.textBaseline="top";x.font="bold 27px -apple-system,sans-serif";
+    F.mumlar.forEach((k,i)=>{const cx=sol+ad*(i+.5),a=k.c>=k.o;x.fillStyle=x.strokeStyle=a?Y:K;x.lineWidth=3;
+      x.beginPath();x.moveTo(cx,y(Math.max(k.h,k.o,k.c)));x.lineTo(cx,y(Math.min(k.l,k.o,k.c)));x.stroke();
+      const t=y(Math.max(k.o,k.c)),b=y(Math.min(k.o,k.c));x.fillRect(cx-bw/2,t,bw,Math.max(3,b-t));
+      /* numaralar iki sıra: tekler üstte, çiftler altta (üst üste binmesin) */
+      x.fillStyle="#374151";x.fillText(i+1,cx,H-alt+12+(i%2)*31);});
+    return c;}
+  $("sayiKutBaslik").onclick=()=>{
+    const ic=$("sayiKutIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("sayiKutOk").textContent=ac?"▴":"▾";ic.innerHTML="";if(!ac)return;
+    const not=document.createElement("div");not.className="small";not.style.marginTop="8px";
+    not.textContent=SAYI_KUT.f.length+" formasyon • 🔢 Sayı taraması bu mumlarla karşılaştırır. Yalnız görüntüleme. Çizime dokun = büyüt.";ic.appendChild(not);
+    for(const yon of ["LO","SH"]){const L=SAYI_KUT.f.filter(F=>F.yon===yon),lo=yon==="LO";if(!L.length)continue;
+      const b=document.createElement("div");b.style.cssText="margin:12px 0 4px;font-size:17px;font-weight:800;color:"+(lo?"#4ade80":"#f87171");
+      b.textContent=(lo?"▲ LO (yukarı)":"▼ SH (aşağı)")+" • "+L.length+" formasyon";ic.appendChild(b);
+      for(const F of L){const k=document.createElement("div"),u=document.createElement("div"),s=document.createElement("div"),a=document.createElement("span"),m=document.createElement("span"),cv=ciz(F);
+        k.dataset.sayikut=F.ad;k.style.cssText="margin-top:8px;padding:8px;border-radius:10px;background:#111827;border-left:5px solid "+(lo?"#16a34a":"#dc2626");
+        u.style.cssText="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px";
+        a.style.cssText="font-size:16px;font-weight:800;color:"+(lo?"#4ade80":"#f87171");a.textContent=F.ad+" "+(lo?"▲":"▼");
+        m.style.cssText="font-size:14px;font-weight:700;color:#e5e7eb;white-space:nowrap";m.textContent=F.mumlar.length+" mum";u.append(a,m);
+        cv.style.cssText="width:100%;display:block;border-radius:8px;cursor:zoom-in";cv.onclick=()=>{if(window.openZoomEl)window.openZoomEl(cv,"🔢 "+F.ad+" • "+F.mumlar.length+" mum");};
+        s.appendChild(cv);k.append(u,s);ic.appendChild(k);}}
+  };
+})();
 </script>
 
 <script>
