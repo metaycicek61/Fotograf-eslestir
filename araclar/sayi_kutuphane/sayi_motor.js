@@ -1,5 +1,5 @@
 /* 🔢 SAYI MOTORU (Adım 2) — resim yerine Binance mum sayılarıyla eşleştirme.
-   SİTEYE BAĞLI DEĞİLDİR: Okuyucu.html bu dosyayı yüklemez; Adım 3'te eklenecek.
+   s227'den beri Okuyucu.html'in İÇİNE gömülüdür (node gom.js yazar). Değişiklik BURADA yapılır, sonra gom.js çalıştırılır.
    Kurallar:
    - Yalnız SAĞ UÇ: son mumda biten, formasyonun mum sayısı (n) kadar mum alınır. Kaydırma yok.
    - Pencere kütüphane gibi 0–100'e ölçeklenir (0 = en düşük fitil, 100 = en yüksek fitil).

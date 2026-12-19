@@ -1058,9 +1058,9 @@ const BITIS_TUR=[ /* [ad deseni, yön (LO/SH/""), tip, en düşük oran, kural, 
 /* QM adıyla kaydedilmiş Claude şemaları (9 Ara kimlik tespiti) → klasik türleri */
 const BITIS_TAKMA={"LO · QM 12-07 03:41":"LO kahve fincanı","LO · QM 12-07 04:06":"LO kahve fincanı",
   "LO · QM 12-07 04:07":"LO ters obo","LO · QM 12-07 04:08":"LO ters obo","SH · QM 12-07 04:11":"SH obo"};
-window.__formasyonBitis=ad=>{
-  const r=references.find(x=>x.name===ad);if(!r)return null;
-  const lo=/^\s*LO\b/i.test(ad),h=r.hazir,dv=h&&h.devam,t=h&&h.tahmin;
+window.__formasyonBitis=(ad,sayi)=>{ /* s227: 🔢 eşleşmede formasyon bu cihazın kütüphanesinde olmasa da hedef kuralı çalışır */
+  const r=references.find(x=>x.name===ad);if(!r&&!sayi)return null;
+  const lo=/^\s*LO\b/i.test(ad),h=r&&r.hazir,dv=h&&h.devam,t=h&&h.tahmin;
   if(dv&&dv.length>=3&&t){
     const ac=c=>c.direction>0?c.bodyBottom:c.bodyTop,c0=ac(dv[0]);
     const ex=dv.map(c=>lo?c0-c.top:c.bottom-c0),mx=Math.max(...ex),uc=ex.indexOf(mx)+1,yak=ex.findIndex(e=>e>=.8*mx)+1;
@@ -1170,7 +1170,7 @@ window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r
     if(eksik.length)dosyalar.push({ad:"EKSIK.txt",veri:new TextEncoder().encode("Alınamayan dosyalar:\n"+eksik.join("\n")+"\n")});
     return{blob:zipYap(dosyalar),n:dosyalar.length-(eksik.length?1:0),eksik:eksik.length};}
   window.__siteZip=siteZip; /* test için */
-  const YEDEK_DISI=new Set([STORAGE_KEY,"takipKayit","copKayit","otoIlerleme","kutIDB"]),YUKLEME_DISI=new Set(["otoMod"]);
+  const YEDEK_DISI=new Set([STORAGE_KEY,"takipKayit","copKayit","otoIlerleme","kutIDB"]),YUKLEME_DISI=new Set(["otoMod","eslKaynak"]) /* s227: eşleştirme kaynağı her cihazın kendi seçimi */;
   $y("yedekAl").onclick=async()=>{
     await KUT.P; /* s200: görseller yüklenmeden yedek alınmaz */
     /* s208: takip + Elenenler + ayarlar da yedekte (tam veri yedeği) */
@@ -5582,7 +5582,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="19Ara-s226";
+const HZ_SURUM="19Ara-s227";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -6787,6 +6787,111 @@ function kirpSor(img){
 </script>
 
 <script>
+/* SAYI_BAS — gom.js yazar, elle değiştirme */
+/* 🔢 SAYI MOTORU (Adım 2) — resim yerine Binance mum sayılarıyla eşleştirme.
+   s227'den beri Okuyucu.html'in İÇİNE gömülüdür (node gom.js yazar). Değişiklik BURADA yapılır, sonra gom.js çalıştırılır.
+   Kurallar:
+   - Yalnız SAĞ UÇ: son mumda biten, formasyonun mum sayısı (n) kadar mum alınır. Kaydırma yok.
+   - Pencere kütüphane gibi 0–100'e ölçeklenir (0 = en düşük fitil, 100 = en yüksek fitil).
+   - Benzerlik puanı = üç ölçünün ortalaması:
+       konum   : gövde ortaları arasındaki ortalama fark (0 fark = 1, 25 puan fark = 0)
+       sekil   : gövde ortalarının ilişkisi (korelasyon)
+       hareket : 3 mumluk iniş/çıkışların ilişkisi (korelasyon)
+   - EŞİK HER FORMASYONUN KENDİSİNE AİTTİR (sayi_esik_20.json). Tek ortak eşik yanlıştır: düz giden takoz/flama
+     rastgele grafiğe, zikzaklı QM'den çok daha kolay benzer (s223 hatasının sayı karşılığı).
+   - Son 3 mumun net yönü formasyonun yönüyle aynı olmalı (sitedeki "hedef yönü" kuralı).
+   - Veri eksik/bozuksa tahmin yapılmaz: durum "veri". Eşiği olmayan formasyon eşleşmez: durum "esik yok". */
+(function(kok){
+  "use strict";
+  function veriTamam(w){
+    const ad=w.length>1?w[1].t-w[0].t:0;
+    for(let i=0;i<w.length;i++){const k=w[i];
+      if(!(isFinite(k.o)&&isFinite(k.h)&&isFinite(k.l)&&isFinite(k.c)&&k.l>0)||k.h<Math.max(k.o,k.c)||k.l>Math.min(k.o,k.c))return false;
+      if(i&&k.t!=null&&k.t-w[i-1].t!==ad)return false;} /* eksik mum = zaman atlaması */
+    return true;
+  }
+  function olcekle(w){
+    let lo=Infinity,hi=-Infinity;
+    for(const k of w){if(k.l<lo)lo=k.l;if(k.h>hi)hi=k.h;}
+    if(!(hi>lo))return null;
+    const s=100/(hi-lo);
+    return w.map(k=>({o:(k.o-lo)*s,h:(k.h-lo)*s,l:(k.l-lo)*s,c:(k.c-lo)*s}));
+  }
+  function iliski(a,b){
+    const n=a.length;let x=0,y=0,p=0,q=0,r=0;
+    for(let i=0;i<n;i++){x+=a[i];y+=b[i];}x/=n;y/=n;
+    for(let i=0;i<n;i++){const u=a[i]-x,v=b[i]-y;p+=u*v;q+=u*u;r+=v*v;}
+    return q>0&&r>0?p/Math.sqrt(q*r):0;
+  }
+  const orta=w=>w.map(k=>(k.o+k.c)/2);
+  const fark3=a=>{const d=[];for(let i=3;i<a.length;i++)d.push(a[i]-a[i-3]);return d;};
+  const sinir=v=>Math.max(0,Math.min(1,v));
+  const onbellek=new WeakMap();
+  function hazirla(F){
+    let H=onbellek.get(F);
+    if(!H){const b=orta(olcekle(F.mumlar));H={b,db:fark3(b)};onbellek.set(F,H);}
+    return H;
+  }
+  /* yalnız ölçüm: w = tam n mum */
+  function olc(w,F){
+    const g=olcekle(w);if(!g)return null;
+    const H=hazirla(F),a=orta(g),n=a.length;
+    let s=0,u=0;for(let i=0;i<n;i++){const d=Math.abs(a[i]-H.b[i]);s+=d;if(d<=15)u++;}
+    const sapma=s/n,konum=sinir(1-sapma/25),sekil=sinir(iliski(a,H.b)),hareket=sinir(iliski(fark3(a),H.db));
+    /* sitedeki sonYon ile aynı: son 3 mumun yolu son gövdenin yarısından kısaysa yönü son mum belirler */
+    const z=w[n-1],govde=Math.abs(z.c-z.o);let net=z.c-w[n-3].o;if(Math.abs(net)<govde*.5)net=z.c-z.o;
+    const yon=net>0?"LO":net<0?"SH":"";
+    return{puan:(konum+sekil+hareket)/3,konum,sekil,hareket,sapma,dizilim:u/n,yonUyum:yon===F.yon};
+  }
+  /* mumlar: eskiden yeniye kapanmış mumlar [{t,o,h,l,c}] ; formasyonlar: kütüphane ; esikler: {ad: eşik} */
+  function eslestir(mumlar,formasyonlar,esikler){
+    const N=mumlar.length;
+    const hepsi=formasyonlar.map(F=>{
+      const n=F.mumlar.length,r={ad:F.ad,yon:F.yon,n,gecti:false,puan:0};
+      if(N<n)return{...r,durum:"az mum"};
+      const w=mumlar.slice(N-n);
+      if(!veriTamam(w))return{...r,durum:"veri"};
+      const o=olc(w,F);if(!o)return{...r,durum:"veri"};
+      const e=esikler[F.ad];
+      const durum=!(e>0)?"esik yok":o.puan<e?"benzemiyor":!o.yonUyum?"yon ters":"uydu";
+      /* bas/son: grafikte işaretlenecek bölüm (Adım 3) */
+      return{...r,...o,esik:e,durum,gecti:durum==="uydu",bas:N-n,son:N-1,t0:w[0].t,t1:w[n-1].t};
+    });
+    /* sıra: eşiğini en çok aşan üstte (eşikler farklı olduğu için ham puanla sıralanmaz) */
+    const pay=r=>(r.puan-r.esik)/(1-r.esik);
+    const uyan=hepsi.filter(r=>r.gecti).sort((a,b)=>pay(b)-pay(a));
+    return{uyan,hepsi};
+  }
+  const api={eslestir,olc,olcekle,veriTamam};
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;else kok.SAYI_MOTOR=api;
+})(typeof window!=="undefined"?window:globalThis);
+window.SAYI_KUT={f:[
+["LO · QM 12-07 04:05","LO",0.817,0.864,[[11.21,16.38,0,5.17],[5.17,19.83,0,15.09],[15.09,19.83,5.17,9.91],[9.91,28.02,4.74,23.28],[23.28,37.07,19.4,32.76],[32.76,37.07,21.55,26.29],[26.29,42.67,21.12,38.36],[38.79,51.29,34.05,46.55],[46.55,51.29,35.34,40.09],[40.09,55.6,35.34,51.29],[51.29,55.6,38.79,43.1],[42.67,47.41,30.17,35.34],[35.34,55.17,29.74,49.57],[50,73.71,44.4,67.24],[67.67,90.95,61.64,84.91],[85.34,100,80.6,95.26],[95.26,100,82.33,86.21],[85.78,90.52,68.97,73.71],[73.28,78.02,56.47,60.78],[60.34,65.52,42.24,46.98],[46.98,62.93,42.24,57.76],[58.62,73.28,53.88,68.53]]],
+["SH · QM 12-07 04:08","SH",0.816,0.855,[[95.69,100,85.78,89.66],[89.22,93.97,76.29,79.74],[79.74,89.22,75.86,84.91],[84.91,89.66,68.1,72.41],[71.98,76.29,59.05,63.36],[63.36,74.14,59.05,69.83],[69.83,74.14,53.45,58.19],[57.76,62.07,46.12,50.43],[50.43,61.21,46.55,56.47],[56.47,61.21,41.81,46.12],[46.12,57.76,41.38,53.45],[53.88,65.52,49.57,61.21],[61.21,65.95,42.67,47.41],[46.55,52.59,25.43,30.6],[30.17,36.21,9.05,14.22],[13.79,18.1,0,4.74],[4.74,17.67,0,12.93],[13.36,29.74,9.48,25.43],[25.86,41.38,21.12,37.07],[37.93,54.74,32.76,49.57],[49.57,54.31,35.34,39.66],[39.22,43.53,25.86,30.17]]],
+["LO · Ters OBO","LO",0.723,0.776,[[98.79,100,94.33,95.14],[95.14,96.36,88.26,88.66],[88.66,91.5,82.19,83.4],[83.4,87.04,82.59,86.23],[86.23,89.47,84.62,88.26],[88.26,88.66,74.49,74.49],[74.49,78.95,53.44,61.54],[61.54,61.94,48.18,48.58],[48.58,51.01,31.58,34.82],[34.82,43.32,33.2,40.08],[40.08,48.99,38.46,46.15],[46.15,58.3,43.72,54.66],[55.06,61.94,52.63,60.32],[60.32,65.18,41.7,48.99],[48.58,54.25,31.58,38.46],[38.46,43.32,23.89,29.55],[29.55,35.63,15.38,17.41],[17.41,23.89,0,6.88],[6.88,25.1,2.02,18.22],[18.22,32.39,16.19,27.53],[27.94,44.94,23.08,38.87],[38.87,50.2,37.65,47.77],[47.77,65.99,40.08,59.11],[59.11,59.51,51.42,51.82],[51.82,54.25,43.72,44.53],[44.53,44.94,35.63,36.03],[36.03,43.32,34.82,40.49],[40.89,46.96,40.08,45.34],[44.94,46.56,41.3,42.51],[42.51,44.94,35.63,38.46],[38.46,55.06,29.96,50.2],[50.61,63.16,48.99,60.32],[60.32,78.95,59.11,73.28]]],
+["SH · OBO","SH",0.714,0.768,[[4.84,5.65,0,1.61],[1.21,11.69,0.81,7.66],[7.66,22.58,6.45,13.31],[13.31,13.71,11.69,12.1],[12.1,12.9,7.66,8.47],[8.47,29.03,1.21,22.18],[21.77,41.13,13.71,36.29],[36.29,53.63,32.26,50.4],[50.4,71.77,49.19,62.5],[62.5,63.31,55.24,56.05],[56.05,58.87,47.18,50.4],[50.4,51.21,41.53,43.55],[43.55,45.97,34.68,36.69],[36.69,51.21,33.06,48.79],[48.79,58.47,43.55,57.26],[57.26,70.56,52.42,67.34],[68.55,87.5,62.1,81.45],[81.45,100,80.24,90.73],[90.73,97.18,79.44,81.05],[81.05,83.47,66.13,68.95],[68.95,73.79,56.85,60.08],[59.68,63.31,45.97,47.58],[47.58,49.19,33.47,38.31],[37.9,46.77,35.89,45.16],[45.56,55.24,43.15,53.23],[53.63,70.56,52.42,61.29],[61.29,63.71,53.63,56.05],[56.05,56.85,50,52.02],[52.02,55.65,51.21,54.44],[54.84,68.15,53.63,58.87],[58.87,62.5,43.55,47.18],[47.58,48.79,29.03,35.89],[35.89,38.71,18.95,23.79]]],
+["LO · Boğa flaması","LO",0.794,0.836,[[6.05,8.06,2.02,2.82],[2.82,12.1,0,8.87],[8.87,17.34,7.66,14.52],[14.52,19.76,12.1,18.95],[18.55,20.16,14.92,15.73],[15.73,16.13,11.69,12.1],[12.1,12.9,8.47,9.68],[9.68,13.31,8.87,12.1],[12.1,18.95,9.27,17.74],[17.74,21.77,15.73,20.97],[20.97,22.18,17.74,18.55],[18.55,18.95,16.53,17.34],[16.94,18.55,12.5,14.11],[14.11,32.66,9.27,31.05],[31.05,57.26,25.81,48.79],[48.79,71.77,46.77,64.92],[64.92,93.15,57.66,82.66],[82.66,83.06,71.37,74.6],[74.6,77.02,63.71,65.32],[65.32,75.4,64.52,72.98],[72.98,80.24,69.35,79.03],[79.03,81.05,72.98,73.79],[73.79,76.21,67.74,68.95],[68.95,72.98,66.53,72.18],[72.58,77.02,71.37,75.81],[75.4,76.21,73.39,73.79],[73.79,74.6,69.35,70.97],[70.97,79.03,68.95,78.23],[78.23,91.94,75.4,87.1],[87.1,100,85.48,95.16]]],
+["SH · Ayı flaması","SH",0.797,0.837,[[99.19,100,94.76,95.56],[95.56,97.58,91.13,91.53],[91.53,94.35,82.26,85.08],[84.68,86.29,77.02,79.44],[79.44,83.06,77.82,82.26],[82.26,86.29,81.45,85.89],[85.48,97.98,84.68,88.71],[88.71,89.11,84.68,85.48],[85.48,87.1,81.05,82.26],[82.26,84.27,75,77.02],[77.02,80.24,75.81,78.63],[79.03,81.45,78.63,81.05],[81.05,93.15,79.84,83.87],[83.87,88.71,56.45,66.13],[65.73,69.76,40.73,47.98],[47.98,53.63,30.24,31.85],[31.45,42.74,10.48,14.11],[14.11,29.44,10.48,24.19],[24.19,40.73,22.98,31.45],[31.45,34.27,21.37,23.79],[23.39,27.02,16.53,17.34],[17.34,26.61,14.11,23.39],[23.39,37.1,22.58,27.82],[27.82,28.23,22.18,23.79],[23.39,25,19.76,20.97],[20.97,26.21,20.16,24.6],[24.6,34.68,23.39,25.81],[25.81,29.44,16.13,17.34],[17.34,19.35,4.84,8.87],[8.87,12.1,0,1.21]]],
+["LO · Düşen takoz","LO",0.748,0.796,[[98.79,100,93.55,95.16],[95.16,96.37,85.48,87.5],[87.5,91.53,71.77,75.81],[75.81,76.21,69.35,69.76],[69.76,73.79,54.03,58.06],[58.06,58.47,50.4,50.81],[50.81,62.5,47.98,59.27],[59.27,64.92,58.06,63.31],[63.71,75.4,60.48,72.18],[72.18,74.6,61.29,63.71],[63.71,68.15,45.97,50.81],[50.4,52.82,41.13,43.15],[43.55,47.18,27.82,31.85],[31.85,41.94,29.44,39.52],[39.52,43.55,37.5,41.94],[42.34,52.02,39.52,49.19],[49.19,51.21,41.53,43.55],[43.55,46.77,29.44,33.06],[32.66,34.27,26.61,28.23],[28.23,31.05,16.13,19.35],[19.35,27.42,17.34,25.4],[25.4,28.63,23.79,27.02],[27.02,35.08,25,33.06],[33.06,33.06,26.61,27.02],[27.02,30.24,12.9,16.53],[16.53,16.94,9.68,10.48],[10.48,17.34,8.47,15.73],[15.73,18.15,14.11,16.53],[16.53,23.39,14.92,21.77],[21.77,23.79,12.9,14.92],[14.92,18.15,2.02,5.24],[5.24,25,0,20.16],[20.16,35.89,16.13,31.85]]],
+["SH · Ayı dikdörtgeni","SH",0.712,0.767,[[97.93,100,92.15,93.8],[93.39,93.8,72.31,72.73],[72.73,80.17,52.48,55.79],[55.37,55.79,33.88,34.3],[34.3,43.8,9.09,16.94],[16.94,28.1,13.22,26.03],[26.03,38.84,18.6,36.36],[36.36,54.96,35.12,43.8],[43.8,45.45,32.64,35.54],[35.54,37.6,28.51,30.17],[30.17,36.36,19.83,21.07],[21.07,30.58,18.18,28.51],[28.51,46.69,27.27,35.54],[35.54,37.6,28.93,30.17],[30.17,36.36,17.77,20.66],[20.25,21.49,13.22,15.29],[15.29,27.69,11.57,25.21],[25.21,34.71,24.38,33.47],[33.47,53.31,32.23,42.15],[42.15,43.39,36.78,38.02],[37.6,39.26,31.4,32.64],[32.64,36.78,30.99,35.54],[35.54,50.83,34.3,39.67],[39.67,39.67,33.47,33.88],[33.47,38.84,22.73,25.21],[24.79,29.34,15.7,16.94],[16.94,25.62,15.29,23.14],[23.14,39.26,21.9,28.1],[28.1,30.99,15.29,20.25],[20.25,25.62,8.26,11.16],[11.16,14.46,0,2.48]]],
+["LO · QM 12-07 04:07","LO",0.718,0.772,[[94.83,100,82.76,87.93],[87.5,92.24,73.71,78.88],[78.02,84.48,53.02,59.48],[59.05,64.22,48.71,53.02],[52.59,58.19,31.9,37.5],[37.5,53.88,32.76,48.71],[49.14,55.6,43.97,50.86],[51.29,67.24,46.12,62.07],[62.07,67.24,46.55,52.16],[51.29,58.19,24.14,31.03],[30.6,35.78,18.1,23.71],[23.28,28.88,0,6.03],[6.03,28.88,0,23.28],[23.71,35.78,18.1,30.6],[31.03,58.19,24.14,51.29],[52.16,67.24,46.55,62.07],[62.07,67.24,52.59,57.33],[56.9,62.07,37.5,42.67],[42.24,47.41,32.76,37.5],[37.5,60.34,31.47,54.31],[54.74,67.24,49.57,62.07],[62.93,85.78,56.9,79.74],[79.74,84.91,69.83,74.57],[74.14,79.31,57.76,62.5],[62.5,78.02,57.76,73.28],[73.71,81.9,68.53,77.59]]],
+["SH · İkili tepe (M)","SH",0.768,0.813,[[8.87,10.89,2.82,4.84],[4.84,16.94,0,12.5],[12.5,16.94,10.89,15.73],[15.73,33.47,15.32,23.39],[23.39,24.6,18.95,20.16],[20.16,20.16,15.32,15.73],[15.32,29.84,12.9,27.82],[27.82,48.39,20.16,41.53],[41.53,57.26,37.9,52.02],[52.02,67.74,51.21,66.13],[66.13,81.05,62.1,76.21],[76.21,100,75,89.52],[89.52,90.73,81.05,82.66],[82.66,84.27,67.34,72.18],[71.77,74.19,58.47,62.5],[62.1,64.92,50.81,54.44],[54.03,58.47,41.53,45.97],[45.97,54.44,41.13,53.23],[53.23,60.89,50.4,58.06],[58.06,68.55,53.23,66.13],[66.13,75,64.92,71.77],[71.77,82.26,67.74,78.63],[78.63,97.58,77.82,87.1],[87.1,87.5,77.82,78.23],[77.82,79.03,67.74,70.97],[70.97,74.6,70.16,73.79],[73.39,88.31,72.58,77.82],[77.82,79.03,64.92,66.13],[66.13,69.76,55.24,56.85],[56.85,63.31,39.11,44.76],[44.76,48.79,29.03,33.87]]],
+["LO · QM 12-07 03:41","LO",0.787,0.834,[[81.03,84.91,69.83,74.57],[74.14,78.45,63.79,68.53],[68.1,74.14,43.53,50],[49.57,54.31,43.1,46.98],[46.55,51.72,26.72,31.9],[31.47,36.21,25.43,29.74],[28.88,34.05,10.78,15.95],[15.09,20.26,11.21,15.52],[15.52,20.26,2.59,7.33],[7.33,12.93,2.59,9.05],[9.05,12.93,1.72,6.03],[5.6,10.34,0,5.17],[5.17,15.52,0,11.21],[11.21,15.52,6.47,10.78],[11.21,26.72,6.47,22.41],[22.84,28.02,18.1,23.71],[24.14,41.81,18.97,37.07],[37.93,44.4,33.62,39.66],[40.09,60.78,34.48,55.17],[55.6,64.66,51.29,59.91],[60.34,78.88,55.6,74.14],[74.14,78.45,60.78,65.52],[65.09,69.83,54.31,58.62],[58.62,65.95,53.88,61.21],[61.21,65.95,48.28,53.02],[53.02,61.21,48.28,57.33],[57.76,74.14,53.02,69.83],[70.26,87.5,64.66,83.19],[83.62,100,79.31,95.26]]],
+["SH · QM 12-07 04:11","SH",0.707,0.764,[[13.36,18.97,0.43,6.03],[6.03,28.88,0,22.84],[23.28,34.91,18.1,29.74],[30.17,57.33,22.41,50],[50.43,65.95,45.69,60.34],[60.34,65.95,49.57,55.17],[54.74,60.34,34.05,39.22],[38.79,43.97,27.59,33.19],[33.19,58.19,26.72,51.72],[52.16,65.95,46.98,60.34],[61.21,90.95,53.45,82.76],[83.19,100,77.59,94.83],[94.83,100,77.59,83.19],[82.76,90.95,53.45,61.21],[60.34,65.95,46.98,52.16],[51.72,58.19,26.72,33.19],[33.19,50.86,27.59,45.26],[46.12,53.45,40.95,47.84],[48.28,65.95,42.67,60.34],[60.34,65.95,43.1,49.14],[48.28,56.03,18.53,26.29],[25.86,31.03,8.62,14.22],[14.22,32.33,8.62,26.72],[27.16,38.36,21.55,32.76],[32.76,38.36,22.84,28.88],[28.45,33.62,11.21,16.81]]],
+["LO · İkili dip (W)","LO",0.772,0.816,[[98.8,100,93.57,94.38],[94.38,94.78,89.16,89.56],[89.56,91.97,80.32,82.73],[82.73,83.13,74.7,75.1],[75.1,78.71,73.49,77.51],[77.51,85.14,73.9,83.13],[83.13,90.36,66.27,69.08],[69.08,75.1,53.01,58.23],[58.23,65.46,36.55,44.98],[44.98,52.21,24.5,31.73],[31.73,36.14,8.03,17.67],[17.67,25.7,3.21,5.22],[5.22,19.68,0,14.86],[14.86,27.31,11.24,24.1],[24.1,36.55,18.07,32.93],[33.33,43.78,28.51,40.96],[40.96,54.22,34.54,51.41],[51.41,55.42,40.96,43.78],[43.78,46.59,31.73,36.55],[36.14,39.36,28.11,30.52],[30.52,31.73,22.49,24.1],[24.1,27.31,15.66,16.47],[16.47,22.09,6.02,8.03],[8.03,21.69,6.83,16.47],[16.47,30.12,12.45,24.9],[24.9,25.7,20.08,21.29],[21.29,22.49,16.47,17.67],[18.07,31.33,15.26,28.51],[28.51,43.37,21.69,39.36],[38.96,55.82,37.75,50.6],[50.6,71.49,43.78,63.86]]],
+["SH · Yükselen takoz","SH",0.787,0.828,[[6.85,8.06,2.02,3.63],[3.63,17.34,0,14.11],[14.11,22.58,12.1,20.56],[20.56,36.29,16.53,32.26],[32.66,41.13,30.24,39.11],[38.71,58.47,38.31,49.6],[49.6,51.21,43.55,45.16],[45.16,46.77,37.1,37.9],[37.9,50,35.08,46.77],[46.77,52.82,45.56,51.61],[51.61,65.32,47.98,61.69],[61.69,77.02,60.89,68.15],[68.15,69.35,63.31,64.92],[64.92,66.53,56.85,58.87],[58.87,67.74,56.45,65.32],[65.32,69.35,63.71,67.74],[67.74,78.23,65.32,75.4],[75.81,88.71,74.6,79.44],[79.44,80.65,75.81,77.42],[77.42,79.03,70.97,72.98],[72.58,79.03,70.97,77.42],[77.42,79.84,75.81,78.23],[78.23,86.29,76.21,84.27],[84.27,95.56,83.87,86.69],[86.69,87.9,83.87,85.89],[85.48,86.29,81.45,81.85],[81.85,87.9,80.24,86.29],[85.89,88.31,85.08,86.69],[86.29,100,85.48,91.13],[91.13,93.95,78.63,81.85],[81.85,86.29,63.71,68.15],[68.15,71.37,55.65,58.87],[58.87,61.69,46.77,49.6]]],
+["SH · Alçalan üçgen","SH",0.704,0.754,[[98.75,100,93.33,94.58],[94.58,97.08,76.25,80.42],[80.42,82.08,57.08,61.67],[61.67,62.08,47.08,47.5],[47.5,57.5,23.33,31.67],[31.67,32.08,15.42,15.83],[15.83,40,8.33,30.42],[30.42,45,25.83,41.25],[41.25,62.92,37.92,54.17],[54.17,78.33,52.92,67.5],[67.08,72.08,51.67,54.58],[54.58,58.75,37.08,41.25],[40.83,44.58,23.33,30.42],[30,34.58,14.58,15.83],[15.83,30.42,10,25],[25,36.67,23.33,32.08],[32.08,39.17,29.17,37.92],[37.92,58.33,36.67,47.08],[47.08,49.58,40,41.25],[41.25,44.58,30,31.67],[31.67,36.67,21.25,24.17],[23.75,26.25,14.17,15.83],[15.83,22.5,12.92,21.25],[21.25,28.75,18.75,26.67],[26.67,42.92,25,31.67],[31.67,32.08,27.5,27.92],[27.92,29.17,17.92,20.42],[20,21.67,13.75,15.83],[15.83,19.58,14.58,18.75],[18.75,35.42,17.5,24.17],[24.17,27.5,15.42,18.33],[18.33,22.92,3.75,8.33],[8.33,10.42,0,1.25]]],
+["SH · Simetrik üçgen","SH",0.674,0.736,[[98.39,100,91.97,94.38],[94.38,94.38,74.3,74.7],[74.7,80.72,51.81,59.84],[59.84,59.84,38.55,38.96],[38.96,44.58,18.47,22.89],[22.89,23.29,3.61,4.02],[4.02,26.91,0,18.07],[18.07,34.14,15.66,30.52],[30.52,45.78,24.1,41.77],[41.77,57.43,36.14,54.62],[54.62,78.71,53.01,67.87],[67.87,69.88,49.8,55.82],[55.82,59.84,39.36,43.78],[43.78,50.2,27.71,30.12],[30.12,37.35,8.43,16.47],[16.47,27.71,11.24,25.7],[25.7,38.15,23.69,34.14],[34.14,45.78,32.93,43.37],[43.37,63.45,42.17,52.61],[52.61,55.42,41.77,44.58],[44.58,48.59,33.33,34.94],[34.94,36.55,23.29,26.1],[26.1,34.14,24.9,31.73],[32.13,38.96,28.11,37.75],[38.15,53.82,36.55,42.97],[42.97,43.78,37.35,38.55],[38.55,40.96,31.33,33.33],[33.33,36.95,24.1,24.9],[24.9,27.71,18.07,19.28],[18.88,20.48,12.05,14.06],[14.06,18.47,4.82,6.83]]],
+["SH · Ters kahve fincanı","SH",0.729,0.781,[[98.76,100,92.53,94.61],[94.61,95.02,78.42,78.84],[78.42,82.99,56.43,64.32],[64.32,70.95,62.66,68.88],[68.46,83.4,67.22,72.61],[72.61,79.67,39.42,51.45],[51.45,58.09,21.99,33.61],[33.61,47.72,0.41,12.45],[12.45,19.09,9.96,16.6],[16.6,25.31,15.77,22.82],[22.82,30.71,21.16,27.39],[27.39,36.1,24.9,34.85],[34.85,40.25,33.61,39],[39,48.96,38.17,45.23],[45.23,54.77,42.74,51.04],[51.04,55.6,49.79,54.36],[54.36,68.46,53.11,57.68],[57.68,58.51,56.02,56.43],[56.02,57.68,53.53,55.19],[55.19,56.85,48.13,50.62],[50.62,53.53,43.98,46.06],[46.06,47.3,39.42,41.08],[41.08,44.4,31.95,35.27],[35.27,36.51,31.12,31.95],[31.95,33.2,22.41,24.9],[24.9,25.73,19.09,20.33],[20.33,21.58,17.01,18.26],[18.26,20.33,11.62,12.45],[12.45,21.58,9.96,18.26],[18.26,23.24,16.18,21.99],[21.99,24.07,20.75,22.41],[22.41,36.93,21.99,26.14],[26.14,35.68,6.64,12.45],[12.03,14.94,0,0]]],
+["LO · Kahve fincanı","LO",0.735,0.79,[[8.06,8.87,2.82,4.03],[4.03,25.4,0,17.34],[16.94,36.29,12.1,32.66],[32.66,33.47,29.03,29.84],[29.84,31.45,22.98,25],[25,49.6,20.56,44.76],[44.76,66.13,38.71,62.5],[62.5,87.5,60.48,82.26],[82.26,85.08,75.4,77.42],[77.42,79.03,71.77,72.58],[72.58,75.81,65.32,68.15],[68.15,68.55,62.5,62.9],[62.5,65.32,54.84,57.66],[57.66,61.29,49.6,51.21],[51.21,54.03,43.15,45.97],[45.56,46.37,40.32,41.94],[41.53,43.15,37.9,39.11],[39.11,42.74,38.31,41.53],[41.53,43.15,40.73,41.94],[41.94,48.39,40.73,45.97],[46.37,52.42,43.95,51.61],[51.61,56.45,50,54.84],[54.84,59.68,54.03,58.47],[58.87,67.74,55.24,65.32],[65.32,72.58,63.71,70.56],[70.56,76.61,69.76,75],[75.4,78.63,73.79,77.42],[77.42,85.08,75.4,82.26],[82.26,83.47,78.23,79.03],[79.03,81.05,69.76,73.39],[73.39,74.19,71.37,72.58],[72.58,73.79,68.55,69.35],[69.35,84.68,62.1,80.24],[80.24,100,75.4,94.35]]],
+["LO · Yükselen üçgen","LO",0.703,0.757,[[10.48,12.5,4.44,6.45],[6.45,22.58,0,20.97],[20.97,42.34,15.32,35.48],[35.48,54.84,29.44,52.02],[51.61,68.55,42.34,66.13],[66.13,92.34,59.68,82.66],[82.66,86.29,60.08,68.55],[68.55,68.95,56.85,57.26],[57.26,63.71,42.34,46.77],[46.37,50.4,27.02,32.66],[32.66,50.81,30.24,45.97],[46.37,61.69,39.11,58.47],[58.47,70.16,57.26,68.95],[68.95,88.71,65.73,82.66],[82.26,85.48,72.58,75],[75,77.42,60.89,66.53],[66.53,67.74,56.05,58.47],[58.47,59.68,49.19,52.02],[52.02,59.68,50.4,58.47],[58.47,70.56,56.45,66.13],[66.13,80.65,60.08,76.21],[76.21,83.87,75,82.66],[82.26,83.87,76.61,78.63],[78.23,78.63,72.98,73.39],[73.39,75,66.13,67.34],[67.34,75.4,66.13,73.39],[73.39,77.42,71.37,76.21],[76.61,86.29,73.39,82.66],[82.66,85.48,76.61,77.82],[77.82,78.63,72.18,74.19],[74.19,85.89,71.77,81.85],[81.85,94.76,78.23,89.52],[89.52,100,87.9,96.37]]],
+["SH · QM 12-07 04:10","SH",0.774,0.826,[[83.19,87.93,71.55,76.72],[76.29,81.03,60.34,65.09],[64.22,71.12,39.22,46.12],[45.69,50.43,31.9,36.64],[36.21,43.1,11.21,17.67],[17.24,21.98,1.72,6.03],[6.03,27.59,0,21.98],[22.41,35.34,17.24,31.03],[31.47,56.47,25,49.57],[50,65.95,45.26,61.64],[61.64,65.95,46.55,51.29],[50.86,56.47,26.72,33.19],[32.76,37.93,18.1,22.41],[22.41,42.24,17.67,36.64],[37.07,48.71,32.33,44.4],[44.83,66.81,38.36,61.64],[62.07,73.28,56.9,68.53],[68.97,91.38,62.93,85.34],[85.78,100,81.03,95.69],[95.69,100,84.05,88.79],[87.93,93.1,72.41,77.16]]]
+].map(([ad,yon,e,s,m])=>({ad,yon,e,s,mumlar:m.map(([o,h,l,c])=>({o,h,l,c}))}))};
+SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.s]));
+/* SAYI_SON */
+</script>
+
+<script>
 /* 7Ara-s56 (s55 üstüne): coin seçimi (☐/☑, en fazla 10) + seçilenlerin grafikleri.
    7Ara-s55: 📡 Veri bölümü (bağımsız). Binance herkese açık veri; anahtar gerekmez.
    Coin listesi: /api/v3/ticker/24hr (USDT çiftleri, hacme göre). Mumlar: /api/v3/klines. */
@@ -6795,6 +6900,11 @@ function kirpSor(img){
   /* 8Ara-s80: mum aralığı seçilebilir (5m / 15m / 30m); seçim telefonda hatırlanır */
   const ARALIKLAR=[["1m","1 dk",1],["3m","3 dk",3],["5m","5 dk",5],["15m","15 dk",15],["30m","30 dk",30]],ADET=33;
   let ARALIK="15m";try{const a=localStorage.getItem("veriAralik");if(ARALIKLAR.some(x=>x[0]===a))ARALIK=a;}catch(e){}
+  /* 19Ara-s227 (kullanıcı): 🔢 SAYI MOTORU — "Eşleştirme kaynağı" bu cihaza özel: gorsel (varsayılan, eskisi gibi) | sayi.
+     🔢 kayıtlar (src:"sayi") aynı Sıkı → Devam → Sonuç zincirinden geçer ama: kütüphane sayaçlarına (tespit/puan/sonuç), 📉 izlere ve
+     Elenenler kaydına YAZMAZ; Genel karneye girmez; Sıkı Adım 2 okuması da sayı motoruyla yapılır. 🖼 yolu değişmedi. */
+  let KAYNAK="gorsel";try{if(localStorage.getItem("eslKaynak")==="sayi")KAYNAK="sayi";}catch(e){}
+  const SY=x=>!!(x&&x.src==="sayi");
   const aralikAd=()=>ARALIKLAR.find(x=>x[0]===ARALIK)[1],aralikDk=()=>ARALIKLAR.find(x=>x[0]===ARALIK)[2];
   const KAYNAKLAR=["https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com"];
   /* 8Ara-s66: kripto olmayanlar listeden çıkar — Binance bStocks hisse/ETF tokenleri (ad + "B": NVDAB, SOXLB…),
@@ -7055,9 +7165,19 @@ function kirpSor(img){
   let okuKuyruk=Promise.resolve();
   /* s219: 5. değer = okumanın mum aralığı (Sıkı kontrolü kaydın kendi aralığını verir). Genel ARALIK yalnız sıradaki okuma süresince
      değişir ve hemen geri alınır → aynı anda çalışan liste taraması yanlış aralıkla okumaz. */
-  function coinOku(sym,fut,siki,sonT,ar){const p=okuKuyruk.then(async()=>{const e=ARALIK;if(ar)ARALIK=ar;
-      try{return await coinOkuIc(sym,fut,siki,sonT);}finally{ARALIK=e;}});okuKuyruk=p.catch(()=>{});return p;}
-  async function coinOkuIc(sym,fut,siki=true,sonT){ /* s182: sonT verilirse yalnız o mum dahil öncesi okunur (eşleşme anındaki pencere) */
+  function coinOku(sym,fut,siki,sonT,ar,src){const p=okuKuyruk.then(async()=>{const e=ARALIK;if(ar)ARALIK=ar;
+      try{return await coinOkuIc(sym,fut,siki,sonT,src);}finally{ARALIK=e;}});okuKuyruk=p.catch(()=>{});return p;}
+  /* s227: aynı 80 kapanmış mum, resim yerine sayı motoru. Sıkı = aynı motor, formasyonun SIKI eşiği (rastgele uyma 10.000'de 1; Eşleşme'de 5).
+     Görseldeki "son 2 mum + kapanışla kırılım" şartı burada yok: 20 formasyonun 6'sının kendi çizimi bile kırılım şartını geçmiyor. */
+  function sayiOku(coin,sym,fut,siki,m,acikM){
+    const son=m[m.length-1],canliF=acikM&&isFinite(acikM.c)?acikM.c:null;if(!son)return{coin,sym,src:"sayi",ok:false,hata:"mum yok",mum:0,n:0};
+    const S=SAYI_MOTOR.eslestir(m,SAYI_KUT.f,siki?SAYI_KUT.sikiEsik:SAYI_KUT.esik),t=S.uyan[0];
+    if(!t){const deg=S.hepsi.filter(r=>r.durum!=="az mum"&&r.durum!=="veri");
+      return deg.length?{coin,sym,src:"sayi",ok:false,etiket:"elendi",mum:m.length,n:m.length}
+        :{coin,sym,src:"sayi",ok:false,etiket:"değerlendirilemedi",hata:"değerlendirilemedi (mum eksik)",mum:m.length,n:m.length};}
+    const bas={fiyat:canliF!=null?canliF:son.c,kapanisF:son.c,canli:canliF!=null,t0:son.t,ar:ARALIK,iv:aralikDk(),saat:canliF!=null?"canlı "+saat(Date.now()):saat(son.t)+" mumu kapanışı",aralik:aralikAd(),kontrol:saat(son.t+6*aralikDk()*60000)};
+    return{coin,sym,fut:!!fut,src:"sayi",ok:true,ad:t.ad,skor:t.puan,esik:t.esik,k20:{n:t.n,hareket:t.hareket,konum:t.konum,sekil:t.sekil},hedef:t.yon==="LO"?1:-1,mum:m.length,n:m.length,bas,m};}
+  async function coinOkuIc(sym,fut,siki=true,sonT,src="gorsel"){ /* s182: sonT verilirse yalnız o mum dahil öncesi okunur (eşleşme anındaki pencere) */
     const coin=sym.replace(/USDT$/,"");
     try{
       /* 15Ara-s202 (kullanıcı: tablet "coin başı 19 sn"): sıkı pencere okumasında (sonT) aynı coinin mumları 60 sn önbellekten —
@@ -7076,6 +7196,7 @@ function kirpSor(img){
          eskiyse OKUNMAZ (yalnız canlı tarama; sonT verilen sıkı pencere okumasına dokunmaz). */
       if(sonT==null&&m.length){const sk=m[m.length-1],iv=aralikDk()*60000;if(Date.now()-sk.kapanis>3*iv)
         return{coin,sym,ok:false,etiket:"işlem görmüyor",hata:"işlem görmüyor (son mum "+new Date(sk.t).toLocaleDateString("tr-TR")+")",mum:0,n:m.length};}
+      if(src==="sayi")return sayiOku(coin,sym,fut,siki,m,acikM); /* s227 */
       window.__sonTarama=null;
       window.__veriSiki=!!siki;window.__veriOku=true; /* 8Ara-s73: sıkı mod yalnız bu okuma için; s161: 1. eşleşmede kapalı */
       window.__otoOku=true; /* s219 */
@@ -7153,7 +7274,7 @@ function kirpSor(img){
   /* 9Ara-s100: bitiş hesabı tek yerde. Klasiklerde formasyonun kendi boyu (kaynak tanımı), diğerlerinde s94 oranı. */
   window.__bitisHesap=r=>bitisHesap(r); /* s204: izlerin formasyon resmine çizimi için */
   function bitisHesap(r){
-    const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad);if(!B||!r.m||!r.bas)return null;
+    const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad,SY(r));if(!B||!r.m||!r.bas)return null;
     const n=Math.min(r.m.length,(r.k20&&r.k20.n)||r.m.length),w=r.m.slice(-n),lo=yonu(r.ad)!=="SH",s0=r.bas.fiyat,sg=lo?1:-1;
     const H=Math.max(...w.map(k=>k.h))-Math.min(...w.map(k=>k.l));
     if(!B.tip){return{B,n,H,s0,lo,yak:s0+sg*.8*B.oran*H,son:s0+sg*B.oran*H,boy:H,taban:s0,aciklama:"hareket = boyun %"+Math.round(B.oran*100)+"'i"};}
@@ -7184,7 +7305,7 @@ function kirpSor(img){
      Dönüş formasyonları (dip/tepe/takoz: fincan, OBO, ikili dip/tepe, takoz): son salınım tepesi/dibi kapanışla geçildi mi (CHoCH). */
   function trendHesap(r){
     if(!r||!r.m||!r.bas)return null;
-    const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad),tip=B&&B.tip;
+    const B=typeof window.__formasyonBitis==="function"&&window.__formasyonBitis(r.ad,SY(r)),tip=B&&B.tip;
     const n=Math.min(r.m.length,(r.k20&&r.k20.n)||r.m.length),w=r.m.slice(-n),lo=yonu(r.ad)!=="SH",s0=r.bas.fiyat;
     if(n<8)return null;
     if(tip==="dip"||tip==="tepe"||tip==="takoz"){
@@ -7354,6 +7475,7 @@ function kirpSor(img){
     const sonuc=(K.tt+K.tm)?' • ✅'+K.tt+' ❌'+K.tm+' • başarı %'+K.oran:' • henüz sonuç yok';
     return'<div style="margin:4px 0;padding:'+(kucuk?'4px 8px':'6px 10px')+';border-radius:8px;background:'+bg+';color:'+cl+';font-size:'+fs+'px;font-weight:800">'
       +ik+' Kütüphanede '+K.sira+'. sıra / '+K.toplam+' • '+(K.net>0?'+':'')+K.net+' puan'+sonuc+(kotu?' • zayıf formasyon':'')+'</div>';}
+  function sayiHtml(p,e){return'<div style="margin:4px 0;padding:4px 8px;border-radius:8px;background:#164e63;color:#cffafe;font-size:13px;font-weight:800">🔢 Sayı eşleşmesi'+(p!=null?' • benzerlik %'+pctS(p)+(e!=null?' (eşik %'+pctS(e)+')':''):'')+' • kütüphane puanına yazılmaz</div>';} /* s227 */
   function ktSonucHtml(k){
     const uyan=ktUyanlar(k),ilk=uyan.slice(0,KT_GOSTER),madalya=["🥇","🥈","🥉","4.","5."],bitti=kt[k].bitti;
     if(!Object.keys(kt[k].sonuc).length)return"";
@@ -7362,14 +7484,14 @@ function kirpSor(img){
     ilk.forEach((r,i)=>{const y=yonu(r.ad),rk=y==="LO"?"#4ade80":y==="SH"?"#f87171":"#e5e7eb";
       const anahtar=k+'|'+r.coin+'|'+r.ad,acikK=ktKutAcik.has(anahtar);
       h+='<div style="padding:8px;border-radius:10px;background:#111827;margin-bottom:8px;border-left:5px solid '+rk+'">'
-        +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+r.coin+siraRozet(r.ad,38)+'<span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+((typeof window.__kutuphaneKral==="function"&&window.__kutuphaneKral(r.ad,r.bas&&r.bas.ar))?'👑 ':'')+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
-        +karneHtml(r.ad)
-        +'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>'
+        +'<div data-kut="'+anahtar.replace(/"/g,'&quot;')+'" style="font-size:16px;font-weight:800;cursor:pointer">'+madalya[i]+' '+(SY(r)?'🔢 ':'')+r.coin+(SY(r)?' ':siraRozet(r.ad,38))+'<span style="color:'+rk+';text-decoration:underline;text-underline-offset:3px">'+((typeof window.__kutuphaneKral==="function"&&window.__kutuphaneKral(r.ad,r.bas&&r.bas.ar))?'👑 ':'')+r.ad+'</span> <span style="float:right">%'+pctS(r.skor)+(r.hedef?(r.hedef>0?" ▲":" ▼"):"")+'</span></div>'
+        +(SY(r)?sayiHtml(r.skor,r.esik)+'<div class="small">konum %'+pctS(r.k20.konum)+' • şekil %'+pctS(r.k20.sekil)+' • hareket %'+pctS(r.k20.hareket)+' • '+r.k20.n+' mum</div>'
+        :karneHtml(r.ad)+'<div class="small">kanal '+r.k20.ic+'/'+r.k20.n+(r.k20.sonN?' • son bölüm '+r.k20.sonIc+'/'+r.k20.sonN:'')+' • hareket %'+pctS(r.k20.hareket)+'</div>')
         +(r.k20.dzN?'<div class="small" style="font-weight:800;color:'+(r.k20.dizilim>=.8?'#4ade80':r.k20.dizilim>=.6?'#fbbf24':'#f87171')+'">🧩 dizilim %'+pctS(r.k20.dizilim)+' ('+r.k20.dzU+'/'+r.k20.dzN+' mum, sapma ≤%15)</div>':'')
         +'<div data-canli="'+anahtar.replace(/"/g,'&quot;')+'"></div>'+trendHtml(r)+bitisHtml(r)+'<div class="small" style="color:#fde68a"><b style="color:#fff">'+r.coin+'</b> • ⏱️ '+(r.bas.aralik||'15 dk')+' • Başlangıç: '+fmt(r.bas.fiyat)+' • '+r.bas.saat+' → 5 mum sonra ('+(r.bas.kontrol||'')+') kontrol et</div>'
         +'<div class="small" style="color:#a5b4fc">'+(acikK?'▾ Görsel açık (formasyon adına dokun = kapat)':'📚 Formasyon adına dokun = kütüphanedeki görseli yanında gör')+'</div>'
         +'<canvas data-ktg="'+k+'-'+i+'" style="width:100%;margin-top:6px;border-radius:8px;background:#fff"></canvas>'
-        +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div>'+karneHtml(r.ad,true)+'<div style="font-size:15px;font-weight:800;color:#fde68a;margin:-2px 0 4px">⏱️ '+(r.bas&&r.bas.aralik||'15 dk')+' • Başlangıç '+(r.bas?fmt(r.bas.fiyat)+' ('+String(r.bas.saat||'').replace(' mumu kapanışı','')+')':'')+'</div>'+bitisKisa(r)+trendHtml(r,1)+'<div data-btcyer="'+k+'-'+i+'" style="margin:4px 0 6px"></div><div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div>'
+        +(acikK?'<div style="margin-top:6px;padding:6px;border-radius:8px;background:#1e1b4b"><div class="small" style="font-weight:800;color:#c7d2fe;margin-bottom:4px">📚 <span style="color:#fff">'+r.coin+'</span> ↔ Kütüphanedeki: '+r.ad+'</div>'+(SY(r)?'':karneHtml(r.ad,true))+'<div style="font-size:15px;font-weight:800;color:#fde68a;margin:-2px 0 4px">⏱️ '+(r.bas&&r.bas.aralik||'15 dk')+' • Başlangıç '+(r.bas?fmt(r.bas.fiyat)+' ('+String(r.bas.saat||'').replace(' mumu kapanışı','')+')':'')+'</div>'+bitisKisa(r)+trendHtml(r,1)+'<div data-btcyer="'+k+'-'+i+'" style="margin:4px 0 6px"></div><div data-kutyer="'+k+'-'+i+'" style="border-radius:8px;overflow:hidden;background:#fff"></div>'
           +'<div style="display:flex;gap:6px;margin-top:6px"><button data-kgit="'+r.ad.replace(/"/g,'&quot;')+'" style="margin:0;padding:8px 4px;font-size:13px;background:#0e7490">📚 Kütüphanede göster</button>'
           +'<button data-kzoom="'+r.ad.replace(/"/g,'&quot;')+'" style="margin:0;padding:8px 4px;font-size:13px;background:#374151">🔍 Büyük aç</button></div></div>':'')
         +'</div>';});
@@ -7379,7 +7501,10 @@ function kirpSor(img){
   function ktCiz(){
     const el=$("ktKademeler");if(!el)return;
     {const ok=$("otoKutu");if(ok)ok.innerHTML=otoHtml();}
-    el.innerHTML='<div style="display:flex;align-items:center;gap:6px;margin:2px 0 6px"><span class="small" style="font-weight:800;white-space:nowrap">📱 Tarama boyu (bu cihaz):</span>'
+    el.innerHTML='<div style="display:flex;align-items:center;gap:6px;margin:2px 0 6px"><span class="small" style="font-weight:800">Eşleştirme kaynağı (bu cihaz):</span>'
+      +[["gorsel","🖼 Görsel"],["sayi","🔢 Sayı"]].map(([v,a])=>'<button data-kaynak="'+v+'" style="margin:0;padding:8px 2px;font-size:15px;background:'+(v===KAYNAK?'#0e7490':'#374151')+'">'+a+'</button>').join("")+'</div>'
+      +(KAYNAK==="sayi"?'<div class="small" style="margin:-2px 0 6px;color:#a5f3fc">🔢 Deneme: '+SAYI_KUT.f.length+' formasyon, mum sayılarıyla aranır. Kütüphane puanına, tespite ve izlere yazılmaz.</div>':'')
+      +'<div style="display:flex;align-items:center;gap:6px;margin:2px 0 6px"><span class="small" style="font-weight:800;white-space:nowrap">📱 Tarama boyu (bu cihaz):</span>'
       +[20,10,5].map(n=>'<button data-parcaboy="'+n+'" style="margin:0;padding:6px 0;font-size:14px;background:'+(n===PARCA?'#0e7490':'#374151')+'"'+(ktTaranan>=0?' disabled':'')+'>'+n+'</button>').join("")+'</div>'
       +KT_SIRA.map(k=>{
       const fut=k>=FUT0,kul=k>=KADEME_SAYI&&!fut,etiket=fut?((k===FUT0?'📈 Futures yükselenler':'📉 Futures düşenler')+' <span style="font-weight:600;color:#9ca3af">• ilk 20</span>'):kul?((k+1)+'. tablo <span style="font-weight:600;color:#9ca3af">• '+tablolar[k-KADEME_SAYI].length+'/'+TABLO_MAX+' coin</span>'):((k+1)+'. kademe <span style="font-weight:600;color:#9ca3af">• '+(k*KADEME+1)+'–'+((k+1)*KADEME)+'</span>');
@@ -7403,7 +7528,7 @@ function kirpSor(img){
             :'<button data-tara="'+k+'" style="background:#7c3aed;font-size:18px"'+(ktTaranan>=0?' disabled':'')+'>🔭 '+(fut?(k===FUT0?'Yükselenleri tara':'Düşenleri tara'):(k+1)+(kul?'. tabloyu tara':'. kademeyi tara'))+'</button>')
           +(tar?'<button data-dur="1" style="background:#b91c1c;font-size:16px">⏹ Durdur</button>':'')
           /* 11Ara-s154 (kullanıcı: "bu yazıyı kaldırsak ya da saklasak"): sıkı mod kuralları kapalı ⓘ içinde (kural değişmedi) */
-          +'<details style="margin-top:4px"><summary class="small" style="color:#6b7280;cursor:pointer">ⓘ tarama kuralları</summary><div class="small" style="color:#9ca3af">1. eşleşme (bu tarama) NORMAL mod: kanal payı %20 • kanal içi en az %80 • son bölüm %85 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'. SIKI mod Devam\'a geçişte (her yeni mumda yeniden tarama): kanal payı %15 • kanal içi %90 • dizilim %77 • son 2 mum yönü formasyonla aynı • son mum kırılımı kapanışla.</div></details>'
+          +'<details style="margin-top:4px"><summary class="small" style="color:#6b7280;cursor:pointer">ⓘ tarama kuralları</summary><div class="small" style="color:#9ca3af">1. eşleşme (bu tarama) NORMAL mod: kanal payı %20 • kanal içi en az %80 • son bölüm %85 • oran en az %'+Math.round(VERI_MIN_ORAN*100)+'. 🔢 Sayı kaynağında bunların yerine her formasyonun kendi benzerlik eşiği kullanılır. SIKI mod Devam\'a geçişte (her yeni mumda yeniden tarama): kanal payı %15 • kanal içi %90 • dizilim %77 • son 2 mum yönü formasyonla aynı • son mum kırılımı kapanışla.</div></details>'
           +'<div style="margin-top:6px;font-weight:800">'+d.durum+'</div>'
           +'<div>'+ktSonucHtml(k)+'</div></div>';
       }
@@ -7432,7 +7557,8 @@ function kirpSor(img){
   });
   async function ktTara(k,parca){
     if(taraniyor)return;const d=kt[k];
-    if(typeof window.__fotoDosyaOku!=="function"){d.durum="❌ Okuyucu hazır değil, sayfayı yenile.";ktCiz();return;}
+    const src=KAYNAK; /* s227: liste başladığı kaynakla biter */
+    if(src!=="sayi"&&typeof window.__fotoDosyaOku!=="function"){d.durum="❌ Okuyucu hazır değil, sayfayı yenile.";ktCiz();return;}
     const fut=k>=FUT0&&k<FUT0+2,ktOnce=ktAcik; /* s145: EK (ek tarama) futures değil */
     if(fut){d.durum="⚡ Futures listesi Binance'ten çekiliyor…";ktCiz();await futYukle();if(futHata){d.durum=futHata;ktCiz();return;}}
     else await listeYukle();
@@ -7447,7 +7573,7 @@ function kirpSor(img){
       for(let i=0;i<l.length&&!ktDur;i++){
         const c=l[i];d.sonuc[c.s]="okunuyor";
         d.durum="🔭 "+(i+1)+"/"+l.length+" • "+c.taban+" okunuyor… • uyan: "+ktUyanlar(k).length;ktCiz();
-        d.sonuc[c.s]=await coinOku(c.s,fut,false); /* s161: 1. eşleşme normal mod */
+        d.sonuc[c.s]=await coinOku(c.s,fut,false,undefined,undefined,src); /* s161: 1. eşleşme normal mod */
         await bekle(300);
       }
       /* 10Ara-s121 (kullanıcı: "tarama bittiği anda canlı fiyattan işlem yapar; karşılaştırmada son 2 biten mum esas"):
@@ -7531,8 +7657,10 @@ function kirpSor(img){
         oto.bekleBitis=0;if(oto.ptr===0&&!oto.dongu.t)oto.dongu={t:Date.now(),uyan:0,liste:0};
         oto.adim=etk+" ("+(oto.ptr+1)+"/"+sira.length+")";ktCiz();
         oto.dongu.coin=(oto.dongu.coin||0)+ktCoinler(k).length; /* s160: tur hızı ölçümü */
-        oto.birTurYeni=false;
-        await ktTara(k,null);oto.listeMum[k]=per;
+        oto.birTurYeni=false;oto.kaynakYeni=false;
+        await ktTara(k,null);
+        if(oto.kaynakYeni){oto.kaynakYeni=false;await bekle(300);continue;} /* s227: liste taranırken kaynak değişti → bu liste sayılmaz, tur baştan */
+        oto.listeMum[k]=per;
         if(oto.birTurYeni){oto.birTurYeni=false;await bekle(300);continue;} /* s181: liste taranırken 1 tur seçildi → bu liste sayılmaz, tur baştan */
         oto.dongu.uyan+=ktUyanlar(k).length;oto.dongu.liste++;
         oto.ptr++;otoIlerKaydet(); /* s199 */
@@ -7606,6 +7734,8 @@ function kirpSor(img){
   $("ktKademeler").addEventListener("click",e=>{if(e.target.closest("details[data-ayr]>summary"))e.preventDefault();});
   $("ktKademeler").onclick=async e=>{
     if(e.target.closest("[data-dur]")){ktDur=true;if(ktTaranan>=0){kt[ktTaranan].durum="⏹ Durduruluyor (bu coin bitince)…";ktCiz();}return;}
+    const kb2=e.target.closest("[data-kaynak]");if(kb2){if(kb2.dataset.kaynak===KAYNAK)return;KAYNAK=kb2.dataset.kaynak==="sayi"?"sayi":"gorsel";try{localStorage.setItem("eslKaynak",KAYNAK);}catch(_){}
+      oto.listeMum={};oto.ekBitti=null;oto.yeniTur=true;oto.kaynakYeni=true;ktCiz();if(oto.uyandir)oto.uyandir();return;} /* s227: yeni kaynakla tur baştan */
     const pb=e.target.closest("[data-parcaboy]");if(pb){if(taraniyor)return;PARCA=+pb.dataset.parcaboy;try{localStorage.setItem("taramaBoyu",PARCA);}catch(_){}ktCiz();return;}
     const t=e.target.closest("[data-tara]");if(t){ktTara(+t.dataset.tara,t.dataset.parca!=null?+t.dataset.parca:null);return;}
     const kg=e.target.closest("[data-kgit]");if(kg){if(!window.__kutuphaneGoster||!window.__kutuphaneGoster(kg.dataset.kgit))kg.textContent="Bulunamadı";return;}
@@ -7674,12 +7804,13 @@ function kirpSor(img){
   window.__takipYedek=()=>({takip:JSON.parse(JSON.stringify(takip)),cop:copKayit.slice()});
   window.__takipBirlestir=(liste,copL,yedekT)=>{
     const sonuc={eklendi:0,guncellendi:0,arsiv:0,cop:0};
-    const kim=x=>x.sym+"|"+x.ad+"|"+x.ar+"|"+(x.ilkT0||x.t0),eski=!(yedekT>0)||Date.now()-yedekT>24*3600000;
+    const kim=x=>(SY(x)?"N|":"")+x.sym+"|"+x.ad+"|"+x.ar+"|"+(x.ilkT0||x.t0),eski=!(yedekT>0)||Date.now()-yedekT>24*3600000;
     if(Array.isArray(liste)){const M=new Map(takip.map(x=>[kim(x),x]));
       for(const y of liste){if(!y||!y.sym||!y.ad||!y.ar||!(y.ilkT0||y.t0))continue;const L=M.get(kim(y));
         if(L){if(BITEN.has(y.durum)&&!BITEN.has(L.durum)){const i=takip.indexOf(L);if(i>=0){takip[i]=y;M.set(kim(y),y);sonuc.guncellendi++;}}continue;}
         if(BITEN.has(y.durum)){takip.push(y);M.set(kim(y),y);sonuc.eklendi++;continue;}
         if(!eski){takip.push(y);M.set(kim(y),y);sonuc.eklendi++;continue;}
+        if(SY(y)){y.durum="elendi2";y.sebep="📦 eski yedek — aradaki mumlar kaçtı, takip sürdürülmedi";y.bitisT=Date.now();takip.push(y);M.set(kim(y),y);sonuc.eklendi++;continue;} /* s227 */
         copEkle(y,"sure","📦 eski yedek — aradaki mumlar kaçtı, takip sürdürülmedi");sonuc.arsiv++;}}
     if(Array.isArray(copL)&&copL.length){const ck=k=>k.s+"|"+k.ad+"|"+k.ar+"|"+k.t0+"|"+k.tur,V=new Set(copKayit.map(ck));
       for(const k of copL){if(!k||!k.s||V.has(ck(k)))continue;copKayit.push(k);V.add(ck(k));sonuc.cop++;}
@@ -7692,7 +7823,7 @@ function kirpSor(img){
     const yon=r.hedef?(r.hedef>0?1:-1):(yonu(r.ad)==="LO"?1:yonu(r.ad)==="SH"?-1:0);if(!yon)return;
     const iv=r.bas.iv,ar=r.bas.ar,t0=r.bas.t0;
     /* aynı coin+formasyon+aralık için 5 mum içinde ikinci kayıt açılmaz */
-    if(takip.some(x=>x.sym===r.sym&&x.ad===r.ad&&x.ar===ar&&Math.abs(x.t0-t0)<6*iv*60000))return;
+    if(takip.some(x=>SY(x)===SY(r)&&x.sym===r.sym&&x.ad===r.ad&&x.ar===ar&&Math.abs(x.t0-t0)<6*iv*60000))return;
     /* 10Ara-s131 (kullanıcı): ⭐ puan yakalamada VERİLMEZ; yalnız İzlenenler'de 🎯 hedefe ulaşınca verilir */
     const pu=null;
     let yak=null;try{const X=bitisHesap(r);if(X&&isFinite(X.yak))yak=X.yak;}catch(e){}
@@ -7703,8 +7834,8 @@ function kirpSor(img){
     let tv=null;try{const T=trendHesap({...r,bas:{...r.bas,fiyat:r.m[r.m.length-1].c}});if(T&&T.sv!=null&&!T.gecti)tv=T.sv;}catch(e){}
     if(tv==null&&r.m&&r.m.length>=2){const s2=r.m.slice(-2);tv=yon>0?Math.max(...s2.map(k=>k.h)):Math.min(...s2.map(k=>k.l));}
     let kanal=null;try{kanal=sonKanal(r,iv);}catch(e){}
-    takip.push({liste:k===FUT0?"FG":k===FUT0+1?"FL":k===EK?"EK":k!=null?"S"+k:null,sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,ilkT0:t0,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),kay:r.kay||0,puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral)});
-    try{if(typeof window.__formasyonTespit==="function")window.__formasyonTespit(r.ad,r.sym+"|"+ar+"|"+t0);}catch(_){} /* s149: tespit sayısı */
+    takip.push({liste:k===FUT0?"FG":k===FUT0+1?"FL":k===EK?"EK":k!=null?"S"+k:null,sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,ilkT0:t0,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),kay:r.kay||0,puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral),...(SY(r)?{src:"sayi",sp:Math.round(r.skor*1000)/1000,se:r.esik}:{})});
+    try{if(!SY(r)&&typeof window.__formasyonTespit==="function")window.__formasyonTespit(r.ad,r.sym+"|"+ar+"|"+t0);}catch(_){} /* s149: tespit sayısı */
     takipKaydet();takipCiz();
   }
   let takipCalisiyor=false;
@@ -7722,7 +7853,7 @@ function kirpSor(img){
           /* 8Ara-s87 (kullanıcı ölçüsü: bulunduğu fiyattan beklenen yöne gitti mi?) — %0,05'ten az fark = ➖ yatay, skora sayılmaz */
           if(Math.abs(x.degisim)<0.05){x.durum="yatay";}
           else{x.durum=dogru?"dogru":"yanlis";
-            const sk=typeof window.__formasyonSkorEkle==="function"?window.__formasyonSkorEkle(x.ad,x.ar,dogru,x.sym+"|"+x.ar+"|"+x.t0):null;
+            const sk=!SY(x)&&typeof window.__formasyonSkorEkle==="function"?window.__formasyonSkorEkle(x.ad,x.ar,dogru,x.sym+"|"+x.ar+"|"+x.t0):null;
             if(sk){x.skor=sk.d+"/"+sk.t;}}
           takipKaydet();
         }catch(e){}
@@ -7758,7 +7889,7 @@ function kirpSor(img){
   let copAcik=false;
   /* s194: 📉 izleme kaydı — mumlar: girişten (eşleşme/teyit) sonra olay mumuna kadar TAM mumlar. Fiyatlar girişe göre %, formasyon yönüne
      göre işaretli (+ = formasyon yönünde). bi = olay mumunun sırası (0 = kırılımdan sonraki 1. mum). */
-  function izKaydet(x,tur,sebep,mumlar,olayT,baz,sonT){try{if(typeof window.__izEkle!=="function")return;
+  function izKaydet(x,tur,sebep,mumlar,olayT,baz,sonT){try{if(SY(x)||typeof window.__izEkle!=="function")return;
     const kes=sonT!=null?sonT:olayT,M=(mumlar||[]).filter(k=>kes==null||k.t<=kes),bas=baz||x.ilkFiyat||x.fiyat;if(!bas)return;
     let bi=M.length?M.length-1:null;if(olayT!=null){const j=M.findIndex(k=>k.t===olayT);if(j>=0)bi=j;}
     const pc=v=>Math.round((v-bas)/bas*100*x.yon*100)/100;let p=M.map(k=>pc(k.c));
@@ -7778,7 +7909,7 @@ function kirpSor(img){
         const m=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],kapanis:k[6]})).filter(k=>k.t>x.t0&&Date.now()>k.kapanis);
         izKaydet(x,x.izTur||"sure",x.izSebep||x.sebep,m,x.elT,x.izBaz||null,x.izSon);}catch(_){}}
     if(n)takipKaydet();}
-  function copEkle(x,tur,sebep){try{copKayit.push({c:x.coin,s:x.sym,f:x.fut?1:0,ar:x.ar,t0:x.ilkT0||x.t0,ad:x.ad,y:x.yon,p:x.ilkFiyat||x.fiyat,tur,sb:sebep||x.sebep||"",z:Date.now()});
+  function copEkle(x,tur,sebep){if(SY(x))return;try{copKayit.push({c:x.coin,s:x.sym,f:x.fut?1:0,ar:x.ar,t0:x.ilkT0||x.t0,ad:x.ad,y:x.yon,p:x.ilkFiyat||x.fiyat,tur,sb:sebep||x.sebep||"",z:Date.now()});
     if(copKayit.length>COP_MAX)copKayit.splice(0,copKayit.length-COP_MAX);localStorage.setItem("copKayit",JSON.stringify(copKayit));}catch(_){}}
   let devamCalisiyor=false;
   /* 13Ara-s191 (kullanıcı: eski kartlarda "FUTURES yazıyor ama Gainers mi Losers mi?"): s189 öncesi futures kayıtlarında liste
@@ -7836,9 +7967,9 @@ function kirpSor(img){
         {const hE=x.yak!=null?sonra.find(k=>k.t<=a2T&&(x.yon>0?k.h>=x.yak:k.l<=x.yak)):null;
          if(hE){x.durum="hedef";x.erkenHedef=true;x.gecis="erken hedef (sıkı öncesi)";x.bitisT=Math.min(Date.now(),hE.kapanis||Date.now());x.hedefKT=hE.t;x.hedefKap=hE.kapanis;
            x.hedefTip=Date.now()>hE.kapanis?((x.yon>0?hE.c>=x.yak:hE.c<=x.yak)?"kapanis":"igne"):"bekle";
-           if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}
-           if(!x.skorlandi&&typeof window.__formasyonSonuc==="function"){const ok=window.__formasyonSonuc(x.ad,true,x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?"+1":"yok";}
-           if(!x.izde){x.izde=true;x.izTur="hedef";x.izSebep="erken hedef (sıkı öncesi)";x.elT=hE.t;x.izBaz=null;x.izSon=hE.t+8*arDk(x.ar||"15m")*60000;izKaydet(x,"hedef","erken hedef (sıkı öncesi)",sonra,hE.t);}}}
+           if(!SY(x)&&!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}
+           if(!SY(x)&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){const ok=window.__formasyonSonuc(x.ad,true,x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?"+1":"yok";}
+           if(!SY(x)&&!x.izde){x.izde=true;x.izTur="hedef";x.izSebep="erken hedef (sıkı öncesi)";x.elT=hE.t;x.izBaz=null;x.izSon=hE.t+8*arDk(x.ar||"15m")*60000;izKaydet(x,"hedef","erken hedef (sıkı öncesi)",sonra,hE.t);}}}
         if(x.durum==="aday"&&!x.adim1&&tam.length>=1){const k1=tam[0];let tersK;
           if(x.kanal){const b=kanalDeg(x.kanal,k1.t);tersK=x.yon>0?k1.c<b.alt:k1.c>b.ust;}
           else tersK=((k1.c>=k1.o?1:-1)!==x.yon)&&(x.yon>0?k1.c<ilk0:k1.c>ilk0);
@@ -7847,7 +7978,7 @@ function kirpSor(img){
         const SIKI_BEKLE=2,sikiT=tam.length>=SIKI_BEKLE?tam[SIKI_BEKLE-1].t:null;x.sikiBekle=Math.min(tam.length,SIKI_BEKLE);
         if(x.durum==="aday"&&x.adim1&&!x.sikiDenendi&&sikiT!=null&&!taraniyor){taraniyor=true; /* s161: coinin kendi aralığında — s219: aralık okumaya parametre olarak verilir (genel ARALIK'a dokunulmaz) */
           try{ /* s185: eşleşme mumu, +1 ve +2 mum pencereleri sırayla sıkı okunur; biri aynı yönde onaylarsa yeter (pencere en çok 2 mum kayar) */
-            let R=null,ilkR=null;for(const sT of [x.ilkT0||x.t0,tam[0].t,sikiT]){R=await coinOku(x.sym,x.fut,true,sT,x.ar);if(!ilkR)ilkR=R;x.r2N=(x.r2N||0)+1;
+            let R=null,ilkR=null;for(const sT of [x.ilkT0||x.t0,tam[0].t,sikiT]){R=await coinOku(x.sym,x.fut,true,sT,x.ar,x.src);if(!ilkR)ilkR=R;x.r2N=(x.r2N||0)+1;
               if(R&&R.ok&&yonu(R.ad)===yonu(x.ad)){x.r2T=sT;break;}R=null;}
             x.sikiDenendi=true;if(!R){R=ilkR;x.r2T=x.ilkT0||x.t0;}
             x.r2=R&&R.ok?{ad:R.ad,yon:yonu(R.ad),skor:R.skor}:{yok:true,etiket:R&&(R.etiket||R.hata)||"uyan yok"};
@@ -7866,7 +7997,7 @@ function kirpSor(img){
             else{x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;}
             x.girisKanal=x.kanal?kanalDeg(x.kanal,kT.t):x.kanalSon;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;}}
         if(x.durum==="elendi2"&&!x.copta){x.copta=true;copEkle(x,/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/Adım 1/.test(x.sebep||"")?"kanal":"sure");} /* s184 */
-        if(x.durum==="elendi2"&&!x.izde){x.izde=true;const tr=/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/Adım 1/.test(x.sebep||"")?"kanal":"sure";
+        if(x.durum==="elendi2"&&!SY(x)&&!x.izde){x.izde=true;const tr=/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/Adım 1/.test(x.sebep||"")?"kanal":"sure";
           x.izTur=tr;x.izSon=(x.elT||Date.now())+8*arDk(x.ar||"15m")*60000;izKaydet(x,tr,x.sebep,tam,x.elT);} /* s194/s196: + sonrası 8 mum takip */
         if(x.durum!=="aday")birinciSil(x);
         /* 11Ara-s148 (kullanıcı: "2 kez formasyon kontrolü yapıyoruz; sonuçta puan alan/almayan sıralamayla tespit edilecek"): 🚫 devam etmedi → −1 */
@@ -7904,15 +8035,16 @@ function kirpSor(img){
              x.hedefTip=!kapandi?"bekle":((x.yon>0?hedefK.c>=x.yak:hedefK.c<=x.yak)?"kapanis":"igne");
              let enD=null;for(const k of sonra){if(k.t>hedefK.t)break;const u=x.yon>0?k.l:k.h;if(x.yon>0?u<x.bozSinir:u>x.bozSinir){const d=Math.abs(u-x.fiyat)/x.fiyat*100;if(enD==null||d>enD)enD=d;}}
              x.igneBoz=enD;}
-            if(!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
+            if(!SY(x)&&!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}}
           else if(bozK){x.durum="bozuldu";x.bitisT=Math.min(Date.now(),bozK.kapanis||Date.now());x.bozT=bozK.t;
             x.bozTip=Date.now()<=bozK.kapanis?"bekle":((x.yon>0?bozK.c<x.bozSinir:bozK.c>x.bozSinir)?"kapanis":"igne"); /* s218: etiket */
             if(hedefK&&hedefK.t===bozK.t)x.bozAyni=true;}}
         /* 11Ara-s147 (kullanıcı: "artık taviz yok, sonuç bölümünde ya 0 ya 1"): 🎯 hedef → kütüphane skoru +1, ❌ bozuldu → −1; otomatik, bir kez.
            Kütüphanedeki ↶ ile geri alınabilir (elle günlüğüne yazılır). Kural öncesi bitmiş eski sonuçlara dokunulmaz. */
-        if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){
+        if((x.durum==="hedef"||x.durum==="bozuldu")&&!SY(x)&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){
           const ok=window.__formasyonSonuc(x.ad,x.durum==="hedef",x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?(x.durum==="hedef"?"+1":"−1"):"yok";}
-        if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.izde){x.izde=true; /* s194: girişten olay mumuna kadar */
+        if(SY(x)&&(x.durum==="hedef"||x.durum==="bozuldu")){} /* s227: 🔢 biten kayıt — iz yazılmaz, durum korunur */
+        else if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.izde){x.izde=true; /* s194: girişten olay mumuna kadar */
           const sb2=x.durum==="hedef"?"hedefe ulaştı"+(x.hedefTip==="igne"?" (iğne)":x.hedefTip==="kapanis"?" (kapanış)":""):"bozulma sınırı altında 2 ters mum",oT=x.durum==="hedef"?x.hedefKT:x.bozT;
           /* s203: hedef/bozulmadan sonra da 8 mum izlenir (hedef ne kadar aşıldı / bozulma sonrası ne oldu) */
           x.izTur=x.durum;x.izSebep=sb2;x.elT=oT;x.izBaz=x.fiyat;if(oT)x.izSon=oT+8*arDk(x.ar||"15m")*60000;
@@ -7947,7 +8079,7 @@ function kirpSor(img){
       son=enEski-1;}
     return [...hepsi.values()].filter(k=>k[0]>=x.t0).sort((a,b)=>a[0]-b[0]);}
   /* 10Ara-s111 (kullanıcı): İzlenenler'e canlı fiyat — yalnız Takip bölümü açıkken; karar vermez (değerlendirme 🔁 ile) */
-  function takipCanliAnahtar(x){return "T|"+(x.fut?"F:":"S:")+x.sym+"|"+x.ar+"|"+x.t0;}
+  function takipCanliAnahtar(x){return "T|"+(x.fut?"F:":"S:")+x.sym+"|"+x.ar+"|"+x.t0+(SY(x)?"|N":"");}
   function takipCanliEsitle(){
     const acik=$("takipIcerik")&&$("takipIcerik").style.display!=="none",iste=new Set();
     if(acik)takip.filter(x=>AKTIF.has(x.durum)||x.durum==="aday").forEach(x=>{const k=takipCanliAnahtar(x);iste.add(k);canliAc(k,x.sym,x.fut,x.ar,x.t0,"takip");});
@@ -8168,7 +8300,7 @@ function kirpSor(img){
       const mumS=x.mumlar&&x.mumlar.length?'<br><span class="small">🕯️ '+x.tamN+' tam mum: '+x.mumlar.map(v=>v>0?"🟢":"🔴").join("")+(x.son2Ters!=null?' • son 2: '+(2-x.son2Ters)+'/2 yönünde':'')+(x.eniyi!=null?' • en iyi '+fmt(x.eniyi):'')+'</span>':'';
       /* 10Ara-s122 (kullanıcı): LO satırı yeşil, SH satırı kırmızı (yalnız renk); sonda 🗑 Takipten çık */
       const lo=x.yon>0,ri=Math.max(0,takip.indexOf(x));
-      return'<div style="padding:6px 8px;margin:4px 0;border-radius:8px;font-size:13px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' •'+siraRozet(x.ad,30)+'<span data-kgit="'+String(x.ad).replace(/"/g,"&quot;")+'" style="color:'+(lo?'#4ade80':'#f87171')+';text-decoration:underline;cursor:pointer">'+x.ad+' '+yk+' 📚</span>'+karneHtml(x.ad,true)
+      return'<div style="padding:6px 8px;margin:4px 0;border-radius:8px;font-size:13px;background:'+(lo?'#052e16':'#3b0a0a')+';border:1px solid '+(lo?'#16a34a':'#dc2626')+'"><b>'+(SY(x)?'🔢 ':'')+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(ARALIKLAR.find(a=>a[0]===x.ar)||[0,x.ar])[1]+' •'+(SY(x)?' ':siraRozet(x.ad,30))+'<span data-kgit="'+String(x.ad).replace(/"/g,"&quot;")+'" style="color:'+(lo?'#4ade80':'#f87171')+';text-decoration:underline;cursor:pointer">'+x.ad+' '+yk+' 📚</span>'+(SY(x)?sayiHtml(x.sp,x.se):karneHtml(x.ad,true))
         /* 11Ara-s156 (kullanıcı): giriş → şimdi • 🎯 hedef satırı 📈 Grafik düğmesinin YANINDA ve büyük punto; grafik kutusu altında açılır */
         +(AKTIF.has(x.durum)||x.durum==="aday"||BITEN.has(x.durum)
           /* 11Ara-s157 (kullanıcı: "az daha büyük; grafik açılınca kayboluyor; sağda Başlangıç / rakam, Hedef / rakam"): düğmenin sağında iki büyük kutucuk, ayrıntı küçük satırda altta */
@@ -8210,7 +8342,7 @@ function kirpSor(img){
           const dz=L=>L.slice().sort((a,b)=>(sira(a)-sira(b))||((b.zaman||b.t0)-(a.zaman||a.t0))); /* s171: kütüphane sırasına göre */
           const bas=(ik,ad,n,renk,bg)=>'<div style="margin:8px 0 2px;padding:6px 8px;border-radius:8px;background:'+bg+';font-weight:800;font-size:16px;color:'+renk+'">'+ik+' '+ad+' ('+n+')</div>';
           const yer=x=>x.durum==="aday"?(x.adim1?'🔒 Adım 2':'🔒 Adım 1'):AKTIF.has(x.durum)?'🧪 Devam':x.durum==="hedef"?'🎯 hedef'+(x.erkenHedef?' (erken)':''):x.durum==="bozuldu"?'❌ bozuldu':x.durum==="elendi2"?'🚫 elendi'+(/Adım 1/.test(x.sebep||'')?' (Adım 1)':/Adım 2|sıkı/.test(x.sebep||'')?' (Adım 2)':''):x.durum;
-          const eslSat=x=>'<div class="small" style="padding:3px 0;border-top:1px solid #1f2937"><b>'+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(x.ar||'')+' • <span style="color:'+(x.yon>0?'#86efac':'#fca5a5')+'">'+x.ad+'</span> • '+saat(x.zaman)+' → <b>'+yer(x)+'</b></div>';
+          const eslSat=x=>'<div class="small" style="padding:3px 0;border-top:1px solid #1f2937"><b>'+(SY(x)?'🔢 ':'')+x.coin+'</b>'+(x.fut?' <span style="color:#fbbf24">F</span>':'')+' • '+(x.ar||'')+' • <span style="color:'+(x.yon>0?'#86efac':'#fca5a5')+'">'+x.ad+'</span> • '+saat(x.zaman)+' → <b>'+yer(x)+'</b></div>';
           return '<div data-bolum="esl">'+bas("🔭","1. Eşleşme • son 1 saatte bulunanlar",adyE.length,"#c7d2fe","#1e1b4b")
             +'<div class="small" style="color:#9ca3af;margin-bottom:2px">Tarama bulduğu formasyonu hemen 🔒 Sıkı Adım 1\'e gönderir. Bu liste yalnız bilgi: her coinin şu an nerede olduğu.</div>'
             +(adyE.length?adyE.slice(0,80).map(eslSat).join(""):'<div class="small" style="color:#6b7280">Son 1 saatte yok.</div>')
@@ -8222,21 +8354,22 @@ function kirpSor(img){
             +(adyS2.length?dz(adyS2).map(satir).join(""):'<div class="small" style="color:#6b7280">Şu an yok.</div>')+'</div>';})()
       +'<div data-bolum="devam"><div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#052e16;font-weight:800;font-size:16px;color:#bbf7d0">🧪 3. Devam • hedef / bozulma takibi ('+akt.length+')</div>'
       +(akt.length?akt.slice().reverse().map(satir).join(""):'<div class="small" style="color:#9ca3af">Şu an yok. 1. eşleşmede kanal içinde kalan ya da formasyon yönünde kıran coin buraya geçer; 🎯 hedef ya da ❌ bozulma burada izlenir.</div>')
-      +'</div><div data-bolum="sonuc"><div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#1f2937;font-weight:800;font-size:16px;color:#e5e7eb">📒 4. Sonuç ('+takip.filter(x=>BITEN.has(x.durum)).length+')'+(()=>{const h=takip.filter(x=>x.durum==="hedef"&&x.hedefTip);if(!h.length)return'';const k=h.filter(x=>x.hedefTip==="kapanis").length,ig=h.filter(x=>x.hedefTip==="igne").length,f=h.filter(x=>x.igneBoz!=null).length;return'<div class="small" style="font-weight:600;color:#9ca3af">🎯 ✅ kapanışla '+k+' • 📍 iğneyle '+ig+' • ⚡ önce fitille sınırı delen '+f+'</div>';})()+'</div>'
+      +'</div><div data-bolum="sonuc"><div style="margin:12px 0 2px;padding:6px 8px;border-radius:8px;background:#1f2937;font-weight:800;font-size:16px;color:#e5e7eb">📒 4. Sonuç ('+takip.filter(x=>BITEN.has(x.durum)).length+')'+(()=>{const h=takip.filter(x=>!SY(x)&&x.durum==="hedef"&&x.hedefTip);if(!h.length)return'';const k=h.filter(x=>x.hedefTip==="kapanis").length,ig=h.filter(x=>x.hedefTip==="igne").length,f=h.filter(x=>x.igneBoz!=null).length;return'<div class="small" style="font-weight:600;color:#9ca3af">🎯 ✅ kapanışla '+k+' • 📍 iğneyle '+ig+' • ⚡ önce fitille sınırı delen '+f+'</div>';})()+'</div>'
       /* 16Ara-s210 (kullanıcı: "sıkı modu geçip devama düşenler artık bilgi sayılmalı; hepsinin toplamı ve başarı oranı yüzde olarak"):
          📊 GENEL KARNE — taban = Sıkı'yı geçen = şu an Devam'da olanlar + sonuca giden 🎯 hedef + ❌ bozuldu. Başarı % = hedef ÷ (hedef+bozuldu).
          Devam'dakiler orana girmez; 🚫 sıkı modda elenenler tabana GİRMEZ.
          16Ara-s211 (kullanıcı: "kayıttan silinse bile skoru etkilediği için yüzdede kalmalı"): hedef/bozuldu sayıları artık Sonuç LİSTESİNDEN değil,
          kütüphanedeki KALICI sonuç sayaçlarından (window.__genelSonuc) gelir — liste 300'de kırpılsa ya da 🗑 Takipten çık/🧹 temizle yapılsa da düşmez.
          Sayaç yoksa (eski sürüm) listeden hesaplanır. ⚡ erken hedef kalıcı sayaçta ayrı tutulmadığı için yalnız listedeki adet olarak yazılır. */
-      +(()=>{const dv=takip.filter(x=>AKTIF.has(x.durum)).length,lh=takip.filter(x=>x.durum==="hedef"),lb=takip.filter(x=>x.durum==="bozuldu").length;
+      +(()=>{const gT=takip.filter(x=>!SY(x)); /* s227: 🔢 karneye girmez */
+          const dv=gT.filter(x=>AKTIF.has(x.durum)).length,lh=gT.filter(x=>x.durum==="hedef"),lb=gT.filter(x=>x.durum==="bozuldu").length;
           let G=null;try{G=typeof window.__genelSonuc==="function"?window.__genelSonuc():null;}catch(_){G=null;}
           const kal=!!(G&&G.t),h=kal?G.d:lh.length,bz=kal?G.t-G.d:lb,er=lh.filter(x=>x.erkenHedef).length,sy=h+bz,top=dv+sy;if(!top)return'';
           const yz=n=>sy?Math.round(n/sy*100):0;
           /* 16Ara-s212 (kullanıcı: "yakaladığımız toplam sayıda başarımızın ne olduğu önemli"): HUNİ — 🔭 yakalanan (kütüphanedeki kalıcı tespit
              toplamı; her eşleşme bir kez) → 🚫 Sıkı'da elenen (= yakalanan − Sıkı'yı geçen − şu an Adım 1/2'de bekleyen) → 🧪 Sıkı'yı geçen
              → ✅ hedef. "yakalananın %X'i" = hedef ÷ yakalanan (gerçek isabet). Başarı % (hedef ÷ sonuçlanan) aynen kalır. */
-          const te=kal&&G.te?G.te:0,bk=takip.filter(x=>x.durum==="aday").length,el=te?Math.max(0,te-top-bk):0,yk=n=>te?Math.round(n/te*100):0;
+          const te=kal&&G.te?G.te:0,bk=gT.filter(x=>x.durum==="aday").length,el=te?Math.max(0,te-top-bk):0,yk=n=>te?Math.round(n/te*100):0;
           return'<div style="margin:6px 0 6px;padding:10px 12px;border-radius:10px;background:#0b1220;border:1px solid #475569;color:#e5e7eb;font-size:15px;line-height:1.55">'
             +(te?'<div style="font-weight:800;font-size:16px">📊 Genel karne • 🔭 Yakalanan: '+te+'</div>'
               +'<div>🚫 Sıkı\'da elenen: <b>'+el+'</b> (%'+yk(el)+')'+(bk?' • 🔒 Adım 1/2\'de bekleyen: '+bk:'')+'</div>'
@@ -8249,10 +8382,10 @@ function kirpSor(img){
             +'<div class="small" style="color:#9ca3af;margin-top:2px">'+(kal?'Kütüphanedeki kalıcı sayaçtan: listeden silinenler de dahil.':'Listedeki kayıtlardan.')+(er?' Listede ⚡ erken hedef: '+er+'.':'')+'</div>'
             +'</div>';})()
       +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 1. eşleşmede kanal dışına çıkıp silinenler: '+adaySilinen.slice(0,8).map(k=>k.coin+' ('+saat(k.t)+')').join(" • ")+'</div>':'')
-      +(bitTum.length?gunGruplari.map(g=>{const ac=sonucGunAcik.has(g.k),hd=g.L.filter(x=>x.durum==="hedef"),ks=g.L.filter(x=>x.durum==="bozuldu").length,el=g.L.filter(x=>x.durum==="elendi2").length,sy=hd.length+ks; /* s165: 🚫 ayrı, başarıya girmez */
+      +(bitTum.length?gunGruplari.map(g=>{const ac=sonucGunAcik.has(g.k),gL=g.L.filter(x=>!SY(x)),sL=g.L.filter(SY),sS=d=>sL.filter(x=>x.durum===d).length,hd=gL.filter(x=>x.durum==="hedef"),ks=gL.filter(x=>x.durum==="bozuldu").length,el=gL.filter(x=>x.durum==="elendi2").length,sy=hd.length+ks; /* s165: 🚫 ayrı, başarıya girmez */
           const ort=hd.length?sureS(hd.reduce((t,x)=>t+(bitisT(x)-(x.zaman||x.t0)),0)/hd.length):"";
-          return'<div data-sgun="'+g.k+'" style="margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-weight:800;font-size:15px;color:#e5e7eb;cursor:pointer">📅 '+g.ad+' • '+(g.L.length-el)+' sonuç'
-            +(sy?' • ✅'+hd.length+' ❌'+ks+' • başarı %'+Math.round(hd.length/sy*100):'')+(el?' • 🚫'+el+' sıkı modda elendi':'')+(ort?' • ort. hedef '+ort:'')+' '+(ac?'▴':'▾')+'</div>'
+          return'<div data-sgun="'+g.k+'" style="margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-weight:800;font-size:15px;color:#e5e7eb;cursor:pointer">📅 '+g.ad+' • '+(gL.length-el)+' sonuç'
+            +(sy?' • ✅'+hd.length+' ❌'+ks+' • başarı %'+Math.round(hd.length/sy*100):'')+(el?' • 🚫'+el+' sıkı modda elendi':'')+(ort?' • ort. hedef '+ort:'')+(sL.length?' <span style="color:#67e8f9">• 🔢 ✅'+sS("hedef")+' ❌'+sS("bozuldu")+' 🚫'+sS("elendi2")+'</span>':'')+' '+(ac?'▴':'▾')+'</div>'
             +(ac?(()=>{const asil=g.L.filter(x=>x.durum!=="elendi2"),ele=g.L.filter(x=>x.durum==="elendi2"),ek=g.k+"|el",eac=sonucGunAcik.has(ek);
                /* s167: 🚫 sıkı modda elenenler gün içinde ayrı, kapalı alt başlık (asıl sonuçlar 🎯/❌ üstte) */
                return asil.map(satir).join("")+(ele.length?'<div data-sgun="'+ek+'" style="margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:#1f2937;font-weight:700;font-size:14px;color:#9ca3af;cursor:pointer">🚫 Sıkı modda elenenler ('+ele.length+') • puan almaz '+(eac?'▴':'▾')+'</div>'+(eac?ele.map(satir).join(""):''):'');})():'');}).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Sonuçları temizle</button>':'<div class="small" style="color:#9ca3af">Henüz sonuç yok. 🎯 hedefe ulaşan, ❌ bozulan ve devam etmeyen formasyonlar burada toplanır.</div>')

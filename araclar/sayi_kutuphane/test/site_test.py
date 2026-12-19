@@ -7,7 +7,7 @@ h=open(KOK+"/Okuyucu.html",encoding="utf8").read()
 def degis(a,b):
     global h
     assert h.count(a)==1,(a,h.count(a));h=h.replace(a,b)
-degis('<script src="perde.js"></script>','<script src="/araclar/sayi_kutuphane/sayi_motor.js"></script>')
+degis('<script src="perde.js"></script>','') # motor s227'den beri sayfanın içinde
 degis('import { pipeline } from\n"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";','const pipeline=null;') # kapalı AI modeli; testte ağ yok
 degis('  let taraniyor=false;\n','  window.__tOku=coinOku;window.__tMum=async s=>kapanmis(await mumlar(s,true,false));\n  let taraniyor=false;\n')
 class H(http.server.SimpleHTTPRequestHandler):

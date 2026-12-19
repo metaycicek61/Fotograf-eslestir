@@ -1478,3 +1478,15 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Eşik tavizi (rastgele coin → orta bozulma + biraz zaman kayması yakalama): %2 → %73, %1 → %66 (seçilen), %0,4 → %55, %0,2 → %47.
 - YAPILMADI: gerçek Binance verisiyle test (çalışma ortamından Binance'e erişim kapalı; bütün ölçümler yapay veriyle). Adım 3'te ilk turda 🔢 eşleşme oranına bakılmalı: 140 coinde bir turda ~1–2 rastgele eşleşme beklenir, belirgin fazlaysa durdur.
 - Sıradaki: Adım 3 (seçim düğmesi, 🔢 etiketi, ayrı karne, grafikte bölüm işareti — motor bas/son/t0/t1 döndürüyor).
+
+## 19Ara-s227 — 🔢 ADIM 3 (1. bölüm): "Eşleştirme kaynağı: 🖼 Görsel / 🔢 Sayı"
+- Kullanıcı şartları: (1) 🔢 kayıtlar kütüphane sayaçlarına (tespit/puan/sonuç) ve izlere yazmasın; (2) 🔢 kayıtların Sıkı Adım 2 okuması sayı motoruyla yapılsın; varsayılan 🖼 kalsın.
+- Seçim Tarayıcı'da, "Tarama boyu"nun üstünde; cihaza özel (localStorage eslKaynak; yedekten başka cihaza geçmez). AI açıkken değişirse o liste sayılmaz, tur yeni kaynakla baştan.
+- 🔢 kayıt: src:"sayi" (sp = benzerlik, se = eşik). Aynı Sıkı Adım 1 → Adım 2 → Devam → Sonuç; hedef/bozulma kuralları aynı. Kartlarda 🔢 ve "kütüphane puanına yazılmaz"; kütüphane sırası/karnesi gösterilmez.
+- Yazmadıkları: tespit, puan, +1/−1, 📉 izler. Ek karar (Claude): 🗑 Elenenler kaydına da yazmaz ve 📊 Genel karneye girmez (Devam/bekleyen sayıları karışırdı). Gün başlığında ayrı: "🔢 ✅ ❌ 🚫". Elenen 🔢 kartları Sonuç → 🚫'da görünür.
+- Sıkı Adım 2: coinOku'ya kaynak parametresi (x.src) → aynı 3 pencere, sayı motoru, formasyonun SIKI eşiği (rastgelede 10.000'de 1; Eşleşme 5). Görseldeki "son 2 mum + kapanışla kırılım" 🔢'da YOK: 20 formasyonun 6'sının (2 kral QM dahil) kendi çizimi kırılım şartını geçmiyor, hiç Devam'a ulaşamazlardı. Yapay ölçüm: sıkı eşik rastgele eşleşmelerin ~%76'sını eler, bozulmuş gerçek formasyonların %78–100'ünü geçirir.
+- Aynı coin+formasyon 🖼 ve 🔢 ile ayrı ayrı kaydedilebilir (birbirini engellemez). 🔢 formasyon cihazın kütüphanesinde yoksa da hedef hesaplanır.
+- Motor + 20 formasyon + eşikler Okuyucu.html'e GÖMÜLÜ: değişiklik araclar/sayi_kutuphane'de yapılır, sonra node gom.js (kontrol: node gom.js --kontrol). Eşikler 1.000.000 rastgele grafikle yeniden bulundu.
+- Test (test/zincir_test.py, sahte Binance + sahte saat): 🔢 40 formasyonlu coin → 40 eşleşme; yönünde giden 20 → 20 hedef; ters dönen 20 → 19 bozuldu, 1 hedef; sınırda benzeyen 10 → 9'u Adım 2'de, 1'i Adım 1'de elendi; kütüphane, izler, Elenenler öncesi/sonrası birebir aynı. 🖼: s226 ile aynı veride eşleşme, takip, puan, iz, Elenenler, ekran yazısı BİREBİR AYNI.
+- YAPILMADI: gerçek Binance verisiyle test (ortamdan erişim yok). İlk 🔢 turunda 140 coinde ~1–2 rastgele eşleşme beklenir; belirgin fazlaysa 🖼'a dön.
+- Sıradaki: 🔢 için ayrı karne; grafikte formasyon bölümünün işaretlenmesi.
