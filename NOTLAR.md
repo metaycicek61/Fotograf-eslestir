@@ -1504,3 +1504,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Çizim doğrudan motorun karşılaştırdığı sayılardan (SAYI_KUT) → ekranda görülen = taramada kullanılan. Açılınca çizilir, kapanınca silinir.
 - Silme/düzenleme/ekleme yok; hiçbir kayda yazmaz. Mevcut koddan yalnız sürüm satırı değişti, gerisi ekleme.
 - Test: test/bolum_test.py (20 kart, ad/yön/mum sayısı/mum renkleri sayılarla aynı, depolama değişmedi, yatay taşma yok); 🔢 zincir testi yeniden geçti.
+
+## 19Ara-s230 — Sensör altındaki yazı kutusu sabit (sayfa zıplamasın)
+- Kullanıcı: "Sensör yazısının altındaki sürekli büyüyüp küçülen yazı görseli bozuyor, sayfa zıplıyor, kütüphaneye inemiyorum. Sabit kalsın, uzun yazılar kısalsın."
+- Neden: AI kapalıyken de açılış kontrolü (s201) takipteki kayıtları okuyor; her okumada #hint yazısı 1–4 satır arasında değişip sayfayı kaydırıyordu.
+- Yapılan (yalnız görünüm): #hint yüksekliği SABİT 2 satır (13 px yazı), uzun yazı "…" ile kesilir; #sensorStatus tek satır. "İlk iki sonuç çok yakın" yazısı kısaltıldı ("… A / B."). Okuma/eşleştirme mantığı DEĞİŞMEDİ.
+- Test (390 px telefon görünümü): 6, 67 ve 360 karakterlik yazıda kutu hep 48 px, sensör satırı hep 24 px.
+- Not: Bu sürüm ikinci sohbetten (kontrolcü) yapıldı; s229 ana sohbetindi.

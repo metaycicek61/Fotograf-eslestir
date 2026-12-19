@@ -183,7 +183,8 @@ button,.fileButton{
   min-height:48px;
 }
 
-#sensorStatus{
+#sensorStatus{ /* s230: tek satır, sabit */
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   text-align:center;
   font-size:15px;
   font-weight:800;
@@ -192,12 +193,14 @@ button,.fileButton{
   margin-top:5px;
 }
 
-#hint{
+#hint{ /* 19Ara-s230 (kullanıcı: "sensör altındaki yazı sürekli büyüyüp küçülüyor, sayfa zıplıyor; sabit kalsın, uzun yazı kısalsın"):
+         yükseklik SABİT 2 satır; uzun yazı "…" ile kesilir → okumalar sırasında sayfa zıplamaz. */
   text-align:center;
-  font-size:15px;
+  font-size:13px;
   font-weight:700;
-  line-height:1.35;
-  min-height:36px;
+  line-height:1.4;
+  height:36px;box-sizing:content-box;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
   margin:4px 4px 0;
   padding:6px 10px;
   border-radius:12px;
@@ -5445,7 +5448,7 @@ async function scanFormation(){
       const second=results[1];
 
       if(second&&top.finalScore-second.finalScore<.08){
-        setHint("İlk iki sonuç çok yakın ("+top.name+" %"+pct+", "+second.name+" %"+Math.round(second.finalScore*100)+"). Net bir görüntüyle tekrar tara; mumların çoğu kutuda görünsün.","warn");
+        setHint("İlk iki sonuç çok yakın: "+top.name+" / "+second.name+".","warn");
       }else if(top.finalScore>=.8){
         setHint("Güçlü eşleşme: "+top.name+" (%"+pct+").","good");
       }else if(top.finalScore>=.5){
@@ -5588,7 +5591,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="19Ara-s229";
+const HZ_SURUM="19Ara-s230";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
