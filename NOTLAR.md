@@ -1456,3 +1456,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Neden (benim hatam, s223): kaydırmalı aramada yalnız %20 kanal testinin skoru (k20.skor) eşiğe bakılıyordu; normal eşleşmedeki şekil puanı (finalScore) hiç yoktu. 4 mum × 38 formasyon → neredeyse her coin "uydu". Testte de 12'de 8 çıkmıştı; uyarı işaretiydi, fark etmedim.
 - Yapılan: KAYDIR_MUM=0 (kod duruyor, şekil puanıyla yeniden yapılmadan açılmayacak). Açılışta bir kez: kay>0 olan takip kayıtları silinir; aynı kayıtların Elenenler, iz (📉) kayıtları silinir; kütüphanedeki tespit / sonuç / puan olayları geri alınır (iptal listesine yazılmaz). 15 dk ve kay'sız kayıtlar dokunulmaz.
 - Test: kay kaydı → takip/cop/iz'den silindi, tespit 150→149, sonuç 5/5→4/4; kay'sız kayıt aynen kaldı; ikinci açılışta tekrar geri alma yok.
+
+## 19Ara-s226 — Kuralsız QM'lere hedef
+- Kullanıcı (SIREN kartı): "Burada hedef için fiyat girmemiş?" — 10 QM'nin (8 kısa/yeni çizim + 12-17 06:49, 06:59) hedef kuralı yoktu → yak=null → bu formasyonlar hiç "hedef" alamıyor, yalnız bozulma/süre ile bitiyordu.
+- Kullanıcı seçimi: QM standardı %42 (BOS+OB, diğer QM'lerle aynı). " kısa"/" yeni" ekli ad önce eski adın kuralını alır (12-09 03:15 yeni → %47). Geçmiş ❌'ler KALSIN (kullanıcı). Yalnız yeni kayıtlar hedefli; mevcut açık kayıtlar hedefsiz devam eder.
+- Test: 10 formasyonun hepsi artık kurallı; eski kurallar aynı.

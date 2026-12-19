@@ -1070,6 +1070,11 @@ window.__formasyonBitis=ad=>{
   {const ad2=BITIS_TAKMA[ad]||ad,y=lo?"LO":"SH";
    for(const[re,yy,tip,o,k,kay]of BITIS_TUR)if(re.test(ad2)&&(!yy||yy===y))return{tip,oran:o,kural:k,kaynak:kay};}
   if(BITIS_KURAL[ad])return{oran:BITIS_KURAL[ad][0],kural:BITIS_KURAL[ad][1]};
+  /* 19Ara-s226 (kullanıcı: "hedef için fiyat girmemiş"): kural tanımlı olmayan QM'ler (kısa/yeni çizimler, 12-17) hedefsiz kalıyordu →
+     önce aynı formasyonun eski adı (" kısa"/" yeni" eki atılır), yoksa QM standardı %42 (BOS+OB, diğer QM'lerle aynı). Kullanıcı seçimi. */
+  if(/\bQM\b/.test(ad)){const kok=ad.replace(/\s+(kısa|kisa|yeni)\b.*$/i,"").trim();
+    if(BITIS_KURAL[kok])return{oran:BITIS_KURAL[kok][0],kural:BITIS_KURAL[kok][1]};
+    return{oran:.42,kural:"QM standardı (BOS+OB): hareket = formasyon boyunun %42'si"};}
   return null;
 };
 /* 8Ara-s88: elle düzeltme — skora (t: takip, d: tuttu) ve puana fark ekler */
@@ -5577,7 +5582,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="19Ara-s225";
+const HZ_SURUM="19Ara-s226";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
