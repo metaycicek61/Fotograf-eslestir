@@ -5591,7 +5591,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="19Ara-s231";
+const HZ_SURUM="19Ara-s232";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7970,11 +7970,11 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         takipKaydet();}catch(_){}}}
     finally{listeTamamlaniyor=false;takipCiz();}}
   setTimeout(()=>{try{listeTamamla();}catch(_){}},4000);
-  async function devamKontrol(){
-    if(devamCalisiyor)return;devamCalisiyor=true;
+  async function devamKontrol(sec){ /* s232: sec (Set) verilirse yalnız o Devam kayıtları kontrol edilir (canlı tetik); aday/Sıkı adımı atlanır */
+    if(devamCalisiyor)return false;devamCalisiyor=true;
     try{listeTamamla();}catch(_){}
     /* 12Ara-s163 (kullanıcı: "neyi kontrol ediyor, neden bitmiyor"): ilerleme göstergesi — 'Eşleşme 23/89 (sıkı tarama) • Devam 0/11' */
-    const adyL=takip.filter(x=>x.durum==="aday"),aktL=takip.filter(x=>AKTIF.has(x.durum));
+    const adyL=sec?[]:takip.filter(x=>x.durum==="aday"),aktL=takip.filter(x=>AKTIF.has(x.durum)&&(!sec||sec.has(x)));
     devamIl={a:0,aN:adyL.length,d:0,dN:aktL.length,coin:""};takipCiz();
     const ilCiz=()=>{const b=$("devamBtn");if(b)b.textContent=devamIlMetin();};
     try{for(const x of adyL){if(x.durum!=="aday")continue;devamIl.a++;devamIl.coin=x.coin;ilCiz();
@@ -8049,7 +8049,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
            formasyonun başarısızlığı değil, süzgecin işi. 🚫 devam etmedi PUAN ALMAZ. Puan yalnız Devam'daki sonuçtan: 🎯 +1, ❌ −1. */
         takipKaydet();takipCiz();
       }catch(e){}}
-    const aktL2=takip.filter(x=>AKTIF.has(x.durum));devamIl.faz=2;devamIl.dN=aktL2.length;
+    const aktL2=takip.filter(x=>AKTIF.has(x.durum)&&(!sec||sec.has(x)));devamIl.faz=2;devamIl.dN=aktL2.length;
     for(const x of aktL2){
       devamIl.d++;devamIl.coin=x.coin;ilCiz();
       try{const veri=await devamMumlar(x); /* s180: SAĞDAN (en yeni mum) girişe kadar, eksiksiz */
@@ -8126,11 +8126,26 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   function takipCanliAnahtar(x){return "T|"+(x.fut?"F:":"S:")+x.sym+"|"+x.ar+"|"+x.t0+(SY(x)?"|N":"");}
   function takipCanliEsitle(){
     const acik=$("takipIcerik")&&$("takipIcerik").style.display!=="none",iste=new Set();
-    if(acik)takip.filter(x=>AKTIF.has(x.durum)||x.durum==="aday").forEach(x=>{const k=takipCanliAnahtar(x);iste.add(k);canliAc(k,x.sym,x.fut,x.ar,x.t0,"takip");});
+    /* 19Ara-s232 (kullanıcı: "bu sonuç gösterdi ki canlı gösterge lazım" — SH Ayı flaması: canlı fiyat hedefin altına inmiş, kart hâlâ Devam):
+       Devam'daki kayıtların canlı akışı sayfa görünürken HER ZAMAN açık (önce yalnız Takip bölümü açıkken); aday'lar eskisi gibi. */
+    takip.filter(x=>(acik&&x.durum==="aday")||(AKTIF.has(x.durum)&&document.visibilityState==="visible")).forEach(x=>{const k=takipCanliAnahtar(x);iste.add(k);canliAc(k,x.sym,x.fut,x.ar,x.t0,"takip");});
     canli.forEach((st,key)=>{if(st.kaynak==="takip"&&!iste.has(key)){st.istenen=false;try{st.ws&&st.ws.close();}catch(_){}canli.delete(key);}});
     if(!canli.size&&canliSaat){clearInterval(canliSaat);canliSaat=null;}
     takipCanliCiz();}
+  /* s232: CANLI TETİK — Devam kaydının canlı fiyatı hedefe (🎯) ya da bozulma sınırına (🛑) değerse o kayıt HEMEN kontrol edilir
+     (mum kapanışı beklenmez). Karar yine devamKontrol'de, açık mumun iğnesiyle (s218 kuralı) — yani sonuç mum kapanışında verilecek
+     kararla AYNI, yalnız erken. Kayıt başına en çok dakikada bir. */
+  const canliTetikSira=new Set();
+  function canliTetik(){
+    takip.forEach(x=>{if(!AKTIF.has(x.durum))return;const st=canli.get(takipCanliAnahtar(x));if(!st||!st.acik)return;
+      const hed=x.yak!=null&&(x.yon>0?st.maxH>=x.yak:st.minL<=x.yak),boz=x.bozSinir!=null&&(x.yon>0?st.minL<x.bozSinir:st.maxH>x.bozSinir);
+      if((hed||boz)&&Date.now()-(x.canliTetikT||0)>60000){x.canliTetikT=Date.now();x.canliTetikNe=hed?"hedef":"bozulma";canliTetikSira.add(x);}});
+    if(!canliTetikSira.size||devamCalisiyor)return;
+    const sec=new Set(canliTetikSira);canliTetikSira.clear();
+    devamKontrol(sec).then(r=>{if(r===false)sec.forEach(x=>{x.canliTetikT=0;});}).catch(()=>{});}
+  setInterval(()=>{try{if(takip.some(x=>AKTIF.has(x.durum)))takipCanliEsitle();}catch(_){}},15000);
   function takipCanliCiz(){
+    try{canliTetik();}catch(_){}
     const ic=$("takipIcerik");if(!ic||ic.style.display==="none")return;
     const yz=v=>(v>=0?"+":"")+(v*100).toFixed(2).replace(".",",")+"%";
     takip.filter(x=>AKTIF.has(x.durum)||x.durum==="aday").forEach(x=>{const k=takipCanliAnahtar(x),st=canli.get(k);

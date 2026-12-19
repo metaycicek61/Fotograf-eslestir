@@ -1518,3 +1518,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yapılan: periyot her döngü adımında seçili aralıktan alınır (otoPGuncelle); açılış kontrolü de seçili aralığa göre. 15 dk'da davranış aynı (tablet etkilenmez). Kurallar, eşleştirme DEĞİŞMEDİ.
 - Test (5 dk, 🔢, sahte Binance): saat 07:05'te bekleme "07:06" (önce 07:16 olurdu); hata yok.
 - Not: kontrolcü sohbetten yapıldı.
+
+## 19Ara-s232 — Canlı tetik: Devam'daki formasyon hedefe/bozulmaya değince HEMEN karar
+- Kullanıcı (SH Ayı flaması kartı, 18:07): canlı fiyat 0,0006 hedefin (0,0006083) altına inmiş, kart hâlâ Devam → "Bu sonuç gösterdi ki canlı gösterge lazım."
+- Neden: canlı akış (WebSocket, s108/s111) vardı ama yalnız Takip bölümü açıkken ve yalnız GÖSTERİYORDU ("karar vermez"). Karar mum kapanışı +1 dk'daki devamKontrol'ü bekliyordu (15 dk'da 16 dk'ya kadar gecikme).
+- Yapılan: (1) Devam'daki kayıtların canlı akışı sayfa görünürken HER ZAMAN açık (aday'lar eskisi gibi yalnız bölüm açıkken). (2) canliTetik: canlı fiyat hedefe (🎯) ya da bozulma sınırına (🛑) değerse yalnız o kayıt için devamKontrol(sec) hemen çalışır (Sıkı/aday adımı atlanır). Karar kuralı AYNI (açık mumun iğnesi, s218) → sonuç mum kapanışındakiyle aynı, yalnız erken. Kayıt başına en çok dakikada bir.
+- Test (sahte Binance + sahte WebSocket, Takip bölümü kapalı): açılış kontrolünde devam kaldı; canlı mesaj hedefin altını gösterince 1 sn içinde "hedef", bitiş mumu = açık mum. Hata yok.
+- Not: kontrolcü sohbetten yapıldı. iPhone'da Safari arka plandayken akış durur; sayfa öne gelince yeniden bağlanır, kaçan dokunuşu mum kontrolü yakalar.
