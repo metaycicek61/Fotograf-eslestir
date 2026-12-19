@@ -5591,7 +5591,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="19Ara-s230";
+const HZ_SURUM="19Ara-s231";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7646,7 +7646,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      AI modu SÜREKLİ DÖNGÜ: listeler sırayla, bitince başa döner. Bir liste aynı kapanmış mumla ikinci kez taranmaz (sonuç değişmez):
      döngü başa döndüğünde sıradaki liste bu mumla zaten taranmışsa yeni mum kapanışına (+1 dk) kadar beklenir. Her yeni mumda
      sırası gelince önce 🔭 eşleşme + 🧪 devam kontrolü yapılır. */
-  const OTO_P=15*60000,otoPer=t=>Math.floor(t/OTO_P);oto.listeMum=oto.listeMum||{};oto.devamMum=-1;oto.ptr=oto.ptr||0;oto.dongu={t:0,uyan:0,liste:0};
+  /* 19Ara-s231 (kullanıcı: 5 dk seçiliyken "yeni mumla devam: 07:16"): AI döngüsünün periyodu 15 dk'ya SABİTTİ (AI yalnız 15 dk varken yazılmıştı)
+     → 5 dk'da tarama ve Devam kontrolü 15 dk'da bir yapılıyordu. Artık periyot = seçili mum aralığı (her döngü adımında güncellenir). */
+  let OTO_P=15*60000;const otoPer=t=>Math.floor(t/OTO_P),otoPGuncelle=()=>{try{const d=aralikDk();if(d>0)OTO_P=d*60000;}catch(_){}};oto.listeMum=oto.listeMum||{};oto.devamMum=-1;oto.ptr=oto.ptr||0;oto.dongu={t:0,uyan:0,liste:0};
   /* 14Ara-s199 (kullanıcı: "tarama yarım kalsa bile açıldığında kaldığı yerden devam etsin"): tur ilerlemesi (hangi liste, tur başı,
      bulunan/coin sayısı) kaydedilir; Safari sayfayı yeniden yüklese bile tur kaldığı listeden sürer. 6 saatten eski ilerleme yok sayılır. */
   const otoIlerKaydet=()=>{try{localStorage.setItem("otoIlerleme",JSON.stringify({ptr:oto.ptr,dongu:oto.dongu,z:Date.now()}));}catch(_){}};
@@ -7672,7 +7674,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     try{
       while(oto.acik){
         if(taraniyor){oto.adim="elle tarama bitince devam";ktCiz();await otoUyku(5000);continue;}
-        const simdi=Date.now(),per=otoPer(simdi),hazir=simdi>=per*OTO_P+60000; /* kapanıştan 1 dk sonra veri hazır sayılır */
+        otoPGuncelle();const simdi=Date.now(),per=otoPer(simdi),hazir=simdi>=per*OTO_P+60000; /* kapanıştan 1 dk sonra veri hazır sayılır */
         if(hazir&&oto.devamMum!==per){oto.devamMum=per;oto.adim="🔁 eşleşme + formasyon devam kontrolü";ktCiz();try{await devamKontrol();}catch(_){}}
         /* 12Ara-s172 (kullanıcı: "AI bir bölümde kapanıp diğerinde çalışsın; tam bir tur taradıktan sonra yeni tarama yapmadan yalnız Eşleşme
            ve Devam'ı takip etsin — bekçi"): TARAMA MODU — sürekli | 1 tur sonra dur | kapalı (yalnız bekçi). Bekçi her yeni mumda
@@ -7747,7 +7749,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   let acilisKontrolPer=-1;
   const acilisKontrol=()=>{try{if(oto.acik||devamCalisiyor||taraniyor||document.visibilityState!=="visible")return;
     if(!takip.some(x=>x.durum==="aday"||AKTIF.has(x.durum)))return;
-    const per=Math.floor((Date.now()-60000)/(15*60000));if(per===acilisKontrolPer)return;acilisKontrolPer=per;devamKontrol();}catch(_){}};
+    const per=Math.floor((Date.now()-60000)/((aralikDk()||15)*60000)); /* s231: seçili aralık */if(per===acilisKontrolPer)return;acilisKontrolPer=per;devamKontrol();}catch(_){}};
   setTimeout(acilisKontrol,5000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(acilisKontrol,2000);});
   function otoHtml(){

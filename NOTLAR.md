@@ -1511,3 +1511,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yapılan (yalnız görünüm): #hint yüksekliği SABİT 2 satır (13 px yazı), uzun yazı "…" ile kesilir; #sensorStatus tek satır. "İlk iki sonuç çok yakın" yazısı kısaltıldı ("… A / B."). Okuma/eşleştirme mantığı DEĞİŞMEDİ.
 - Test (390 px telefon görünümü): 6, 67 ve 360 karakterlik yazıda kutu hep 48 px, sensör satırı hep 24 px.
 - Not: Bu sürüm ikinci sohbetten (kontrolcü) yapıldı; s229 ana sohbetindi.
+
+## 19Ara-s231 — AI döngüsü seçili mum aralığıyla çalışır (5 dk'da 15 dk bekliyordu)
+- Kullanıcı (telefon, 5 dk, 🔢 ilk tur ekranı): "yeni mumla devam: 07:16" — 5 dk'da 07:06 olmalıydı.
+- Neden (eski eksik): AI döngüsünün periyodu OTO_P = 15 dk SABİTTİ (AI yalnız 15 dk varken yazılmış). 5 dk seçiliyken tarama ve Devam kontrolü 15 dk'da bir yapılıyordu → 5 dk denemeleri (s223–s228) aslında 3 mumda bir taranıyordu. Açılış kontrolü (s201) de 15 dk'ya göreydi.
+- Yapılan: periyot her döngü adımında seçili aralıktan alınır (otoPGuncelle); açılış kontrolü de seçili aralığa göre. 15 dk'da davranış aynı (tablet etkilenmez). Kurallar, eşleştirme DEĞİŞMEDİ.
+- Test (5 dk, 🔢, sahte Binance): saat 07:05'te bekleme "07:06" (önce 07:16 olurdu); hata yok.
+- Not: kontrolcü sohbetten yapıldı.
