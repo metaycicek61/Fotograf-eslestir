@@ -1461,3 +1461,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı (SIREN kartı): "Burada hedef için fiyat girmemiş?" — 10 QM'nin (8 kısa/yeni çizim + 12-17 06:49, 06:59) hedef kuralı yoktu → yak=null → bu formasyonlar hiç "hedef" alamıyor, yalnız bozulma/süre ile bitiyordu.
 - Kullanıcı seçimi: QM standardı %42 (BOS+OB, diğer QM'lerle aynı). " kısa"/" yeni" ekli ad önce eski adın kuralını alır (12-09 03:15 yeni → %47). Geçmiş ❌'ler KALSIN (kullanıcı). Yalnız yeni kayıtlar hedefli; mevcut açık kayıtlar hedefsiz devam eder.
 - Test: 10 formasyonun hepsi artık kurallı; eski kurallar aynı.
+
+## 19Ara PLAN — 🔢 Sayı kütüphanesi (resim yerine sayıyla eşleştirme) — ADIM 1 başladı
+- Kullanıcı kararı: ayrı bir sayı kütüphanesi; eski görsel kütüphane/puan/karne DEĞİŞMEZ. Cihaz başına "Eşleştirme kaynağı: 🖼 Görsel / 🔢 Sayı". 🔢 kayıtlar etiketli, karne ayrı. Sıkı/Devam/Sonuç zinciri aynı. Görsel kontrol ekranda kalır (grafik sayılardan çizilir, formasyon bölümü işaretlenir). Adım adım; her adım onaylı.
+- Adım 1 (taslak): yalnız 7 KRAL formasyon (SH OBO, SH Ayı flaması, LO Boğa flaması, LO Ters OBO, LO Düşen takoz, LO QM 12-07 04:05, SH QM 12-07 04:08) site okuyucusuyla (referenceSequence) mum dizisine çevrildi → araclar/sayi_kutuphane/sayi_kutuphane_kral.json (o/h/l/c, 0 = formasyonun en düşüğü, 100 = en yükseği). Kontrol görselleri kullanıcıya gönderildi; onay BEKLİYOR. Siteye henüz hiçbir şey eklenmedi.
+- Sıradaki: Adım 2 sayı motoru (+ rastgele veride "her coin uyuyor" olmamalı testi), Adım 3 seçim düğmesi + 🔢 etiketi + ayrı karne.
