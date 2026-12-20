@@ -1571,3 +1571,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "Şu andaki incelemede kanal formasyonunu kaldırıp sadece mum formasyonlarını koyalım; inceleme o şekilde olsun, hata nerede bulalım."
 - Yapılan (yalnız 🔍 Tek coin incele, tarama kuralı DEĞİŞMEDİ): formasyonun mumları (sayı kütüphanesi) grafiğin mumlarının üstüne yarı saydam (yükselen mavi, düşen mor) bindirilir; yerleşim motorla aynı (son 2 mumun gövde ortası sabit, yükseklik = bölüm boyu). Her mumun altında ✓ (renk aynı ve gövde ortası bölüm boyunun %15'i içinde), ↕ (renk aynı, yükseklik uzak), ✗ (renk ters). Satırda "mum uyumu X/N". Son 2 mumu tutmayan formasyonların mumları da gösterilir (hatayı görmek için).
 - Test (SH OBO yerleştirilmiş coin): OBO 33/33 ✓, birebir üst üste; Simetrik üçgen 6/31, mumlar açıkça ayrık. Not: kontrolcü sohbetten yapıldı.
+
+## 20Ara PLAN (YARIN, kullanıcı 07:18) — 🔢 taramayı incelemedeki gibi KANALSIZ yap
+- Kullanıcı: "BTC için yaptığımız kanalsız değişikliği tüm taramalar için sayısal modda ayarlanmış istiyorum." (Geç oldu, yarına.)
+- Kapsam: (1) 🔢 KARAR: kanal içi testi kararın dışına (s236/s239'daki kanal şartı kalkar). Sıra: önce son 2 mum (tutmazsa değerlendirilmez) → şekil benzerliği (son 2 muma sabit yerleşim). (2) 🔢 tarama ekranı (kamera kutusu): kanal bantları yerine formasyonun KENDİ MUMLARI üst üste + mum başına ✓/↕/✗ (s240 inceleme görünümü). Kanal kodu silinmez; 14 klasik formasyona elle kanal verildiğinde yeniden açılabilir.
+- Dayanak: 20 formasyonun 14'ünde kanal OTOMATİK (zikzak), güvenilir değil. Ölçüm: kanalsız (son 2 + şekil) rastgele yanlış eşleşme ~%0,7 (kanallı %0,43), yakalama aynı (hafif %100, orta %91). Gerçek BTC 5 dk'da SH QM 04:08 ✅ (kanallı ve kanalsız ikisinde de).
+- Yayından önce: rastgele veride ölçüm + tur testi + node --check. Sürüm s241.
