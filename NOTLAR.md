@@ -1583,3 +1583,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yapılan: (1) 🔢 karar (tarama, Sıkı, inceleme): kanal şartı çıktı → önce son 2 mum (tutmazsa değerlendirilmez), sonra şekil benzerliği (formasyonun kendi eşiği; Sıkı'da yüksek eşik). Kanal kodu duruyor (window.__SY_KANAL_KARAR=true ile geri açılır). (2) Tarama ekranı (kamera kutusu) incelemedeki gibi: formasyonun kendi mumları üst üste + mum başına ✓/↕/✗; yazı: "[✅] formasyon • son 2 ✓ • benzerlik %X/Y ✓✗ • mum a/b".
 - Ölçüm (3000 rastgele, gerçek kütüphane): yanlış eşleşme %0,63 (kanallı %0,43), Sıkı eşiği %0; yakalama hafif %100, orta %93. Tur testi: SH OBO "✅ … benzerlik %100/71 ✓ • mum 33/33"; rastgele "Ayı flaması • %68/80 ✗ • mum 13/30". Hata yok.
 - Plan: tablet 15 dk + 🔢 (kanalsız) ile başlar. Kontrolcü sohbetten yapıldı.
+
+## 20Ara-s242 — 🔢 Eşleşme'de son 2 mum ŞART DEĞİL (Sıkı'da aynen)
+- Kullanıcı (21:41): "Tarama aşamasındaki son 2 mum şartını kaldırıp tarama yapalım; şu ana kadar hiç eşleşme ve devam bulamadık. Kaldır, eşleşme grafik olarak devam edelim."
+- Yapılan: 🔢 Eşleşme (tarama ve 🔍 inceleme) yalnız şekil benzerliği (formasyonun kendi eşiği, son 2 muma sabit yerleşim). Sıkı Adım 2: son 2 mum + yüksek eşik DEĞİŞMEDİ (yanlışlar orada elenir). Yazı: "benzerlik %X/Y ✓✗ • son 2 ✓/✗ (Sıkı'da bakılır)". Geri almak: window.__SY_ES_SON2=true.
+- Ölçüm: rastgele Eşleşme %0,87 → %2,03 (140 coinlik turda ~1 → ~3); Sıkı %0,13 (aynı); yakalama hafif %100, orta %93 → %100. Tur testi: SH OBO "✅ … %100/71 ✓ • son 2 ✓ • mum 33/33"; rastgele "Ters kahve fincanı %56/73 ✗ • son 2 ✗". Hata yok. Not: kontrolcü sohbetten yapıldı.
