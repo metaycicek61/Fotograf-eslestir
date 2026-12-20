@@ -1525,3 +1525,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yapılan: (1) Devam'daki kayıtların canlı akışı sayfa görünürken HER ZAMAN açık (aday'lar eskisi gibi yalnız bölüm açıkken). (2) canliTetik: canlı fiyat hedefe (🎯) ya da bozulma sınırına (🛑) değerse yalnız o kayıt için devamKontrol(sec) hemen çalışır (Sıkı/aday adımı atlanır). Karar kuralı AYNI (açık mumun iğnesi, s218) → sonuç mum kapanışındakiyle aynı, yalnız erken. Kayıt başına en çok dakikada bir.
 - Test (sahte Binance + sahte WebSocket, Takip bölümü kapalı): açılış kontrolünde devam kaldı; canlı mesaj hedefin altını gösterince 1 sn içinde "hedef", bitiş mumu = açık mum. Hata yok.
 - Not: kontrolcü sohbetten yapıldı. iPhone'da Safari arka plandayken akış durur; sayfa öne gelince yeniden bağlanır, kaçan dokunuşu mum kontrolü yakalar.
+
+## 20Ara-s233 — "Coin başı" süre yalnız tarama süresinden (bekleme ayrı)
+- Kullanıcı (telefon, 5 dk, 🔢; 19 Ara 20:55 → 20 Ara 05:12 ekranları): "coin başı saniye giderek artıyor" — 0,7 → 2,1–2,4 sn; yenileme ve 5G'de de aynı; her tur "tam 5 dk".
+- Neden (ölçüm hatası, tarama yavaşlamadı): s231'den beri 5 dk'da tur her seferinde mum kapanışını aşıyor; döngü yeni mum için 1 dk veri bekliyor (hazir) + önce takip kontrolü yapıyor; bu bekleme duvar saatiyle tur süresine giriyor ve 140 coine bölünüyordu. (15 dk'da tur kapanışa denk gelmediği için görünmüyordu.)
+- Yapılan: her liste taramasının süresi (ktTara) ayrıca toplanır (dongu.tara); coin başı = tarama süresi / coin. Aradaki bekleme "⏳ N dk yeni mum verisi + takip kontrolü beklendi — coin başına sayılmadı" diye ayrıca yazılır. Tur süresi (dk) aynı ölçülür. Tarama/eşleştirme DEĞİŞMEDİ.
+- Test (5 dk, 🔢, sahte Binance): "60 coin, coin başı 0,5 sn"; hata yok. Not: kontrolcü sohbetten yapıldı.
