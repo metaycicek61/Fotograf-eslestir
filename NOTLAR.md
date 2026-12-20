@@ -1601,3 +1601,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yalnız EŞLEŞME: S bandı ×1,25 (±8–12 → ±10–15) ve %80 → %75; şekil grubunda eşik −3 puan (esikGevsek). Tarama + 🔍 inceleme. SIKI DEĞİŞMEDİ: S bandı ×1 ve %90 + son 2 mum; şekil grubunda sıkı eşiği + son 2. Ekranda Eşleşme bandı (×1,25) çizilir.
 - Ölçüm: rastgele Eşleşme %0,67 → %7,67 (140 coinde ~10/tur; Sıkı eler), Sıkı %0,13; yakalama hafif/orta %100; çok bozuk (boz 12) %87 → %97 (seçenek ölçümü). Reddedilen: B (%32, turda ~45), C (%69, turda ~96) — "her coin uyuyor" riski.
 - Tur testi: SH OBO "✅ … S bandı %100/75 ✓"; rastgele "Simetrik üçgen S bandı %32/75 ✗". Hata yok. Not: kontrolcü sohbetten yapıldı.
+
+## 20Ara-s245 — ⏱ 5+15 modu (AI / bekçi)
+- Kullanıcı: "Bekçiye görev ver: 3 kez 5 dk, 1 kez 15 dk tarama yapsın tablette".
+- AI kutusunda ⏱ 5+15 düğmesi (cihazda saklanır, localStorage otoCift). Yalnız normal AI (sürekli) modunda çalışır.
+- Her 15 dk kapanışında (+1 dk) önce TAM 15 dk turu; tur bitince 5 dk'ya döner, her 5 dk kapanışında 5 dk turu → 15 dakikada 3×5 dk + 1×15 dk.
+- Aralık değişince tablolar ve tur sırası sıfırlanır. Takip kayıtları kendi aralığıyla (x.ar) izlenir. Seçili aralık (veriAralik) kaydedilmez.
+- Test (sahte veri, 🔢): 15 dk turu 7 liste → 5 dk'ya geçti → sonraki 5 dk kapanışlarında 5 dk turları. Hata yok.
