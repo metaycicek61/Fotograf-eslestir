@@ -2354,7 +2354,7 @@ window.__sayiCiz=async function(coin,m,S,F,tuval){try{
   if(!tuval&&window.__inceleAcik)return; /* s238: inceleme sürerken AI çizimi kamera ekranına çizmeye devam eder ama inceleme kendi tuvalinde */
   if(document.visibilityState!=="visible"||!m||!m.length)return;
   let W,H,x0,x1,y0,y1,g;
-  if(tuval){W=1080;H=620;tuval.width=W;tuval.height=H;tuval.style.display="block";g=tuval.getContext("2d");x0=20;x1=W-20;y0=70;y1=H-30;}
+  if(tuval){W=1080;H=660;tuval.width=W;tuval.height=H;tuval.style.display="block";g=tuval.getContext("2d");x0=20;x1=W-20;y0=70;y1=H-60;}
   else{const cb=document.querySelector(".cameraBox"),br=cb?cb.getBoundingClientRect():{width:16,height:9};
   W=1080;H=Math.max(300,Math.round(W*(br.height||9)/(br.width||16)));
   try{stopCameraStream();}catch(_){}
@@ -2375,6 +2375,26 @@ window.__sayiCiz=async function(coin,m,S,F,tuval){try{
     let t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));if(b-t<5){const o_=(t+b)/2;t=o_-2.5;b=o_+2.5;}
     const yh=Math.min(Y(k.h),t-4),yl=Math.max(Y(k.l),b+4);g.fillStyle=col;g.fillRect(x-1,yh,2,yl-yh);g.fillRect(x-sp*.38,t,sp*.76,b-t);});
   let kIc=null;
+  /* 20Ara-s240 (kullanıcı: "incelemede kanal formasyonunu kaldırıp sadece mum formasyonlarını koyalım, hata nerede bulalım"):
+     İNCELEMEDE (tuval) kanal yerine formasyonun KENDİ MUMLARI (sayı kütüphanesi) grafiğin mumlarının üstüne yarı saydam bindirilir.
+     Yerleşim motorla aynı: son 2 mumun gövde ortası sabit, yükseklik = bölümün boyu. Her mumun altında ✓/✗: renk aynı VE gövde ortası
+     bölüm boyunun %15'i içinde. Yalnız gösterim; tarama kuralı değişmez. */
+  if(tuval&&r&&r.bas!=null&&F){
+    const L=Math.min(F.mumlar.length,r.son-r.bas+1),b0=r.son-L+1,w=m.slice(b0,r.son+1);let wl=Infinity,wh=-Infinity;w.forEach(k=>{if(k.l<wl)wl=k.l;if(k.h>wh)wh=k.h;});
+    const D=wh-wl,olc=D/100,orta=k=>(k.o+k.c)/2,fm=F.mumlar,nF=fm.length;
+    if(D>0){const gm=(orta(m[N-1])+orta(m[N-2]))/2,ff=(orta(fm[nF-1])+orta(fm[nF-2]))/2,FY=v=>gm+(v-ff)*olc;let tut=0;
+      g.fillStyle=r.gecti?"rgba(34,197,94,.08)":"rgba(124,58,237,.06)";g.fillRect(x0+b0*sp,y0-6,L*sp,y1-y0+12);
+      for(let j=0;j<L;j++){const q=fm[nF-L+j],k=m[b0+j],x=X(b0+j),up=q.c>=q.o;
+        const t=Y(FY(Math.max(q.o,q.c))),b=Y(FY(Math.min(q.o,q.c))),yh=Y(FY(q.h)),yl=Y(FY(q.l));
+        g.strokeStyle=up?"rgba(37,99,235,.95)":"rgba(147,51,234,.95)";g.fillStyle=up?"rgba(37,99,235,.22)":"rgba(147,51,234,.22)";g.lineWidth=2;
+        g.beginPath();g.moveTo(x,yh);g.lineTo(x,Math.min(t,b));g.moveTo(x,Math.max(t,b));g.lineTo(x,yl);g.stroke();
+        g.fillRect(x-sp*.45,t,sp*.9,Math.max(3,b-t));g.strokeRect(x-sp*.45,t,sp*.9,Math.max(3,b-t));
+        const renk=Math.sign(k.c-k.o)===Math.sign(q.c-q.o),kon=Math.abs(orta(k)-FY(orta(q)))<=.15*D,ok=renk&&kon;if(ok)tut++;
+        g.fillStyle=ok?"#16a34a":"#dc2626";g.font="bold 20px -apple-system,sans-serif";g.fillText(ok?"✓":(renk?"↕":"✗"),x-7,y1+24);}
+      r.mumUyum={tut,L};}
+    g.fillStyle="#111827";g.font="bold 30px -apple-system,sans-serif";g.fillText(coin+" • "+N+" mum • "+r.ad+" ("+(r.son-r.bas+1)+" mum)",x0,Math.max(34,y0-16));
+    g.font="18px -apple-system,sans-serif";g.fillStyle="#374151";g.fillText("mavi/mor = formasyonun mumları • ✓ tuttu • ↕ renk aynı, yükseklik uzak • ✗ renk ters",x0,H-4);
+    return;}
   const YR=(r&&r.bas!=null&&KB&&r.yonUyum!==false&&window.__sayiYerlesim)?window.__sayiYerlesim(m,r,KB):null;
   if(YR){ /* s235: formasyonun KANAL BANTLARI — kütüphaneden; s239: son 2 muma sabit yerleşim (motorla aynı); son 2 mum ters ise çizilmez */
     const{L,b0,F:FY}=YR,P=v=>Y(FY(v)),B=KB.bant.slice(KB.n-L);let ic=0;
@@ -5663,7 +5683,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="20Ara-s239";
+const HZ_SURUM="20Ara-s240";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7315,9 +7335,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     return (r.gecti?"✅ ":"")+r.ad+" ("+r.n+" mum) • son 2 ✓"
       +(k?" • kanal %"+Math.round(k.oran*100)+"/"+Math.round(k.esik*100)+(k.oran>=k.esik?" ✓":" ✗")+(k.sonOran<SY_SON?" (son bölüm %"+Math.round(k.sonOran*100)+" ✗)":""):" • kanal yok")
       +" • benzerlik %"+p+"/"+e+(p>=e?" ✓":" ✗");};
-  function incGoster(i){if(!inc.L.length)return;inc.i=(i+inc.L.length)%inc.L.length;const r=inc.L[inc.i];
-    window.__sayiCiz(inc.coin,inc.m,{en:r},SAYI_KUT.f.find(F=>F.ad===r.ad),$("inceleTuval"));
-    $("inceleSatir").textContent=(inc.i+1)+"/"+inc.L.length+" • "+incSatir(r);
+  async function incGoster(i){if(!inc.L.length)return;inc.i=(i+inc.L.length)%inc.L.length;const r=inc.L[inc.i];
+    await window.__sayiCiz(inc.coin,inc.m,{en:r},SAYI_KUT.f.find(F=>F.ad===r.ad),$("inceleTuval"));
+    $("inceleSatir").textContent=(inc.i+1)+"/"+inc.L.length+" • "+(r.mumUyum?"mum uyumu "+r.mumUyum.tut+"/"+r.mumUyum.L+" • ":"")+incSatir(r);
     $("inceleListe").innerHTML=inc.L.map((x,j)=>'<div data-inc="'+j+'" style="padding:5px 6px;margin:2px 0;border-radius:6px;cursor:pointer;background:'+(j===inc.i?'#4c1d95':(x.gecti?'#14532d':'#111827'))+'">'+(j+1)+'. '+incSatir(x).replace(/</g,"&lt;")+'</div>').join("");}
   function incAdim(){clearTimeout(inc.tm);if(inc.dur||!window.__inceleAcik)return;inc.tm=setTimeout(()=>{incGoster(inc.i+1);incAdim();},2500);}
   async function incBasla(){
