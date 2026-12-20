@@ -1555,3 +1555,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Neden: s234'teki 🔢 ekran çiziminde sakin mumlar (açılış ≈ kapanış, fitil yok; az işlemli coinlerde sık) 1–2 px çizgi kalıp kayboluyordu. Sayılar EKSİK DEĞİL: motor 80 mumu tam alıyor (eksik mum olursa zaten karşılaştırmaz — veriTamam). 🖼'daki okuyucuGorseli (7Ara-s58) bunu "gövde ≥ 5 px, fitil gövdeden ≥ 4 px taşar" kuralıyla çözmüştü.
 - Yapılan: 🔢 ekran çizimi aynı kural ve aynı renkler (rgb(38,166,154) / rgb(239,83,80)). Yalnız çizim; karar DEĞİŞMEDİ.
 - Test: mumların yarısı tamamen hareketsiz (o=h=l=c) grafik → hepsi küçük artı olarak görünüyor, atlanan yok. Not: kontrolcü sohbetten yapıldı.
+
+## 20Ara-s238 — 🔍 Tek coin incele (🔢 20 formasyon tek tek)
+- Kullanıcı: "Taramayı yavaşlatalım; tek bir coin üzerinde tüm formasyonları nasıl eşleştirdiğine bakalım, sonra eksik nerede net buluruz." + "BTC'yi seçelim."
+- Yapılan (YALNIZ GÖSTERİM): takip düğmelerinin altında açılır "🔍 Tek coin incele" (varsayılan BTC). İncele → seçili aralıkta coinin son 80 tam mumu (spot, yoksa futures); 20 formasyonun HER BİRİ sağ uç sabit, kendi mum sayısı kadar bölüme, kütüphane kanallarıyla kendi tuvalinde 2,5 sn arayla çizilir; ⏸/▶ durdur-devam; altta 20 satırlık liste (benzerlik %/eşik, kanal içi %/eşik, son bölüm, son 2 mum; uyanlar yeşil), satıra dokununca o formasyon. Karar kuralı sayiOku ile aynı (Eşleşme modu). __sayiCiz'e hedef tuval seçeneği; inceleme açıkken AI'ın kamera çizimi durur.
+- Test (telefon boyutu, 5 dk, sahte BTC): 20 satır, adımlama, satır seçimi, ⏸; hata yok. Not: kontrolcü sohbetten yapıldı.
