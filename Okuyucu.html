@@ -2346,7 +2346,7 @@ window.__kanalBant=async function(ad){
     const R=H._R;let lo=-Infinity,hi=Infinity;R.forEach(c=>{if(c.bottom>lo)lo=c.bottom;if(c.top<hi)hi=c.top;});
     const V=y=>(lo-y)/Math.max(1e-9,lo-hi)*100;
     const bant=R.map((c,j)=>{const no=j+1,ch=H.kanallar.find(k=>no>=k.mumlar[0]&&no<=k.mumlar[1])||H.kanallar[H.kanallar.length-1],y=ch.egim*c.x+ch.kesisim;
-      return{u:V(y+ch.ust),a:V(y+ch.alt),k:H.kanallar.indexOf(ch),p:ch.pay||.2};});
+      return{u:V(y+ch.ust),a:V(y+ch.alt),k:H.kanallar.indexOf(ch),p:ch.pay||.2,m:V((c.bodyTop+c.bodyBottom)/2)};});
     const o={n:R.length,bant,sbBas:sonBolumBas(H,R.length),otomatik:!!H.otomatik};kanalBantOnb.set(ad,o);return o;
   }catch(_){kanalBantOnb.set(ad,null);return null;}};
 window.__sayiCiz=async function(coin,m,S,F,tuval){try{
@@ -2375,10 +2375,10 @@ window.__sayiCiz=async function(coin,m,S,F,tuval){try{
     let t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));if(b-t<5){const o_=(t+b)/2;t=o_-2.5;b=o_+2.5;}
     const yh=Math.min(Y(k.h),t-4),yl=Math.max(Y(k.l),b+4);g.fillStyle=col;g.fillRect(x-1,yh,2,yl-yh);g.fillRect(x-sp*.38,t,sp*.76,b-t);});
   let kIc=null;
-  if(r&&r.bas!=null&&KB){ /* s235: formasyonun KANAL BANTLARI — kütüphaneden; pencerenin kendi en düşük/en yükseğine ölçeklenir (motorla aynı) */
-    const L=Math.min(KB.n,r.son-r.bas+1),b0=r.son-L+1,w=m.slice(r.bas,r.son+1);let wl=Infinity,wh=-Infinity;w.forEach(k=>{if(k.l<wl)wl=k.l;if(k.h>wh)wh=k.h;});
-    const P=v=>Y(wl+v/100*(wh-wl)),B=KB.bant.slice(KB.n-L);let ic=0;
-    B.forEach((q,j)=>{const k=m[b0+j];if(Math.min(k.o,k.c)>=wl+q.a/100*(wh-wl)&&Math.max(k.o,k.c)<=wl+q.u/100*(wh-wl))ic++;});kIc=ic/L;
+  const YR=(r&&r.bas!=null&&KB&&r.yonUyum!==false&&window.__sayiYerlesim)?window.__sayiYerlesim(m,r,KB):null;
+  if(YR){ /* s235: formasyonun KANAL BANTLARI — kütüphaneden; s239: son 2 muma sabit yerleşim (motorla aynı); son 2 mum ters ise çizilmez */
+    const{L,b0,F:FY}=YR,P=v=>Y(FY(v)),B=KB.bant.slice(KB.n-L);let ic=0;
+    B.forEach((q,j)=>{const k=m[b0+j];if(Math.min(k.o,k.c)>=FY(q.a)&&Math.max(k.o,k.c)<=FY(q.u))ic++;});kIc=ic/L;
     const seg=[];B.forEach((q,j)=>{if(!seg.length||seg[seg.length-1].k!==q.k)seg.push({k:q.k,p:[]});seg[seg.length-1].p.push([X(b0+j),q]);});
     seg.forEach(sg=>{const half=sp/2,xs=sg.p.map(e=>e[0]);g.fillStyle="rgba(124,58,237,.10)";g.beginPath();
       sg.p.forEach((e,j)=>{const x=j?e[0]:e[0]-half;j?g.lineTo(x,P(e[1].u)):g.moveTo(x,P(e[1].u));});g.lineTo(xs[xs.length-1]+half,P(sg.p[sg.p.length-1][1].u));
@@ -2390,7 +2390,7 @@ window.__sayiCiz=async function(coin,m,S,F,tuval){try{
   sensorStatus.textContent="🔢 "+coin+" • "+N+" mum (Binance sayıları)";
   if(r){const p=Math.round((r.puan||0)*100),e=Math.round((r.esik||0)*100);
     const kn=r.kanal?(" • kanal içi %"+Math.round(r.kanal.oran*100)+"/"+Math.round(r.kanal.esik*100)+(r.kanal.gecti?" ✓":" ✗")):(kIc!=null?" • kanal içi %"+Math.round(kIc*100):"");
-    setHint((r.gecti?"✅ ":"")+r.ad+" • benzerlik %"+p+"/"+e+(p>=e?" ✓":" ✗")+kn+" • son 2 "+(r.yonUyum?"✓":"✗"),r.gecti?"":"warn");}
+    setHint(r.yonUyum===false?(r.ad+" • son 2 mum ✗ → değerlendirilmedi"):((r.gecti?"✅ ":"")+r.ad+" • son 2 ✓"+kn+" • benzerlik %"+p+"/"+e+(p>=e?" ✓":" ✗")),r.gecti?"":"warn");}
   else setHint("🔢 "+coin+": karşılaştırılacak formasyon yok (mum eksik)","warn");
 }catch(_){}};
 async function fotoDosyaOku(file){
@@ -5663,7 +5663,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="20Ara-s238";
+const HZ_SURUM="20Ara-s239";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7288,12 +7288,21 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      Kanallar kütüphaneden (window.__kanalBant, 🖼 ile aynı kaynak). Ölçek: pencerenin kendi en düşük/en yükseği (0–100, motorla aynı).
      Sıkı'da bant her iki yandan (pay − %15) × kanal genişliği kadar daralır (🖼 kanal20Kontrol ile aynı). Kural: şekil eşiği + son 2 mum + kanal. */
   const SY_KANAL=.8,SY_SON=.85,SY_SIKI=.9,SY_PAY=.15;
-  function sayiKanalOlc(m,r,KB,siki){
+  /* 20Ara-s239 (kullanıcı: "önce sağ baştaki mum sıralaması konulacak, en önce sağ iki mum; daha sonra kanallara göre değerlendirme" — seçim: "son 2 muma sabitle"):
+     YERLEŞİM: formasyonun son 2 mumunun gövde ortası, grafiğin son 2 mumunun gövde ortasına oturur (dikey kayma); yükseklik = karşılaştırılan
+     bölümün boyu (en yüksek − en düşük fitil). Kanallar buradan sola uzar. Önceden formasyon bölümün en düşük/en yüksek fitiline sığdırılıyordu
+     (tek uzun fitil bütün ölçeği bozuyordu). Fiyat = kay + v × ölçek (v: 0–100). */
+  function sayiYerlesim(m,r,KB){
     const L=Math.min(KB.n,r.son-r.bas+1),b0=r.son-L+1,w=m.slice(r.bas,r.son+1);let wl=Infinity,wh=-Infinity;w.forEach(k=>{if(k.l<wl)wl=k.l;if(k.h>wh)wh=k.h;});
-    const D=wh-wl;if(!(D>0))return null;let ic=0,sn=0,sic=0;
+    const D=wh-wl;if(!(D>0))return null;const olc=D/100,N=m.length,orta=k=>(k.o+k.c)/2;
+    const gm=(orta(m[N-1])+orta(m[N-2]))/2,fm=(KB.bant[KB.n-1].m+KB.bant[KB.n-2].m)/2;
+    return{L,b0,olc,kay:gm-fm*olc,F:v=>gm-fm*olc+v*olc};}
+  window.__sayiYerlesim=sayiYerlesim;
+  function sayiKanalOlc(m,r,KB,siki){
+    const Y=sayiYerlesim(m,r,KB);if(!Y)return null;const{L,b0,F}=Y;let ic=0,sn=0,sic=0;
     for(let j=0;j<L;j++){const q=KB.bant[KB.n-L+j],k=m[b0+j],no=KB.n-L+j+1;let u=q.u,a=q.a;
       if(siki){const w0=(u-a)/(1+2*q.p),d=Math.max(0,q.p-SY_PAY)*w0;u-=d;a+=d;}
-      const ice=Math.min(k.o,k.c)>=wl+a/100*D&&Math.max(k.o,k.c)<=wl+u/100*D;if(ice)ic++;if(no>=KB.sbBas){sn++;if(ice)sic++;}}
+      const ice=Math.min(k.o,k.c)>=F(a)&&Math.max(k.o,k.c)<=F(u);if(ice)ic++;if(no>=KB.sbBas){sn++;if(ice)sic++;}}
     const oran=ic/L,sonOran=sn?sic/sn:1,esik=siki?SY_SIKI:SY_KANAL;
     return{oran,sonOran,esik,gecti:oran>=esik&&sonOran>=SY_SON};}
   window.__sayiKararT=(m,siki)=>sayiOku("T","TUSDT",false,siki,m,null); /* s236: test kancası (yalnız okuma) */
@@ -7301,9 +7310,11 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      her formasyonun benzerlik / kanal içi / son 2 mum sonucu listede. Karar kuralı sayiOku ile AYNI (eşleşme modu). Yalnız gösterim. */
   const inc={L:[],i:0,m:null,coin:"",tm:null,dur:false};
   const incSatir=r=>{const p=Math.round((r.puan||0)*100),e=Math.round((r.esik||0)*100),k=r.kanal;
-    return (r.gecti?"✅ ":"")+r.ad+" ("+r.n+" mum) • "+(r.bas==null?(r.durum||"ölçülemedi"):"benzerlik %"+p+"/"+e+(p>=e?" ✓":" ✗")
+    if(r.bas==null)return r.ad+" ("+r.n+" mum) • "+(r.durum||"ölçülemedi");
+    if(!r.yonUyum)return r.ad+" ("+r.n+" mum) • son 2 mum ✗ → değerlendirilmedi";
+    return (r.gecti?"✅ ":"")+r.ad+" ("+r.n+" mum) • son 2 ✓"
       +(k?" • kanal %"+Math.round(k.oran*100)+"/"+Math.round(k.esik*100)+(k.oran>=k.esik?" ✓":" ✗")+(k.sonOran<SY_SON?" (son bölüm %"+Math.round(k.sonOran*100)+" ✗)":""):" • kanal yok")
-      +" • son 2 "+(r.yonUyum?"✓":"✗"));};
+      +" • benzerlik %"+p+"/"+e+(p>=e?" ✓":" ✗");};
   function incGoster(i){if(!inc.L.length)return;inc.i=(i+inc.L.length)%inc.L.length;const r=inc.L[inc.i];
     window.__sayiCiz(inc.coin,inc.m,{en:r},SAYI_KUT.f.find(F=>F.ad===r.ad),$("inceleTuval"));
     $("inceleSatir").textContent=(inc.i+1)+"/"+inc.L.length+" • "+incSatir(r);
@@ -7316,7 +7327,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     if(!ham||!ham.length){try{ham=await mumlar(sym,true,true);fut=true;}catch(_){}}
     if(!ham||!ham.length){$("inceleSatir").textContent=sym+": Binance'te bulunamadı.";return;}
     const m=kapanmis(ham);const S=SAYI_MOTOR.eslestir(m,SAYI_KUT.f,SAYI_KUT.esik);
-    for(const r of S.hepsi){if(r.bas==null||!isFinite(r.puan))continue;const KB=window.__kanalBant?await window.__kanalBant(r.ad):null;r.kanal=KB?sayiKanalOlc(m,r,KB,false):null;
+    for(const r of S.hepsi){if(r.bas==null||!isFinite(r.puan))continue;if(!r.yonUyum){r.kanal=null;r.gecti=false;r.durum="son 2 mum ters";continue;}const KB=window.__kanalBant?await window.__kanalBant(r.ad):null;r.kanal=KB?sayiKanalOlc(m,r,KB,false):null;
       if(r.gecti&&!(r.kanal&&r.kanal.gecti)){r.gecti=false;r.durum=r.kanal?"kanal dışı":"kanal yok";}}
     inc.L=S.hepsi.slice();inc.m=m;inc.coin=sym.replace(/USDT$/,"")+(fut?" F":"")+" • "+aralikAd();inc.dur=false;window.__inceleAcik=true;$("inceleDur").textContent="⏸";
     incGoster(0);incAdim();}
@@ -7329,6 +7340,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     const son=m[m.length-1],canliF=acikM&&isFinite(acikM.c)?acikM.c:null;if(!son)return{coin,sym,src:"sayi",ok:false,hata:"mum yok",mum:0,n:0};
     const S=SAYI_MOTOR.eslestir(m,SAYI_KUT.f,siki?SAYI_KUT.sikiEsik:SAYI_KUT.esik);
     for(const r of S.hepsi){if(r.bas==null||!isFinite(r.puan))continue; /* s236: kanal testi — yalnız ölçülebilen formasyonlar */
+      if(!r.yonUyum){r.kanal=null;r.gecti=false;r.durum="son 2 mum ters";continue;} /* s239: ÖNCE son 2 mum — tutmazsa kanala bakılmaz */
       const KB=window.__kanalBant?await window.__kanalBant(r.ad):null;r.kanal=KB?sayiKanalOlc(m,r,KB,siki):null;
       if(r.gecti&&!(r.kanal&&r.kanal.gecti)){r.gecti=false;r.durum=r.kanal?"kanal dışı":"kanal yok";}}
     {const pay=r=>(r.puan-r.esik)/(1-r.esik);S.uyan=S.hepsi.filter(r=>r.gecti).sort((a,b)=>pay(b)-pay(a));}
