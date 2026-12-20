@@ -1577,3 +1577,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kapsam: (1) 🔢 KARAR: kanal içi testi kararın dışına (s236/s239'daki kanal şartı kalkar). Sıra: önce son 2 mum (tutmazsa değerlendirilmez) → şekil benzerliği (son 2 muma sabit yerleşim). (2) 🔢 tarama ekranı (kamera kutusu): kanal bantları yerine formasyonun KENDİ MUMLARI üst üste + mum başına ✓/↕/✗ (s240 inceleme görünümü). Kanal kodu silinmez; 14 klasik formasyona elle kanal verildiğinde yeniden açılabilir.
 - Dayanak: 20 formasyonun 14'ünde kanal OTOMATİK (zikzak), güvenilir değil. Ölçüm: kanalsız (son 2 + şekil) rastgele yanlış eşleşme ~%0,7 (kanallı %0,43), yakalama aynı (hafif %100, orta %91). Gerçek BTC 5 dk'da SH QM 04:08 ✅ (kanallı ve kanalsız ikisinde de).
 - Yayından önce: rastgele veride ölçüm + tur testi + node --check. Sürüm s241.
+
+## 20Ara-s241 — 🔢 KANALSIZ tarama (son 2 mum → şekil) + tarama ekranında formasyon mumları
+- Kullanıcı: "BTC için yaptığımız kanalsız değişikliği tüm taramalar için sayısal modda istiyorum. Yarına kanalsız modda tarama yapacak hale gelsin; piyasa durgun, büyük formasyonlar için LO/SH likidite oluşmalı." + "Tablet kanalsız başlayacak."
+- Yapılan: (1) 🔢 karar (tarama, Sıkı, inceleme): kanal şartı çıktı → önce son 2 mum (tutmazsa değerlendirilmez), sonra şekil benzerliği (formasyonun kendi eşiği; Sıkı'da yüksek eşik). Kanal kodu duruyor (window.__SY_KANAL_KARAR=true ile geri açılır). (2) Tarama ekranı (kamera kutusu) incelemedeki gibi: formasyonun kendi mumları üst üste + mum başına ✓/↕/✗; yazı: "[✅] formasyon • son 2 ✓ • benzerlik %X/Y ✓✗ • mum a/b".
+- Ölçüm (3000 rastgele, gerçek kütüphane): yanlış eşleşme %0,63 (kanallı %0,43), Sıkı eşiği %0; yakalama hafif %100, orta %93. Tur testi: SH OBO "✅ … benzerlik %100/71 ✓ • mum 33/33"; rastgele "Ayı flaması • %68/80 ✗ • mum 13/30". Hata yok.
+- Plan: tablet 15 dk + 🔢 (kanalsız) ile başlar. Kontrolcü sohbetten yapıldı.
