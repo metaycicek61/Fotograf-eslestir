@@ -1622,3 +1622,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 🔢 Sayı kütüphanesinde her formasyonun altında "📉 🔢 İzleme (N)" — aynı özet + çizim (izOzetHtml(ad,true); window.__izOzetHtml). Devam-izi resim düğmesi 🔢'da yok.
 - Puan / kral / karne / Elenenler (çöp) değişmedi: 🔢 hâlâ yazmaz. Tarama hızına etkisi yok (iz takip kontrolünde yazılır; eleme başına +1 istek, 8 mum sonra).
 - Test: 2 deneme 🔢 izi → görsel OBO 628 aynı, 🔢 OBO (2), özet + çizim doğru; hata yok.
+
+## 21Ara-s248 — 〰 S bandı 20 formasyonun hepsinde
+- Kullanıcı: "Sayısal kütüphanedeki tüm formasyonlar S bandı uygulansın; ayrıca tarama yaparken sağ baş mum sabit mi kalıyor kontrol eder misin".
+- Kalan 10'a h (0–100): QM 04:08 9, Ters OBO 12, Ayı flaması 7, Düşen takoz 7, Ayı dikdörtgeni 10, QM 04:07 11, İkili tepe 12, Alçalan üçgen 10, Kahve fincanı 13, QM 04:10 10
+  (rastgele 6000 ve 20000 grafikte %80'i geçen ≤ %0,05 olan en geniş; iki ölçümün küçüğü). Yakalama boz5 %97–100; boz10 Ayı flaması/Düşen takoz ~%31–33 (dar bant), diğerleri %73–99.
+- Şekil kuralı kodu yedek olarak duruyor (artık kullanan formasyon yok).
+- Ölçüm (sayfa, s236 testi): rastgele Eşleşme %7,67 → %10,1 (140 coinde ~14/tur), Sıkı %0,13 → %0,07; yakalama %100/%100; hata yok.
+- Sağ baş kontrolü: tarama yalnız KAPANMIŞ mumları okur (kapanmis; Sıkı'da sonT'ye kadar). Motor son = N−1, S bandı penceresi m.slice(N−n) ve yerleşim coinin son 2 mumunun gövde ortasına sabit → formasyonun son mumu = coinin son tam mumu; kaydırma yok (KAYDIR_MUM=0).
