@@ -1595,3 +1595,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - S GRUBU (her LO/SH eşinden biri, QM'lerin yarısı): SH OBO ±12, LO Boğa flaması ±8, LO İkili dip ±12, SH Ters kahve ±12, SH Yükselen takoz ±10, LO Yükselen üçgen ±10, LO QM 04:05 ±8, SH QM 04:11 ±10, LO QM 03:41 ±12, SH Simetrik üçgen ±12. Diğer 10 formasyon bugünkü şekil kuralıyla (karşılaştırma).
 - h ayarı: her formasyon için 6000 rastgele grafikte %80'i geçen ≤ %0,05 olan en geniş değer. Çok bozulmuş (boz 10) yakalama: S grubu ort. ~%86 (OBO %98, İkili dip %95, Ters kahve %97, Simetrik %96, QM 03:41 %97, Y.üçgen %91, Y.takoz %87, QM 04:11 %85, QM 04:05 %63, Boğa flaması %52); şekil kuralı aynı bozulmada ~%63.
 - Sistem ölçümü (3000 rastgele): Eşleşme %2,03 → %1,37; Sıkı %0,07; yakalama hafif/orta %100. Ekran: sarı S bandı formasyon mumlarının arkasında; yazı "〰 S bandı %X/80 ✓✗". Not: kontrolcü sohbetten yapıldı.
+
+## 20Ara-s244 — Eşleşme gevşetildi (seçenek A); Sıkı aynen
+- Kullanıcı: "Genişliği artırıp benzerliği düşürelim" → ölçülen seçeneklerden "A seçeneği"; "uygulayalım, Sıkı mod aktif nasılsa".
+- Yalnız EŞLEŞME: S bandı ×1,25 (±8–12 → ±10–15) ve %80 → %75; şekil grubunda eşik −3 puan (esikGevsek). Tarama + 🔍 inceleme. SIKI DEĞİŞMEDİ: S bandı ×1 ve %90 + son 2 mum; şekil grubunda sıkı eşiği + son 2. Ekranda Eşleşme bandı (×1,25) çizilir.
+- Ölçüm: rastgele Eşleşme %0,67 → %7,67 (140 coinde ~10/tur; Sıkı eler), Sıkı %0,13; yakalama hafif/orta %100; çok bozuk (boz 12) %87 → %97 (seçenek ölçümü). Reddedilen: B (%32, turda ~45), C (%69, turda ~96) — "her coin uyuyor" riski.
+- Tur testi: SH OBO "✅ … S bandı %100/75 ✓"; rastgele "Simetrik üçgen S bandı %32/75 ✗". Hata yok. Not: kontrolcü sohbetten yapıldı.
