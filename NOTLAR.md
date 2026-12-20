@@ -1608,3 +1608,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Her 15 dk kapanışında (+1 dk) önce TAM 15 dk turu; tur bitince 5 dk'ya döner, her 5 dk kapanışında 5 dk turu → 15 dakikada 3×5 dk + 1×15 dk.
 - Aralık değişince tablolar ve tur sırası sıfırlanır. Takip kayıtları kendi aralığıyla (x.ar) izlenir. Seçili aralık (veriAralik) kaydedilmez.
 - Test (sahte veri, 🔢): 15 dk turu 7 liste → 5 dk'ya geçti → sonraki 5 dk kapanışlarında 5 dk turları. Hata yok.
+
+## 21Ara-s246 — 🔍 İncelemeye aralık seçici + hız 1 sn
+- Kullanıcı: "BTC incelemeye 4 saat, 1 saat, 30 dk, 15 dk, 5 dk, 1 dk seçme ekleyip ekrandaki hız değerini artırman mümkün mü? 1".
+- İncelemenin kendi aralık düğmeleri (4 sa / 1 sa / 30 dk / 15 dk / 5 dk / 1 dk). Taramanın ARALIK'ına dokunmaz; ilk açılışta taramadaki aralık seçili. Düğmeye dokununca o aralıkla yeniden incelenir.
+- Formasyonlar arası süre 2,5 sn → 1 sn.
+- Test: 1 sa seçildi → yalnız interval=1h isteği, başlıkta "1 sa"; hata yok.

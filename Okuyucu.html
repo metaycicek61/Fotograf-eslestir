@@ -414,6 +414,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
       <summary style="cursor:pointer;font-weight:800;color:#c4b5fd">🔍 Tek coin incele — 🔢 20 formasyon tek tek</summary>
       <div style="display:flex;gap:6px;margin-top:8px"><input id="inceleSym" value="BTC" placeholder="coin (ör. BTC)" autocapitalize="characters" style="flex:1;min-width:0;padding:8px;font-size:16px;border-radius:8px;border:1px solid #4b5563;background:#111827;color:#fff">
         <button id="inceleBas" style="margin:0;padding:8px 14px;background:#6d28d9;width:auto;flex:0 0 auto">İncele</button><button id="inceleDur" style="margin:0;padding:8px 14px;background:#374151;width:auto;flex:0 0 auto">⏸</button></div>
+      <div id="inceleAr" style="display:flex;gap:4px;margin-top:6px"></div><!-- s246: inceleme aralığı -->
       <canvas id="inceleTuval" style="display:none;width:100%;margin-top:8px;border-radius:10px;background:#fff"></canvas>
       <div id="inceleSatir" class="small" style="margin-top:6px;min-height:20px;color:#e5e7eb;font-weight:700"></div>
       <div id="inceleListe" class="small" style="margin-top:4px"></div>
@@ -5692,7 +5693,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="20Ara-s245";
+const HZ_SURUM="21Ara-s246";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7334,7 +7335,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      h: her formasyon için rastgele grafikte (6000) %80'i geçen ≤ %0,05 olacak en geniş değer. Yakalama (çok bozulmuş): ort. ~%86 (şekil kuralı ~%63). */
   const SY_S={"SH · OBO":12,"LO · Boğa flaması":8,"LO · İkili dip (W)":12,"SH · Ters kahve fincanı":12,"SH · Yükselen takoz":10,
     "LO · Yükselen üçgen":10,"LO · QM 12-07 04:05":8,"SH · QM 12-07 04:11":10,"LO · QM 12-07 03:41":12,"SH · Simetrik üçgen":12};
-  /* 20Ara-s245 (kullanıcı: "genişliği artırıp benzerliği düşürelim" → seçenek A; "uygulayalım, Sıkı mod aktif nasılsa"):
+  /* 21Ara-s246 (kullanıcı: "genişliği artırıp benzerliği düşürelim" → seçenek A; "uygulayalım, Sıkı mod aktif nasılsa"):
      YALNIZ EŞLEŞME gevşer: S bandı ×1,25 ve %80 → %75; şekil grubunda eşik −3 puan. SIKI DEĞİŞMEDİ (S bandı ×1, %90 + son 2; şekil sıkı eşiği + son 2).
      Ölçüm (4000 rastgele): Eşleşme %1,1 → %7,4 (140 coinde ~1,5 → ~10; Sıkı eler); çok bozuk formasyon yakalama %87 → %97. */
   const SY_ES_KAT=1.25,SY_ES_ORAN=.75,SY_ES_SEKIL=.03;
@@ -7358,7 +7359,13 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   window.__sayiKararT=(m,siki)=>sayiOku("T","TUSDT",false,siki,m,null); /* s236: test kancası (yalnız okuma) */
   /* 20Ara-s238: 🔍 TEK COİN İNCELE — bir coinin son 80 tam mumu üzerinde 20 formasyon TEK TEK, sağ uç sabit, kanallarıyla (2,5 sn arayla);
      her formasyonun benzerlik / kanal içi / son 2 mum sonucu listede. Karar kuralı sayiOku ile AYNI (eşleşme modu). Yalnız gösterim. */
-  const inc={L:[],i:0,m:null,coin:"",tm:null,dur:false};
+  const inc={L:[],i:0,m:null,coin:"",tm:null,dur:false,ar:null};
+  /* 21Ara-s246 (kullanıcı: "BTC incelemeye 4 saat, 1 saat, 30 dk, 15 dk, 5 dk, 1 dk seçme ekleyip ekrandaki hız değerini artırman mümkün mü? 1"):
+     incelemenin KENDİ aralık seçicisi (taramanın ARALIK'ına dokunmaz; ilk açılışta taramadaki aralık) + formasyonlar arası 2,5 sn → 1 sn. */
+  const INC_AR=[["4h","4 sa"],["1h","1 sa"],["30m","30 dk"],["15m","15 dk"],["5m","5 dk"],["1m","1 dk"]],INC_SURE=1000;
+  function incArCiz(){const a=inc.ar||ARALIK;$("inceleAr").innerHTML=INC_AR.map(([k,t])=>'<button data-iar="'+k+'" style="flex:1;margin:0;padding:6px 0;font-size:13px;font-weight:800;background:'+(k===a?'#6d28d9':'#374151')+'">'+t+'</button>').join("");}
+  incArCiz();
+  $("inceleAr").onclick=e=>{const b=e.target.closest("[data-iar]");if(!b)return;inc.ar=b.dataset.iar;incArCiz();incBasla();};
   const incSatir=r=>{const p=Math.round((r.puan||0)*100),e=Math.round((r.esik||0)*100),k=r.kanal;
     if(r.bas==null)return r.ad+" ("+r.n+" mum) • "+(r.durum||"ölçülemedi");
     if(r.sOran!=null)return (r.gecti?"✅ ":"")+r.ad+" ("+r.n+" mum) • 〰 S bandı %"+Math.round(r.sOran*100)+"/"+Math.round(r.sEsik*100)+(r.sOran>=r.sEsik?" ✓":" ✗")+" • son 2 "+(r.yonUyum?"✓":"✗ (Sıkı'da bakılır)"); /* s243 */
@@ -7370,12 +7377,16 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     await window.__sayiCiz(inc.coin,inc.m,{en:r},SAYI_KUT.f.find(F=>F.ad===r.ad),$("inceleTuval"));
     $("inceleSatir").textContent=(inc.i+1)+"/"+inc.L.length+" • "+(r.mumUyum?"mum uyumu "+r.mumUyum.tut+"/"+r.mumUyum.L+" • ":"")+incSatir(r);
     $("inceleListe").innerHTML=inc.L.map((x,j)=>'<div data-inc="'+j+'" style="padding:5px 6px;margin:2px 0;border-radius:6px;cursor:pointer;background:'+(j===inc.i?'#4c1d95':(x.gecti?'#14532d':'#111827'))+'">'+(j+1)+'. '+incSatir(x).replace(/</g,"&lt;")+'</div>').join("");}
-  function incAdim(){clearTimeout(inc.tm);if(inc.dur||!window.__inceleAcik)return;inc.tm=setTimeout(()=>{incGoster(inc.i+1);incAdim();},2500);}
+  function incAdim(){clearTimeout(inc.tm);if(inc.dur||!window.__inceleAcik)return;inc.tm=setTimeout(()=>{incGoster(inc.i+1);incAdim();},INC_SURE);}
   async function incBasla(){
     let sym=($("inceleSym").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!sym){$("inceleSatir").textContent="Coin adı yazın (ör. BTC).";return;}
-    if(!/USDT$/.test(sym))sym+="USDT";$("inceleSatir").textContent=sym+" • "+aralikAd()+" mumları Binance'ten alınıyor…";clearTimeout(inc.tm);
-    let ham=null,fut=false;try{ham=await mumlar(sym,true,false);}catch(_){}
-    if(!ham||!ham.length){try{ham=await mumlar(sym,true,true);fut=true;}catch(_){}}
+    const iar=inc.ar||ARALIK,iad=(INC_AR.find(x=>x[0]===iar)||[0,aralikAd()])[1];incArCiz();
+    if(!/USDT$/.test(sym))sym+="USDT";$("inceleSatir").textContent=sym+" • "+iad+" mumları Binance'ten alınıyor…";clearTimeout(inc.tm);
+    const incMum=async f=>{const {veri}=f?await getir("/fapi/v1/klines?symbol="+sym+"&interval="+iar+"&limit="+HAVUZ,8000,FKAYNAKLAR)
+                    :await getir("/api/v3/klines?symbol="+sym+"&interval="+iar+"&limit="+HAVUZ);
+      return veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],kapanis:k[6]}));}; /* s246: incelemenin kendi aralığı */
+    let ham=null,fut=false;try{ham=await incMum(false);}catch(_){}
+    if(!ham||!ham.length){try{ham=await incMum(true);fut=true;}catch(_){}}
     if(!ham||!ham.length){$("inceleSatir").textContent=sym+": Binance'te bulunamadı.";return;}
     const m=kapanmis(ham);const S=SAYI_MOTOR.eslestir(m,SAYI_KUT.f,esikGevsek); /* s244 */
     for(const r of S.hepsi){if(r.bas==null||!isFinite(r.puan))continue;
@@ -7384,7 +7395,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       if(!r.yonUyum&&window.__SY_ES_SON2){r.kanal=null;r.gecti=false;r.durum="son 2 mum ters";continue;}
       if(window.__SY_KANAL_KARAR){const KB=window.__kanalBant?await window.__kanalBant(r.ad):null;r.kanal=KB?sayiKanalOlc(m,r,KB,false):null; /* s241: varsayılan kanalsız */
       if(r.gecti&&!(r.kanal&&r.kanal.gecti)){r.gecti=false;r.durum=r.kanal?"kanal dışı":"kanal yok";}}}
-    inc.L=S.hepsi.slice();inc.m=m;inc.coin=sym.replace(/USDT$/,"")+(fut?" F":"")+" • "+aralikAd();inc.dur=false;window.__inceleAcik=true;$("inceleDur").textContent="⏸";
+    inc.L=S.hepsi.slice();inc.m=m;inc.coin=sym.replace(/USDT$/,"")+(fut?" F":"")+" • "+iad;inc.dur=false;window.__inceleAcik=true;$("inceleDur").textContent="⏸";
     incGoster(0);incAdim();}
   $("inceleBas").onclick=incBasla;
   $("inceleSym").addEventListener("keydown",e=>{if(e.key==="Enter")incBasla();});
@@ -7927,7 +7938,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       }
     }finally{oto.calisiyor=false;oto.adim="";ktCiz();try{takipCiz();}catch(_){}}
   }
-  /* 20Ara-s245 (kullanıcı: "Bekçiye görev ver: 3 kez 5 dk, 1 kez 15 dk tarama yapsın tablette"): ⏱ 5+15 modu (bu cihazda saklanır).
+  /* 21Ara-s246 (kullanıcı: "Bekçiye görev ver: 3 kez 5 dk, 1 kez 15 dk tarama yapsın tablette"): ⏱ 5+15 modu (bu cihazda saklanır).
      Her 15 dk mum kapanışında (+1 dk) önce TAM bir 15 dk turu; bitince 5 dk'ya dönülür ve her 5 dk kapanışında 5 dk turu.
      Böylece 15 dakikada 3 × 5 dk + 1 × 15 dk. Takip kayıtları kendi aralığıyla (x.ar) izlenir; yalnız normal AI (sürekli) modunda çalışır. */
   oto.cift=localStorage.getItem("otoCift")==="1";oto.cift15=null;oto.cift15Bitti=null;
