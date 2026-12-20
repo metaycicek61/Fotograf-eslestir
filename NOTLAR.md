@@ -1614,3 +1614,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - İncelemenin kendi aralık düğmeleri (4 sa / 1 sa / 30 dk / 15 dk / 5 dk / 1 dk). Taramanın ARALIK'ına dokunmaz; ilk açılışta taramadaki aralık seçili. Düğmeye dokununca o aralıkla yeniden incelenir.
 - Formasyonlar arası süre 2,5 sn → 1 sn.
 - Test: 1 sa seçildi → yalnız interval=1h isteği, başlıkta "1 sa"; hata yok.
+
+## 21Ara-s247 — 🔢 izleme (Sayı kütüphanesinde)
+- Kullanıcı: "Önceliğimiz kütüphanedeki izleme grafiği olsun; Sıkı modda takip için kullanalım. Kütüphanedeki eski kayıtlar mum eşleşmesinde kalsın, sayısal kütüphane aynı şekilde izlemeye devam etsin."
+- 🔢 kayıtlar artık ize yazılır (s227'den beri yazılmıyordu): Sıkı'da elenen / ters / erken hedef / hedef / bozuldu + olaydan sonraki 8 mum (mevcut izTakipTamamla). İz kimliği "N|…", alan s:1.
+- Görsel kütüphane (📉 İzleme, devam izleri resmi, 100'e hazır sayımı) YALNIZ görsel izleri sayar (!k.s) — eski kayıtlar aynen.
+- 🔢 Sayı kütüphanesinde her formasyonun altında "📉 🔢 İzleme (N)" — aynı özet + çizim (izOzetHtml(ad,true); window.__izOzetHtml). Devam-izi resim düğmesi 🔢'da yok.
+- Puan / kral / karne / Elenenler (çöp) değişmedi: 🔢 hâlâ yazmaz. Tarama hızına etkisi yok (iz takip kontrolünde yazılır; eleme başına +1 istek, 8 mum sonra).
+- Test: 2 deneme 🔢 izi → görsel OBO 628 aynı, 🔢 OBO (2), özet + çizim doğru; hata yok.

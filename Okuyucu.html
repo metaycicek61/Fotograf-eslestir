@@ -1456,8 +1456,8 @@ function kralYazi(ref){const a=ref.kralAralik?Object.keys(ref.kralAralik).map(k=
    görsel yok) kütüphanede formasyonun altında görünür. Veri Safari'nin BÜYÜK alanında (IndexedDB) durur; küçük kayıt alanını (kütüphane
    + puanlar) doldurmaz. 💾 Yedek al'a dahil, 📂 Yedekten yükle ile birleştirilir (aynı iz iki kez sayılmaz). Okuma/puan DEĞİŞMEZ. */
 const IZ={db:null,liste:[],hazir:false},IZ_HEDEF=100;
-window.__izHazirlar=()=>{const say={};IZ.liste.forEach(k=>{say[k.ad]=(say[k.ad]||0)+1;});return Object.keys(say).filter(a=>say[a]>=IZ_HEDEF).map(a=>[a,say[a]]);};
-window.__izEnCok=()=>{const say={};IZ.liste.forEach(k=>{say[k.ad]=(say[k.ad]||0)+1;});return Object.entries(say).sort((a,b)=>b[1]-a[1])[0]||null;};
+window.__izHazirlar=()=>{const say={};IZ.liste.forEach(k=>{if(k.s)return;say[k.ad]=(say[k.ad]||0)+1;});return Object.keys(say).filter(a=>say[a]>=IZ_HEDEF).map(a=>[a,say[a]]);};
+window.__izEnCok=()=>{const say={};IZ.liste.forEach(k=>{if(k.s)return;say[k.ad]=(say[k.ad]||0)+1;});return Object.entries(say).sort((a,b)=>b[1]-a[1])[0]||null;};
 const IZ_TUR={hedef:"🎯 hedef",bozuldu:"❌ bozuldu",kanal:"📐 kanal dışı",ters:"⇄ ters formasyon",fiyatTers:"↘ 2 mum ters",siki:"🔒 sıkı elendi",sure:"⏳ süre / işlem yok"};
 function izAc(){return new Promise(res=>{try{if(!window.indexedDB)return res(null);const q=indexedDB.open("okuyucuIzleme",1);
   q.onupgradeneeded=()=>{try{q.result.createObjectStore("iz",{keyPath:"id"});}catch(_){}};q.onsuccess=()=>{IZ.db=q.result;res(IZ.db);};q.onerror=()=>res(null);}catch(_){res(null);}});}
@@ -1525,7 +1525,7 @@ function izSvgHedef(L){const K=L.filter(k=>Array.isArray(k.p)&&k.p.length&&k.hd>
    maksat formasyona koyulan fiyatın gerçek noktasını ve formasyonun gözle görülen bir hatası olup olmadığını izlemek"):
    kütüphane resmi sağa uzatılır; resimdeki mumlardan sitenin HEDEFİ aynı formülle (bitisHesap) hesaplanıp çizilir; yalnız Devam'dan
    sonuçlanan (🎯 hedef / ❌ bozuldu) izler son mumdan itibaren kesik çizgiyle, hedefe göre ölçeklenip çizilir. Yalnız gösterim. */
-window.__izDevamSay=ad=>IZ.liste.filter(k=>k.ad===ad&&(k.tur==="hedef"||k.tur==="bozuldu")&&k.hd>0&&Array.isArray(k.p)&&k.p.length).length;
+window.__izDevamSay=ad=>IZ.liste.filter(k=>!k.s&&k.ad===ad&&(k.tur==="hedef"||k.tur==="bozuldu")&&k.hd>0&&Array.isArray(k.p)&&k.p.length).length;
 function izMumBul(cv){const w=cv.width,h=cv.height;let d;try{d=cv.getContext("2d").getImageData(0,0,w,h).data;}catch(_){return[];}
   const tip=i=>{const r=d[i],g=d[i+1],b=d[i+2];if(r>150&&g<115&&b<135&&r-g>80)return 1;if(g>105&&r<140&&b<160&&g-r>35)return 2;return 0;};
   const col=new Uint16Array(w);for(let x=0;x<w;x++){let n=0;for(let y=0;y<h;y++)if(tip((y*w+x)*4))n++;col[x]=n;}
@@ -1535,7 +1535,7 @@ function izMumBul(cv){const w=cv.width,h=cv.height;let d;try{d=cv.getContext("2d
     const bw=x1-x0+1,gov=[];rw.forEach((n,y)=>{if(n>=Math.max(2,bw*.6))gov.push(y);});const g=t2>t1,bt=gov.length?gov[0]:top,bb=gov.length?gov[gov.length-1]:bot;
     return{x:(x0+x1)/2,hi:top,lo:bot,o:g?bb:bt,c:g?bt:bb,g};}).filter(k=>k.lo>k.hi);}
 window.__izResimCiz=async function(ref){
-  const L=IZ.liste.filter(k=>k.ad===ref.name&&(k.tur==="hedef"||k.tur==="bozuldu")&&k.hd>0&&Array.isArray(k.p)&&k.p.length).sort((a,b)=>a.z-b.z).slice(-60);
+  const L=IZ.liste.filter(k=>!k.s&&k.ad===ref.name&&(k.tur==="hedef"||k.tur==="bozuldu")&&k.hd>0&&Array.isArray(k.p)&&k.p.length).sort((a,b)=>a.z-b.z).slice(-60);
   if(!L.length)return{yok:"Bu formasyonda Devam'dan sonuçlanmış iz yok"};
   await KUT.P;let base=window.refPreview(ref,"temiz");
   if(base.tagName==="IMG"){await new Promise(r=>{if(base.complete&&base.naturalWidth)r();else{base.onload=r;base.onerror=r;}});
@@ -1563,7 +1563,7 @@ window.__izResimCiz=async function(ref){
   ctx.fillStyle="#334155";ctx.font=Math.round(lw*6.5)+"px sans-serif";
   ["devam izleri: yeşil = 🎯 hedef, kırmızı = ❌ bozuldu","● olay • ○ en uç nokta (fitil)","Devam girişi eşleşmeden 2 mum sonra"].forEach((t,i)=>ctx.fillText(t,base.width+8,lw*9*(i+1)));
   return{cv,n:L.length,yaklasik};};
-function izOzetHtml(ad){const L=IZ.liste.filter(k=>k.ad===ad);if(!L.length)return null;
+function izOzetHtml(ad,sayi){const L=IZ.liste.filter(k=>k.ad===ad&&(sayi?!!k.s:!k.s)); /* s247: görsel ve 🔢 izleri ayrı */if(!L.length)return null;
   const say={};L.forEach(k=>{say[k.tur]=(say[k.tur]||0)+1;});
   const kotu=L.filter(k=>k.tur!=="hedef"&&k.tur!=="siki"&&k.n);
   let ozet="";if(kotu.length){const ns=kotu.map(k=>k.bi!=null?k.bi+1:k.n).sort((a,b)=>a-b),med=ns[Math.floor(ns.length/2)];
@@ -1573,11 +1573,12 @@ function izOzetHtml(ad){const L=IZ.liste.filter(k=>k.ad===ad);if(!L.length)retur
     +' • '+(k.n||0)+' mum'+(k.bi!=null?' (olay '+(k.bi+1)+'. mum)':'')+(k.mx!=null?' • en iyi %'+k.mx.toFixed(2).replace('.',',')+' en kötü %'+k.mn.toFixed(2).replace('.',','):'')
     +(k.hd!=null?' • hedef %'+k.hd.toFixed(2).replace('.',','):'')+'<br><span style="color:#94a3b8">'+(k.sb||'')+' • '+d.getDate()+'.'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</span></div>';};
   const yzd=izSvg(L);
-  const dvN=window.__izDevamSay(ad);
+  const dvN=sayi?0:window.__izDevamSay(ad);
   return {n:L.length,html:'<div>'+Object.keys(say).map(t=>(IZ_TUR[t]||t)+' '+say[t]).join(' • ')+ozet+'</div>'
     +(dvN?'<button data-izresim="'+String(ad).replace(/"/g,'&quot;')+'" style="width:100%;margin:4px 0;padding:6px;font-size:13px;background:#14532d">🖼 Devam izlerini formasyonun üstünde göster ('+dvN+')</button>':'')
     +izHedefOzet(L)+izSvgHedef(L)
     +(yzd?'<button onclick="const d=this.nextElementSibling;d.style.display=d.style.display===\'none\'?\'block\':\'none\'" style="width:100%;margin:2px 0;padding:4px;font-size:11px;background:#1f2937">% ölçekli eski çizim ▾</button><div style="display:none">'+yzd+'</div>':'')+L.slice().sort((a,b)=>b.z-a.z).slice(0,15).map(satir).join('')+(L.length>15?'<div style="color:#94a3b8">… son 15 gösteriliyor (toplam '+L.length+')</div>':'')};}
+window.__izOzetHtml=izOzetHtml; /* s247: 🔢 Sayı kütüphanesi kullanır */
 const izAcik=new Set();
 function renderReferences(){
 
@@ -5693,7 +5694,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="21Ara-s246";
+const HZ_SURUM="21Ara-s247";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7029,7 +7030,16 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         a.style.cssText="font-size:16px;font-weight:800;color:"+(lo?"#4ade80":"#f87171");a.textContent=F.ad+" "+(lo?"▲":"▼");
         m.style.cssText="font-size:14px;font-weight:700;color:#e5e7eb;white-space:nowrap";m.textContent=F.mumlar.length+" mum";u.append(a,m);
         cv.style.cssText="width:100%;display:block;border-radius:8px;cursor:zoom-in";cv.onclick=()=>{if(window.openZoomEl)window.openZoomEl(cv,"🔢 "+F.ad+" • "+F.mumlar.length+" mum");};
-        s.appendChild(cv);k.append(u,s);ic.appendChild(k);}}
+        s.appendChild(cv);k.append(u,s);
+        /* 21Ara-s247: 📉 İzleme — 🔢 kayıtların izleri (Sıkı'da elenen / hedef / bozuldu + sonraki 8 mum); görsel izlerle karışmaz */
+        {let oz=null;try{oz=typeof window.__izOzetHtml==="function"?window.__izOzetHtml(F.ad,true):null;}catch(_){}
+         const ib=document.createElement("button"),id=document.createElement("div");
+         ib.style.cssText="width:100%;margin:6px 0 0;padding:6px 4px;font-size:12px;background:"+(oz?"#1e3a5f":"#1f2937");
+         ib.textContent="📉 🔢 İzleme ("+(oz?oz.n:0)+")"+(oz?" ▾":" • henüz kayıt yok");
+         id.className="small";id.style.cssText="margin-top:4px;text-align:left;line-height:1.35;display:none";if(oz)id.innerHTML=oz.html;
+         ib.onclick=()=>{if(!oz)return;const ac=id.style.display==="none";id.style.display=ac?"block":"none";ib.textContent="📉 🔢 İzleme ("+oz.n+")"+(ac?" ▴":" ▾");};
+         k.append(ib,id);}
+        ic.appendChild(k);}}
   };
 })();
 </script>
@@ -7335,7 +7345,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      h: her formasyon için rastgele grafikte (6000) %80'i geçen ≤ %0,05 olacak en geniş değer. Yakalama (çok bozulmuş): ort. ~%86 (şekil kuralı ~%63). */
   const SY_S={"SH · OBO":12,"LO · Boğa flaması":8,"LO · İkili dip (W)":12,"SH · Ters kahve fincanı":12,"SH · Yükselen takoz":10,
     "LO · Yükselen üçgen":10,"LO · QM 12-07 04:05":8,"SH · QM 12-07 04:11":10,"LO · QM 12-07 03:41":12,"SH · Simetrik üçgen":12};
-  /* 21Ara-s246 (kullanıcı: "genişliği artırıp benzerliği düşürelim" → seçenek A; "uygulayalım, Sıkı mod aktif nasılsa"):
+  /* 21Ara-s247 (kullanıcı: "genişliği artırıp benzerliği düşürelim" → seçenek A; "uygulayalım, Sıkı mod aktif nasılsa"):
      YALNIZ EŞLEŞME gevşer: S bandı ×1,25 ve %80 → %75; şekil grubunda eşik −3 puan. SIKI DEĞİŞMEDİ (S bandı ×1, %90 + son 2; şekil sıkı eşiği + son 2).
      Ölçüm (4000 rastgele): Eşleşme %1,1 → %7,4 (140 coinde ~1,5 → ~10; Sıkı eler); çok bozuk formasyon yakalama %87 → %97. */
   const SY_ES_KAT=1.25,SY_ES_ORAN=.75,SY_ES_SEKIL=.03;
@@ -7360,7 +7370,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   /* 20Ara-s238: 🔍 TEK COİN İNCELE — bir coinin son 80 tam mumu üzerinde 20 formasyon TEK TEK, sağ uç sabit, kanallarıyla (2,5 sn arayla);
      her formasyonun benzerlik / kanal içi / son 2 mum sonucu listede. Karar kuralı sayiOku ile AYNI (eşleşme modu). Yalnız gösterim. */
   const inc={L:[],i:0,m:null,coin:"",tm:null,dur:false,ar:null};
-  /* 21Ara-s246 (kullanıcı: "BTC incelemeye 4 saat, 1 saat, 30 dk, 15 dk, 5 dk, 1 dk seçme ekleyip ekrandaki hız değerini artırman mümkün mü? 1"):
+  /* 21Ara-s247 (kullanıcı: "BTC incelemeye 4 saat, 1 saat, 30 dk, 15 dk, 5 dk, 1 dk seçme ekleyip ekrandaki hız değerini artırman mümkün mü? 1"):
      incelemenin KENDİ aralık seçicisi (taramanın ARALIK'ına dokunmaz; ilk açılışta taramadaki aralık) + formasyonlar arası 2,5 sn → 1 sn. */
   const INC_AR=[["4h","4 sa"],["1h","1 sa"],["30m","30 dk"],["15m","15 dk"],["5m","5 dk"],["1m","1 dk"]],INC_SURE=1000;
   function incArCiz(){const a=inc.ar||ARALIK;$("inceleAr").innerHTML=INC_AR.map(([k,t])=>'<button data-iar="'+k+'" style="flex:1;margin:0;padding:6px 0;font-size:13px;font-weight:800;background:'+(k===a?'#6d28d9':'#374151')+'">'+t+'</button>').join("");}
@@ -7938,7 +7948,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       }
     }finally{oto.calisiyor=false;oto.adim="";ktCiz();try{takipCiz();}catch(_){}}
   }
-  /* 21Ara-s246 (kullanıcı: "Bekçiye görev ver: 3 kez 5 dk, 1 kez 15 dk tarama yapsın tablette"): ⏱ 5+15 modu (bu cihazda saklanır).
+  /* 21Ara-s247 (kullanıcı: "Bekçiye görev ver: 3 kez 5 dk, 1 kez 15 dk tarama yapsın tablette"): ⏱ 5+15 modu (bu cihazda saklanır).
      Her 15 dk mum kapanışında (+1 dk) önce TAM bir 15 dk turu; bitince 5 dk'ya dönülür ve her 5 dk kapanışında 5 dk turu.
      Böylece 15 dakikada 3 × 5 dk + 1 × 15 dk. Takip kayıtları kendi aralığıyla (x.ar) izlenir; yalnız normal AI (sürekli) modunda çalışır. */
   oto.cift=localStorage.getItem("otoCift")==="1";oto.cift15=null;oto.cift15Bitti=null;
@@ -8165,14 +8175,14 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   let copAcik=false;
   /* s194: 📉 izleme kaydı — mumlar: girişten (eşleşme/teyit) sonra olay mumuna kadar TAM mumlar. Fiyatlar girişe göre %, formasyon yönüne
      göre işaretli (+ = formasyon yönünde). bi = olay mumunun sırası (0 = kırılımdan sonraki 1. mum). */
-  function izKaydet(x,tur,sebep,mumlar,olayT,baz,sonT){try{if(SY(x)||typeof window.__izEkle!=="function")return;
+  function izKaydet(x,tur,sebep,mumlar,olayT,baz,sonT){try{if(typeof window.__izEkle!=="function")return; /* s247: 🔢 de ize yazılır (s:1, ayrı) */
     const kes=sonT!=null?sonT:olayT,M=(mumlar||[]).filter(k=>kes==null||k.t<=kes),bas=baz||x.ilkFiyat||x.fiyat;if(!bas)return;
     let bi=M.length?M.length-1:null;if(olayT!=null){const j=M.findIndex(k=>k.t===olayT);if(j>=0)bi=j;}
     const pc=v=>Math.round((v-bas)/bas*100*x.yon*100)/100;let p=M.map(k=>pc(k.c));
     if(p.length>80){const st=p.length/80,q=[];for(let i=0;i<80;i++)q.push(p[Math.floor(i*st)]);q[79]=p[p.length-1];p=q;}
     const lehE=M.map(k=>pc(x.yon>0?k.h:k.l)),aleyE=M.map(k=>pc(x.yon>0?k.l:k.h));
     const tepeI=lehE.length?lehE.indexOf(Math.max(...lehE)):null,ft=lehE.slice(0,(bi==null?lehE.length:bi+1)); /* s203: en uç nokta ve olaya kadarki en uç */
-    window.__izEkle({id:x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+tur,ad:x.ad,sym:x.sym,coin:x.coin,ar:x.ar,y:x.yon,tur,sb:sebep||x.sebep||"",z:x.izZ||Date.now(),
+    window.__izEkle({id:(SY(x)?"N|":"")+x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+tur,s:SY(x)?1:0,ad:x.ad,sym:x.sym,coin:x.coin,ar:x.ar,y:x.yon,tur,sb:sebep||x.sebep||"",z:x.izZ||Date.now(),
       gir:baz?"devam":"esl",t0:x.ilkT0||x.t0,n:M.length,bi,p,sonra:sonT!=null?Math.max(0,M.length-1-(bi||0)):0,
       mx:lehE.length?Math.max(...lehE):null,mn:aleyE.length?Math.min(...aleyE):null,
       hd:x.yak!=null?Math.round((x.yak-bas)/bas*100*x.yon*100)/100:null,bz:x.bozSinir!=null?Math.round((x.bozSinir-bas)/bas*100*x.yon*100)/100:null,
@@ -8245,7 +8255,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
            x.hedefTip=Date.now()>hE.kapanis?((x.yon>0?hE.c>=x.yak:hE.c<=x.yak)?"kapanis":"igne"):"bekle";
            if(!SY(x)&&!x.puanVerildi&&typeof window.__formasyonPuanEkle==="function"){const pu=window.__formasyonPuanEkle(x.ad,x.ar,x.sym+"|"+x.ar+"|"+x.t0);x.puanVerildi=true;if(pu){x.puan=pu.puan;x.kral=!!pu.yeniKral;}}
            if(!SY(x)&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){const ok=window.__formasyonSonuc(x.ad,true,x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?"+1":"yok";}
-           if(!SY(x)&&!x.izde){x.izde=true;x.izTur="hedef";x.izSebep="erken hedef (sıkı öncesi)";x.elT=hE.t;x.izBaz=null;x.izSon=hE.t+8*arDk(x.ar||"15m")*60000;izKaydet(x,"hedef","erken hedef (sıkı öncesi)",sonra,hE.t);}}}
+           if(!x.izde){x.izde=true;x.izTur="hedef";x.izSebep="erken hedef (sıkı öncesi)";x.elT=hE.t;x.izBaz=null;x.izSon=hE.t+8*arDk(x.ar||"15m")*60000;izKaydet(x,"hedef","erken hedef (sıkı öncesi)",sonra,hE.t);}}}
         if(x.durum==="aday"&&!x.adim1&&tam.length>=1){const k1=tam[0];let tersK;
           if(x.kanal){const b=kanalDeg(x.kanal,k1.t);tersK=x.yon>0?k1.c<b.alt:k1.c>b.ust;}
           else tersK=((k1.c>=k1.o?1:-1)!==x.yon)&&(x.yon>0?k1.c<ilk0:k1.c>ilk0);
@@ -8273,7 +8283,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
             else{x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;}
             x.girisKanal=x.kanal?kanalDeg(x.kanal,kT.t):x.kanalSon;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;}}
         if(x.durum==="elendi2"&&!x.copta){x.copta=true;copEkle(x,/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/Adım 1/.test(x.sebep||"")?"kanal":"sure");} /* s184 */
-        if(x.durum==="elendi2"&&!SY(x)&&!x.izde){x.izde=true;const tr=/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/Adım 1/.test(x.sebep||"")?"kanal":"sure";
+        if(x.durum==="elendi2"&&!x.izde){x.izde=true;const tr=/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/Adım 1/.test(x.sebep||"")?"kanal":"sure";
           x.izTur=tr;x.izSon=(x.elT||Date.now())+8*arDk(x.ar||"15m")*60000;izKaydet(x,tr,x.sebep,tam,x.elT);} /* s194/s196: + sonrası 8 mum takip */
         if(x.durum!=="aday")birinciSil(x);
         /* 11Ara-s148 (kullanıcı: "2 kez formasyon kontrolü yapıyoruz; sonuçta puan alan/almayan sıralamayla tespit edilecek"): 🚫 devam etmedi → −1 */
@@ -8319,8 +8329,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
            Kütüphanedeki ↶ ile geri alınabilir (elle günlüğüne yazılır). Kural öncesi bitmiş eski sonuçlara dokunulmaz. */
         if((x.durum==="hedef"||x.durum==="bozuldu")&&!SY(x)&&!x.skorlandi&&typeof window.__formasyonSonuc==="function"){
           const ok=window.__formasyonSonuc(x.ad,x.durum==="hedef",x.sym+"|"+x.ar+"|"+x.t0);x.skorlandi=ok?(x.durum==="hedef"?"+1":"−1"):"yok";}
-        if(SY(x)&&(x.durum==="hedef"||x.durum==="bozuldu")){} /* s227: 🔢 biten kayıt — iz yazılmaz, durum korunur */
-        else if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.izde){x.izde=true; /* s194: girişten olay mumuna kadar */
+        if((x.durum==="hedef"||x.durum==="bozuldu")&&!x.izde){ /* s247: 🔢 de (s227'de yazılmıyordu) */x.izde=true; /* s194: girişten olay mumuna kadar */
           const sb2=x.durum==="hedef"?"hedefe ulaştı"+(x.hedefTip==="igne"?" (iğne)":x.hedefTip==="kapanis"?" (kapanış)":""):"bozulma sınırı altında 2 ters mum",oT=x.durum==="hedef"?x.hedefKT:x.bozT;
           /* s203: hedef/bozulmadan sonra da 8 mum izlenir (hedef ne kadar aşıldı / bozulma sonrası ne oldu) */
           x.izTur=x.durum;x.izSebep=sb2;x.elT=oT;x.izBaz=x.fiyat;if(oT)x.izSon=oT+8*arDk(x.ar||"15m")*60000;
