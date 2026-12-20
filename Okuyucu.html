@@ -2356,9 +2356,11 @@ window.__sayiCiz=async function(coin,m,S,F){try{
   if(r&&r.bas!=null){ /* karşılaştırılan bölüm */
     const bx=x0+r.bas*sp,bw=(r.son-r.bas+1)*sp;g.fillStyle=r.gecti?"rgba(34,197,94,.12)":"rgba(124,58,237,.08)";g.fillRect(bx,y0-6,bw,y1-y0+12);
     g.strokeStyle=r.gecti?"#16a34a":"#7c3aed";g.lineWidth=2;g.setLineDash([8,6]);g.strokeRect(bx,y0-6,bw,y1-y0+12);g.setLineDash([]);}
-  m.forEach((k,i)=>{const up=k.c>=k.o,col=up?"#16a34a":"#dc2626",x=X(i);g.strokeStyle=col;g.lineWidth=1.5;
-    g.beginPath();g.moveTo(x,Y(k.h));g.lineTo(x,Y(k.l));g.stroke();
-    const t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));g.fillStyle=col;g.fillRect(x-sp*.33,t,sp*.66,Math.max(1.5,b-t));});
+  /* 20Ara-s237 (kullanıcı: "bazı grafikler mum atlanmış gibi eksik çiziliyor"): sakin mumlar (açılış ≈ kapanış, fitil yok) 1–2 px kalıp
+     kayboluyordu. 🖼 okuyucu görseliyle (okuyucuGorseli, s58) AYNI kural ve renk: gövde ≥ 5 px (ortalanır), fitil gövdeden ≥ 4 px taşar. Yalnız çizim. */
+  m.forEach((k,i)=>{const up=k.c>=k.o,col=up?"rgb(38,166,154)":"rgb(239,83,80)",x=X(i);
+    let t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));if(b-t<5){const o_=(t+b)/2;t=o_-2.5;b=o_+2.5;}
+    const yh=Math.min(Y(k.h),t-4),yl=Math.max(Y(k.l),b+4);g.fillStyle=col;g.fillRect(x-1,yh,2,yl-yh);g.fillRect(x-sp*.38,t,sp*.76,b-t);});
   let kIc=null;
   if(r&&r.bas!=null&&KB){ /* s235: formasyonun KANAL BANTLARI — kütüphaneden; pencerenin kendi en düşük/en yükseğine ölçeklenir (motorla aynı) */
     const L=Math.min(KB.n,r.son-r.bas+1),b0=r.son-L+1,w=m.slice(r.bas,r.son+1);let wl=Infinity,wh=-Infinity;w.forEach(k=>{if(k.l<wl)wl=k.l;if(k.h>wh)wh=k.h;});
@@ -5647,7 +5649,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="20Ara-s236";
+const HZ_SURUM="20Ara-s237";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){

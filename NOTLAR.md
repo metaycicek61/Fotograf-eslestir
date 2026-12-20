@@ -1549,3 +1549,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yapılan: sayiOku async; şekil eşiği + son 2 mumu geçen her formasyon için kütüphane kanallarıyla (s235, __kanalBant) kanal içi ölçülür: gövdesi bant içindeki mum oranı ≥ %80 ve son bölüm (sonBolumBas, 🖼 ile aynı) ≥ %85. Sıkı'da bant her iki yandan (pay − %15) × kanal genişliği daralır, eşik %90 (🖼 kanal20Kontrol ile aynı). Kanalı okunamayan formasyon eşleşmez ("kanal yok"). Sıralama aynı. Devam/canlı tetik DEĞİŞMEDİ. Yazı kutusu: "benzerlik %X/Y ✓✗ • kanal içi %X/80 ✓✗ • son 2 ✓✗".
 - Ölçüm (gerçek kütüphane, 17 Ara yedeği; 3000 rastgele grafik): rastgele eşleşme %0,97 → %0,77; Sıkı eşiği %0,13 → %0,07. Formasyon yakalama (bozulmuş yerleştirme): hafif %100 → %100, orta %91 → %91. 20 formasyonun 20'sinin kanalı okunuyor (mum sayıları birebir).
 - Tur testi: SH OBO yerleştirilen coin "✅ … benzerlik %100/71 ✓ • kanal içi %100/80 ✓ • son 2 ✓"; rastgele "… %33/67 ✗ • kanal içi %52/80 ✗". Hata yok. Not: kontrolcü sohbetten yapıldı.
+
+## 20Ara-s237 — 🔢 ekran çizimi 🖼 okuyucu görseliyle aynı mum kuralı (sakin mumlar kaybolmasın)
+- Kullanıcı: "Grafik okumada kullanılan mum çizimi ile sayısal okuma neden aynı değil? Bazı grafikler mum atlanmış gibi eksik çiziliyor."
+- Neden: s234'teki 🔢 ekran çiziminde sakin mumlar (açılış ≈ kapanış, fitil yok; az işlemli coinlerde sık) 1–2 px çizgi kalıp kayboluyordu. Sayılar EKSİK DEĞİL: motor 80 mumu tam alıyor (eksik mum olursa zaten karşılaştırmaz — veriTamam). 🖼'daki okuyucuGorseli (7Ara-s58) bunu "gövde ≥ 5 px, fitil gövdeden ≥ 4 px taşar" kuralıyla çözmüştü.
+- Yapılan: 🔢 ekran çizimi aynı kural ve aynı renkler (rgb(38,166,154) / rgb(239,83,80)). Yalnız çizim; karar DEĞİŞMEDİ.
+- Test: mumların yarısı tamamen hareketsiz (o=h=l=c) grafik → hepsi küçük artı olarak görünüyor, atlanan yok. Not: kontrolcü sohbetten yapıldı.
