@@ -1651,6 +1651,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kararlar: puan ARALIĞA göre ayrı (formasyon × 5 dk / 15 dk). Devam'da günlerce kalan kayıtları kullanıcı elle siliyor (puana gitmiyor) — süre sınırı şimdilik yok.
 - Erken hedef / iğne / çok küçük hedefler ŞİMDİLİK aynen sayılır; "erken hedef sonrası devam ve fiyat bilgisi" en son düzenleme olacak (net bilgi birikince).
 - O zamana kadar 🔢 yalnız gözlem: izler 5/15 dk ayrı birikir (s247/s250).
+- 🪞 AYNA ADAYI (kullanıcı: "eğer bize yanlış bilgi veriyorsa aynalama yapıp direkt doğru olanı buluruz … kütüphanedeki formasyonda sonucu etkileyecek en önemli nokta ve belki de doğru olan tersi formasyondur, bunu zamanla öğreneceğiz"):
+  puanlamada formasyon × aralık için başarı 100 izde < %40 ise "🪞 ayna adayı" işareti; aynanın sonucu (yön ters, hedef ↔ bozulma yer değiştirir) aynı izlerden (mx/mn) hesaplanıp yanında gösterilir. Tüm site değil, formasyon bazında.
 
 ## 21Ara-s251 — Coinin yoluna da S bandı (çizim)
 - Kullanıcı: "Benim asıl istediğim Binance'ten gelen ve çizilen tarama alanına sitenin çizmesini istediğim bir S bandı; bunu site yapabilir mi, hızda düşme olur mu".
