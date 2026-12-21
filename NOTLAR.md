@@ -1651,3 +1651,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kararlar: puan ARALIĞA göre ayrı (formasyon × 5 dk / 15 dk). Devam'da günlerce kalan kayıtları kullanıcı elle siliyor (puana gitmiyor) — süre sınırı şimdilik yok.
 - Erken hedef / iğne / çok küçük hedefler ŞİMDİLİK aynen sayılır; "erken hedef sonrası devam ve fiyat bilgisi" en son düzenleme olacak (net bilgi birikince).
 - O zamana kadar 🔢 yalnız gözlem: izler 5/15 dk ayrı birikir (s247/s250).
+
+## 21Ara-s251 — Coinin yoluna da S bandı (çizim)
+- Kullanıcı: "Benim asıl istediğim Binance'ten gelen ve çizilen tarama alanına sitenin çizmesini istediğim bir S bandı; bunu site yapabilir mi, hızda düşme olur mu".
+- Siyah coin yolunun etrafına formasyon bandıyla AYNI genişlikte mavi bant (kesik kenarlı). Sarı (formasyon) ile mavinin üst üste geldiği yer = uyum.
+- YALNIZ ÇİZİM: karar aynı (iki ±h bandın kesişmesi = yol–yol farkı ≤ 2h; mevcut kural zaten yol–yol ölçüyor). Hız: tarama etkilenmez, yalnız ekrandaki tek grafik çizilir.
+- Test: rastgele ve C5 OBO çizimi doğru; hata yok.
