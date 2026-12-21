@@ -1630,3 +1630,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Şekil kuralı kodu yedek olarak duruyor (artık kullanan formasyon yok).
 - Ölçüm (sayfa, s236 testi): rastgele Eşleşme %7,67 → %10,1 (140 coinde ~14/tur), Sıkı %0,13 → %0,07; yakalama %100/%100; hata yok.
 - Sağ baş kontrolü: tarama yalnız KAPANMIŞ mumları okur (kapanmis; Sıkı'da sonT'ye kadar). Motor son = N−1, S bandı penceresi m.slice(N−n) ve yerleşim coinin son 2 mumunun gövde ortasına sabit → formasyonun son mumu = coinin son tam mumu; kaydırma yok (KAYDIR_MUM=0).
+
+## 21Ara-s249 — 〰 Coine de S bandı (yol–yol karşılaştırma)
+- Kullanıcı: "Binance'ten gelen verilere S bandı eklense, formasyondaki S bandı ile karşılıklı değerlendirme yapılsa"; "eşleşme sayısını artırmak için … hız çok düşer mi"; "Sıkı modda 2 mum kuralı kalacak, eleme olursa izler yol gösterecek".
+- Coinin gövde ortaları da 3 mumluk ortalamayla yumuşatılır; formasyon yolu ile yol–yol karşılaştırılır (sabitleme iki yolun son 2 noktası, ölçek aynı: bölüm fitil boyu). Bantlar (SY_SB) yeniden ölçüldü (rastgele 6000+20000+20000, en küçüğü).
+- Sentetik ölçüm (eşit rastgele oranında): Sıkı bandı yakalama orta bozuk %84 → %96, çok bozuk %50 → %78; son 2 ile %58 → %66 / %28 → %43; rastgele Sıkı %0.
+- Son 2 mum kuralı Sıkı'da AYNEN (kullanıcı kararı). Eşleşme/Sıkı eşikleri aynı (×1,25 %75 / ×1 %90).
+- Çizim: sarı bant yol sabitlemesiyle; coinin yolu siyah çizgi. Hız: ek istek yok, hesap mikro saniye.
+- Sayfa testi: rastgele Eşleşme %9,2 (s248: %10,1 — rastgele dalgalanma), Sıkı %0; yakalama %100/%100; C5 OBO ✅ %100/75; hata yok. Geri dönüş: window.__SY_HAM=true.
