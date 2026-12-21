@@ -1645,3 +1645,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - izOzetHtml(ad,sayi,ar) — ar verilirse süzer; görsel kütüphane değişmedi (aralıksız, eskisi gibi).
 - Test: 7 deneme 5m + 3 deneme 15m izi → "5 dk 7/100 | 15 dk 3/100", 15 dk açılınca yalnız 15m izleri; hata yok.
 - Sonraki adım (iz birikince): buluşma ölçümü — formasyon × aralık × aşama, kırılımdan sonraki her mumda izlerin nerede toplandığı.
+
+## 21Ara PLAN — 🔢 puanlama (salı veya öncesi; henüz YAPILMADI)
+- Kullanıcı: "Daha sonraki adımımız salı günü veya öncesinde eskisi gibi kütüphaneyi sayısal modda puanlamak … artı ve eksi olarak formasyonlara yazılıp puanlama, kral olma ve numaralama … zamana göre, başarıya göre düzenleyeceğiz."
+- Kararlar: puan ARALIĞA göre ayrı (formasyon × 5 dk / 15 dk). Devam'da günlerce kalan kayıtları kullanıcı elle siliyor (puana gitmiyor) — süre sınırı şimdilik yok.
+- Erken hedef / iğne / çok küçük hedefler ŞİMDİLİK aynen sayılır; "erken hedef sonrası devam ve fiyat bilgisi" en son düzenleme olacak (net bilgi birikince).
+- O zamana kadar 🔢 yalnız gözlem: izler 5/15 dk ayrı birikir (s247/s250).
