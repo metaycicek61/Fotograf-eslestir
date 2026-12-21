@@ -1638,3 +1638,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Son 2 mum kuralı Sıkı'da AYNEN (kullanıcı kararı). Eşleşme/Sıkı eşikleri aynı (×1,25 %75 / ×1 %90).
 - Çizim: sarı bant yol sabitlemesiyle; coinin yolu siyah çizgi. Hız: ek istek yok, hesap mikro saniye.
 - Sayfa testi: rastgele Eşleşme %9,2 (s248: %10,1 — rastgele dalgalanma), Sıkı %0; yakalama %100/%100; C5 OBO ✅ %100/75; hata yok. Geri dönüş: window.__SY_HAM=true.
+
+## 21Ara-s250 — 🔢 izler aralığa göre ayrı (5 dk / 15 dk)
+- Kullanıcı: "dk ayrımı yaparsak kendi formasyonumuz için dk ve yön için bilgi verir mi … evet lütfen yapalım, ileriyi düşünmemiz lazım, bilgi her şeyin önünde".
+- 🔢 Sayı kütüphanesinde her formasyonun altında "📉 5 dk N/100" ve "📉 15 dk N/100" düğmeleri (başka aralıkta iz varsa o da eklenir). Her biri yalnız o aralığın izleri: özet, hedefe göre çizim, liste. 100'e ulaşınca altın renk ✅ (eski mum taramasındaki "her 100 izde sonuç").
+- izOzetHtml(ad,sayi,ar) — ar verilirse süzer; görsel kütüphane değişmedi (aralıksız, eskisi gibi).
+- Test: 7 deneme 5m + 3 deneme 15m izi → "5 dk 7/100 | 15 dk 3/100", 15 dk açılınca yalnız 15m izleri; hata yok.
+- Sonraki adım (iz birikince): buluşma ölçümü — formasyon × aralık × aşama, kırılımdan sonraki her mumda izlerin nerede toplandığı.
