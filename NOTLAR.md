@@ -1659,3 +1659,12 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Siyah coin yolunun etrafına formasyon bandıyla AYNI genişlikte mavi bant (kesik kenarlı). Sarı (formasyon) ile mavinin üst üste geldiği yer = uyum.
 - YALNIZ ÇİZİM: karar aynı (iki ±h bandın kesişmesi = yol–yol farkı ≤ 2h; mevcut kural zaten yol–yol ölçüyor). Hız: tarama etkilenmez, yalnız ekrandaki tek grafik çizilir.
 - Test: rastgele ve C5 OBO çizimi doğru; hata yok.
+
+## 22Ara-s252 — 🔢 Sıkı Adım 1 = CANLI PAY (eğimli kanal kalktı)
+- Kullanıcı: "Sıkı 1'deki kuralı net düzeltelim … asıl amaç mum beklemesi değil, canlı veri kullansa ve LO/SH'ye göre bir pay versin esnetme olarak; sonra bu oranı düşürüp yükseltme şansımız olsa, basamaklı ve ölçülü … tam net senin ayarlamanı istiyorum, gerçekçi olsun".
+- Neden: BTC/WBTC/DOT 15m LO 22.12 02:31'de "1. mum kanalın ters tarafında" diye TEK mumla elendi (en kötü −%0,36/−%0,20/%0; hedef %1,3–2,3). Eğimli kanal sert hareketten sonra ileri uzatılınca kaçıyordu.
+- 🔢 kayıtlarda Adım 1: fiyat girişten formasyonun TERSİ yönde PAY'ı aşarsa (canlı akış ya da mum fitili, Sıkı anına = 2. tam muma kadar) elenir "Adım 1: fiyat ters yönde %X payı aştı". Aşmazsa 2. tam mumda Sıkı (S bandı %90 + son 2 mum) AYNEN.
+- PAY = hedef mesafesinin ADIM1_ORAN'ı, en az %0,3. Seçici Sıkı Adım 1 başlığında: %25 · %50 · %75 · %100 (varsayılan %50, cihazda saklanır: adim1Oran). Örnek BTC hedef %1,32 → pay %0,66.
+- Canlı: 🔢 aday kayıtların akışı sayfa görünürken açık; canlı tetik payı/hedefi görünce o kaydı hemen kontrol eder (devamKontrol sec ile 🔢 aday da işlenir).
+- İz türü yeni: 📏 Adım 1 pay aşıldı (pay). 🖼 görsel kayıtlar değişmedi (kanal kuralı).
+- Test (sahte veri): LO −%1,5 fitil → elendi; LO −%0,4 → Adım 1 geçti; SH +%1,2 → elendi; seçici görünüyor; hata yok.
