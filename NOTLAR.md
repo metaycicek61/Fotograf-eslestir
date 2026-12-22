@@ -1675,3 +1675,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Her kayıt kendi musluğunu taşır (x.a1Oran); elenme sebebi "… payı aştı (musluk %50)"; izlere mo alanı. Kartta "🔒 Adım 1 • 🚰 musluk %50 • ters yönde %X (sınır …)"; Sıkı Adım 1 başlığında "🚰 Musluk: %50".
 - 🚰 MUSLUK GEÇMİŞİ: s252 %50 (başlangıç) → s253 %50 sabitlendi.
 - Test: LO −%1,5 elendi, −%0,4 geçti, SH +%1,2 elendi; başlık görünüyor; hata yok.
+
+## 22Ara-s254 — 🔢 🪜 Kademeli hedef (🎯1 / 🎯2 / 🎯3)
+- Kullanıcı: "Şu ana kadar Devam'a zaten hiç düşen olmadı, Devam aynı şekilde kalsın, sonuçları görelim; hedef 3 tamam".
+- 🎯1 = eski hedef, 🎯2 = 2 katı, 🎯3 = 3 katı (girişten). 🎯1/🎯2'ye değmek kaydı BİTİRMEZ: işaretlenir (k1T/k2T, x.kademe), kayıt Sıkı'dan geçip Devam'da sürer. 🎯3 = 🎯 hedef (Sıkı öncesiyse "erken hedef").
+- Bozulma kuralları AYNEN (Adım 1 musluk %50 — pay 🎯1 mesafesinden; Sıkı; Devam bozulma sınırı). Bozulan/elenen kayıt ulaştığı en yüksek kademeyle yazılır ("🎯2 alınmıştı, sonra bozuldu").
+- Yalnız s254'ten sonra açılan 🔢 kayıtlar (x.kad=1); eski kayıtlar tek hedefle biter. İz ölçeği aynı (🎯1 = 1), izlere kd (kademe) alanı.
+- Kart: "🎯 Kademeli hedef" kutusu (🎯1/🎯2/🎯3, ulaşılan ✓ yeşil), "kalan 🎯n", "🪜 Kademe: 🎯1✓ 🎯2✓ 🎯3–"; canlı grafikte 🎯2/🎯3 çizgileri; canlı tetik 🎯3'e bakar.
+- Test (sahte veri, LO, 🎯1 %1,3): +%2,7 → aday, kademe 2; +%4,5 → hedef (erken), kademe 3; +%1,4 sonra −%1,1 → elendi (musluk), kademe 1; eski pay testleri aynı; hata yok.
