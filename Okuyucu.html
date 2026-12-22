@@ -2395,7 +2395,7 @@ window.__sayiCiz=async function(coin,m,S,F,tuval){try{
          for(let j=0;j<L;j++){const x=X(b0+j),y=Y(FY(SB.P[j]+hB));j?g.lineTo(x,y):g.moveTo(x,y);}
          for(let j=L-1;j>=0;j--)g.lineTo(X(b0+j),Y(FY(SB.P[j]-hB)));g.closePath();g.fill();
          g.strokeStyle="rgba(202,138,4,.9)";g.lineWidth=2;g.setLineDash([6,5]);[1,-1].forEach(sg=>{g.beginPath();for(let j=0;j<L;j++){const x=X(b0+j),y=Y(FY(SB.P[j]+sg*hB));j?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();});g.setLineDash([]);
-         if(cmK){ /* 22Ara-s255 (kullanıcı: "Binance'ten gelen ve çizilen tarama alanına sitenin çizmesini istediğim bir S bandı"):
+         if(cmK){ /* 22Ara-s256 (kullanıcı: "Binance'ten gelen ve çizilen tarama alanına sitenin çizmesini istediğim bir S bandı"):
              coinin yolunun etrafına da AYNI genişlikte bant (gri-mavi). Yalnız çizim: iki bandın üst üste geldiği yer = uyum. */
            const hp=hB*olc;g.fillStyle="rgba(30,64,175,.16)";g.beginPath();
            for(let j=0;j<L;j++){const x=X(b0+j),y=Y(cmK[j]+hp);j?g.lineTo(x,y):g.moveTo(x,y);}
@@ -5704,7 +5704,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="22Ara-s255";
+const HZ_SURUM="22Ara-s256";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7041,8 +7041,8 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         m.style.cssText="font-size:14px;font-weight:700;color:#e5e7eb;white-space:nowrap";m.textContent=F.mumlar.length+" mum";u.append(a,m);
         cv.style.cssText="width:100%;display:block;border-radius:8px;cursor:zoom-in";cv.onclick=()=>{if(window.openZoomEl)window.openZoomEl(cv,"🔢 "+F.ad+" • "+F.mumlar.length+" mum");};
         s.appendChild(cv);k.append(u,s);
-        /* 22Ara-s255: 📉 İzleme — 🔢 kayıtların izleri (Sıkı'da elenen / hedef / bozuldu + sonraki 8 mum); görsel izlerle karışmaz */
-        /* 22Ara-s255 (kullanıcı: "dk ayrımı yaparsak kendi formasyonumuz için dk ve yön için bilgi verir mi … evet yapalım, bilgi her şeyin önünde"):
+        /* 22Ara-s256: 📉 İzleme — 🔢 kayıtların izleri (Sıkı'da elenen / hedef / bozuldu + sonraki 8 mum); görsel izlerle karışmaz */
+        /* 22Ara-s256 (kullanıcı: "dk ayrımı yaparsak kendi formasyonumuz için dk ve yön için bilgi verir mi … evet yapalım, bilgi her şeyin önünde"):
            🔢 izler ARALIĞA göre ayrı: her formasyon × aralık için kendi özeti, çizimi ve 100'lük sayacı (eski mum taramasındaki "her 100 izde sonuç"). */
         {const HD=window.__izHedef||100,arAd={"1m":"1 dk","3m":"3 dk","5m":"5 dk","15m":"15 dk","30m":"30 dk","1h":"1 sa","4h":"4 sa"};
          let arL=["5m","15m"];try{(window.__izSayiAr?window.__izSayiAr(F.ad):[]).forEach(a=>{if(!arL.includes(a))arL.push(a);});}catch(_){}
@@ -7363,16 +7363,16 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      h: her formasyon için rastgele grafikte (6000) %80'i geçen ≤ %0,05 olacak en geniş değer. Yakalama (çok bozulmuş): ort. ~%86 (şekil kuralı ~%63). */
   const SY_S={"SH · OBO":12,"LO · Boğa flaması":8,"LO · İkili dip (W)":12,"SH · Ters kahve fincanı":12,"SH · Yükselen takoz":10,
     "LO · Yükselen üçgen":10,"LO · QM 12-07 04:05":8,"SH · QM 12-07 04:11":10,"LO · QM 12-07 03:41":12,"SH · Simetrik üçgen":12,
-    /* 22Ara-s255 (kullanıcı: "sayısal kütüphanedeki tüm formasyonlara S bandı uygulansın"): kalan 10 — aynı ölçüm (rastgele 6000 + 20000,
+    /* 22Ara-s256 (kullanıcı: "sayısal kütüphanedeki tüm formasyonlara S bandı uygulansın"): kalan 10 — aynı ölçüm (rastgele 6000 + 20000,
        %80'i geçen ≤ %0,05 olan en geniş h; iki ölçümün küçüğü). Şekil kuralı kodu yedek olarak durur (artık hiçbir formasyon kullanmıyor). */
     "SH · QM 12-07 04:08":9,"LO · Ters OBO":12,"SH · Ayı flaması":7,"LO · Düşen takoz":7,"SH · Ayı dikdörtgeni":10,
     "LO · QM 12-07 04:07":11,"SH · İkili tepe (M)":12,"SH · Alçalan üçgen":10,"LO · Kahve fincanı":13,"SH · QM 12-07 04:10":10};
-  /* 22Ara-s255 (kullanıcı: "genişliği artırıp benzerliği düşürelim" → seçenek A; "uygulayalım, Sıkı mod aktif nasılsa"):
+  /* 22Ara-s256 (kullanıcı: "genişliği artırıp benzerliği düşürelim" → seçenek A; "uygulayalım, Sıkı mod aktif nasılsa"):
      YALNIZ EŞLEŞME gevşer: S bandı ×1,25 ve %80 → %75; şekil grubunda eşik −3 puan. SIKI DEĞİŞMEDİ (S bandı ×1, %90 + son 2; şekil sıkı eşiği + son 2).
      Ölçüm (4000 rastgele): Eşleşme %1,1 → %7,4 (140 coinde ~1,5 → ~10; Sıkı eler); çok bozuk formasyon yakalama %87 → %97. */
   const SY_ES_KAT=1.25,SY_ES_ORAN=.75,SY_ES_SEKIL=.03;
   const esikGevsek=Object.fromEntries(Object.entries(SAYI_KUT.esik).map(([k,v])=>[k,v-SY_ES_SEKIL]));
-  /* 22Ara-s255 (kullanıcı: "Binance'ten gelen verilere de S bandı eklense, formasyondaki S bandı ile karşılıklı değerlendirme yapılsa";
+  /* 22Ara-s256 (kullanıcı: "Binance'ten gelen verilere de S bandı eklense, formasyondaki S bandı ile karşılıklı değerlendirme yapılsa";
      "eşleşme sayısını artırmak için"; "Sıkı modda 2 mum kuralı kalacak"): COİNİN YOLU da aynı 3 mumluk yumuşatmayla çıkarılır ve formasyonun
      yolu ile YOL–YOL karşılaştırılır (sabitleme: iki yolun son 2 noktası). Bantlar yeniden ölçüldü (rastgele 6000 + 20000 + 20000, %80'i
      geçen ≤ %0,05 olan en geniş; en küçüğü). Sentetik ölçüm, eşit rastgele oranında: Sıkı bandı orta bozuk %84 → %96, çok bozuk %50 → %78;
@@ -7404,7 +7404,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   /* 20Ara-s238: 🔍 TEK COİN İNCELE — bir coinin son 80 tam mumu üzerinde 20 formasyon TEK TEK, sağ uç sabit, kanallarıyla (2,5 sn arayla);
      her formasyonun benzerlik / kanal içi / son 2 mum sonucu listede. Karar kuralı sayiOku ile AYNI (eşleşme modu). Yalnız gösterim. */
   const inc={L:[],i:0,m:null,coin:"",tm:null,dur:false,ar:null};
-  /* 22Ara-s255 (kullanıcı: "BTC incelemeye 4 saat, 1 saat, 30 dk, 15 dk, 5 dk, 1 dk seçme ekleyip ekrandaki hız değerini artırman mümkün mü? 1"):
+  /* 22Ara-s256 (kullanıcı: "BTC incelemeye 4 saat, 1 saat, 30 dk, 15 dk, 5 dk, 1 dk seçme ekleyip ekrandaki hız değerini artırman mümkün mü? 1"):
      incelemenin KENDİ aralık seçicisi (taramanın ARALIK'ına dokunmaz; ilk açılışta taramadaki aralık) + formasyonlar arası 2,5 sn → 1 sn. */
   const INC_AR=[["4h","4 sa"],["1h","1 sa"],["30m","30 dk"],["15m","15 dk"],["5m","5 dk"],["1m","1 dk"]],INC_SURE=1000;
   function incArCiz(){const a=inc.ar||ARALIK;$("inceleAr").innerHTML=INC_AR.map(([k,t])=>'<button data-iar="'+k+'" style="flex:1;margin:0;padding:6px 0;font-size:13px;font-weight:800;background:'+(k===a?'#6d28d9':'#374151')+'">'+t+'</button>').join("");}
@@ -7982,7 +7982,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       }
     }finally{oto.calisiyor=false;oto.adim="";ktCiz();try{takipCiz();}catch(_){}}
   }
-  /* 22Ara-s255 (kullanıcı: "Bekçiye görev ver: 3 kez 5 dk, 1 kez 15 dk tarama yapsın tablette"): ⏱ 5+15 modu (bu cihazda saklanır).
+  /* 22Ara-s256 (kullanıcı: "Bekçiye görev ver: 3 kez 5 dk, 1 kez 15 dk tarama yapsın tablette"): ⏱ 5+15 modu (bu cihazda saklanır).
      Her 15 dk mum kapanışında (+1 dk) önce TAM bir 15 dk turu; bitince 5 dk'ya dönülür ve her 5 dk kapanışında 5 dk turu.
      Böylece 15 dakikada 3 × 5 dk + 1 × 15 dk. Takip kayıtları kendi aralığıyla (x.ar) izlenir; yalnız normal AI (sürekli) modunda çalışır. */
   oto.cift=localStorage.getItem("otoCift")==="1";oto.cift15=null;oto.cift15Bitti=null;
@@ -8146,7 +8146,13 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     if(takip.some(x=>SY(x)===SY(r)&&x.sym===r.sym&&x.ad===r.ad&&x.ar===ar&&Math.abs(x.t0-t0)<6*iv*60000))return;
     /* 10Ara-s131 (kullanıcı): ⭐ puan yakalamada VERİLMEZ; yalnız İzlenenler'de 🎯 hedefe ulaşınca verilir */
     const pu=null;
-    let yak=null;try{const X=bitisHesap(r);if(X&&isFinite(X.yak))yak=X.yak;}catch(e){}
+    let yak=null,hAd=null;try{const X=bitisHesap(r);if(X&&isFinite(X.yak)){yak=X.yak;if(isFinite(X.taban))hAd=Math.abs(X.yak-X.taban);}}catch(e){}
+    /* 22Ara-s256 (kullanıcı, İkili tepe 2,362: 🎯1/🎯2/🎯3 girişten −%0,05/−%0,10/−%0,15, 1 dakikada "🎯3" — "fiyat formasyon bulunduğunda
+       başlıyordu?" → "deneyelim ok"): 🔢 kayıtlarda (1) 🎯1 girişten EN AZ %0,5 (formasyon hedefi daha yakınsa %0,5'e çekilir; asıl değer yakF);
+       (2) kademe ADIMI = formasyonun kendi hareket boyu (|hedef − taban|, bitisHesap), en az giriş→🎯1 mesafesi: 🎯2 = 🎯1 + 1 adım, 🎯3 = 🎯1 + 2 adım.
+       Eskiden 🎯2/🎯3 = kalan mesafenin 2/3 katıydı → geç girişte hepsi girişin dibinde kalıyordu. */
+    let yakF=null,hAdim=null;
+    if(SY(r)&&yak!=null&&r.bas&&r.bas.fiyat>0){const g=r.bas.fiyat;yakF=yak;if(!((yak-g)*yon/g>=0.005))yak=g*(1+yon*0.005);hAdim=Math.max(hAd||0,Math.abs(yak-g));}
     /* 10Ara-s126 (kullanıcı): 1. eşleşme (tarama) aynen kalır; uyan coin önce "🧪 2. eşleşme (sıkı)" listesine girer.
        Başlangıçtan sonra bir TAM mum teyit seviyesinin ötesinde kapanırsa (formasyon devam ediyor) İzlenenler'e geçer;
        8 tam mumda gelmezse ya da son 2 tam mum ters + fiyat ters ise elenir. Teyit seviyesi: dip/tepe/takozda son pivot
@@ -8154,7 +8160,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     let tv=null;try{const T=trendHesap({...r,bas:{...r.bas,fiyat:r.m[r.m.length-1].c}});if(T&&T.sv!=null&&!T.gecti)tv=T.sv;}catch(e){}
     if(tv==null&&r.m&&r.m.length>=2){const s2=r.m.slice(-2);tv=yon>0?Math.max(...s2.map(k=>k.h)):Math.min(...s2.map(k=>k.l));}
     let kanal=null;try{kanal=sonKanal(r,iv);}catch(e){}
-    takip.push({liste:k===FUT0?"FG":k===FUT0+1?"FL":k===EK?"EK":k!=null?"S"+k:null,sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,ilkT0:t0,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),kay:r.kay||0,puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral),...(SY(r)?{src:"sayi",sp:Math.round(r.skor*1000)/1000,se:r.esik,kad:1}:{})}); /* s254: kad */
+    takip.push({liste:k===FUT0?"FG":k===FUT0+1?"FL":k===EK?"EK":k!=null?"S"+k:null,sym:r.sym,coin:r.coin,fut:!!fut,ad:r.ad,ar,iv,yon,t0,fiyat:r.bas.fiyat,ilkFiyat:r.bas.fiyat,ilkT0:t0,canliT:r.bas.canli?Date.now():null,yak,tv,kanal,durum:tv!=null?"aday":"izleniyor",zaman:Date.now(),kay:r.kay||0,puan:pu&&pu.puan,kral:!!(pu&&pu.yeniKral),...(SY(r)?{src:"sayi",sp:Math.round(r.skor*1000)/1000,se:r.esik,kad:hAdim!=null?2:1,yakF,hAdim}:{})}); /* s254: kad; s256: kad 2 = adım formasyon boyu */
     try{if(!SY(r)&&typeof window.__formasyonTespit==="function")window.__formasyonTespit(r.ad,r.sym+"|"+ar+"|"+t0);}catch(_){} /* s149: tespit sayısı */
     takipKaydet();takipCiz();
   }
@@ -8182,24 +8188,26 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   }
   /* 10Ara-s109 (kullanıcı): 5 mumda kendiliğinden ✅/❌ yazma ve skora işleme KALDIRILDI (kütüphane verisine dokunulmaz; puanı kullanıcı verir).
      Yerine "🔁 Devamı kontrol et": izlenen coinler kendi dakikasıyla taranır — eşleştirmedeki gibi TAM mumlar (son 2 tam mum) + anlık fiyat (yarım mum). */
-  /* 22Ara-s255 (kullanıcı: "Sıkı 1'deki kuralı net düzeltelim … asıl amaç mum beklemesi değil, canlı veri kullansa ve LO/SH'ye göre bir pay versin
+  /* 22Ara-s256 (kullanıcı: "Sıkı 1'deki kuralı net düzeltelim … asıl amaç mum beklemesi değil, canlı veri kullansa ve LO/SH'ye göre bir pay versin
      esnetme olarak; daha sonra bu oranı düşürüp yükseltme şansımız olsa, basamaklı ve ölçülü … tam net senin ayarlamanı istiyorum, gerçekçi olsun"):
      🔢 kayıtlarda ADIM 1 = CANLI PAY. Eğimli kanal kuralı (1. mum kanalın ters tarafında = elenir; BTC/WBTC/DOT tek mumla elenmişti) 🔢'da KALKTI.
      Pay = hedef mesafesinin ADIM1_ORAN'ı (varsayılan %50; seçici %25/%50/%75/%100), en az %0,3. Fiyat (canlı ya da mum fitili) girişten
      formasyonun TERSİ yönde payı aşarsa elenir; aşmazsa 2. tam mumda Sıkı (S bandı %90 + son 2 mum) aynen. Görsel kayıtlar değişmedi. */
-  /* 22Ara-s255 (kullanıcı: "Musluk ayarı hangi ölçüdeyse o oranda kalsın, kafa kurcalamasın; en yüksek ve en alçak seviyesini belirle;
+  /* 22Ara-s256 (kullanıcı: "Musluk ayarı hangi ölçüdeyse o oranda kalsın, kafa kurcalamasın; en yüksek ve en alçak seviyesini belirle;
      şu andaki oran kalsın; ama yükseltme ve alçaltmayı seninle beraber yapalım ki kayıtta olsun — kaça çıkardık, kaça düşürdük
      muamması ortadan kalkmış olur"): MUSLUK SABİT, cihazda seçici YOK. Değişiklik yalnız yeni sürümle (NOTLAR'a yazılarak).
      Sınırlar: en az %25, en çok %100. Her kayıt kendi musluğunu taşır (x.a1Oran) ve izlere yazılır (mo). */
   const A1_MIN=25,A1_MAX=100,ADIM1_ORAN=Math.min(A1_MAX,Math.max(A1_MIN,50)); /* ← MUSLUK: %50 (s252'de konuldu, s253'te sabitlendi) */
   function a1Oran(x){if(x&&x.a1Oran==null)x.a1Oran=ADIM1_ORAN;return x?x.a1Oran:ADIM1_ORAN;}
   function adim1Pay(x){const g=x.ilkFiyat||x.fiyat,hd=x.yak!=null&&g?Math.abs(x.yak-g)/g*100:1;return Math.max(0.3,a1Oran(x)/100*hd);}
-  /* 22Ara-s255 (kullanıcı: "Hedef 3 tamam"; "Devam aynı şekilde kalsın, sonuçları görelim"): 🔢 KADEMELİ HEDEF — 🎯1 = eski hedef,
+  /* 22Ara-s256 (kullanıcı: "Hedef 3 tamam"; "Devam aynı şekilde kalsın, sonuçları görelim"): 🔢 KADEMELİ HEDEF — 🎯1 = eski hedef,
      🎯2 = 2 katı, 🎯3 = 3 katı (girişten). 🎯1/🎯2'ye değmek kaydı BİTİRMEZ (işaretlenir: k1T/k2T, x.kademe); kayıt 🎯3'te 🎯 hedef olur.
      Bozulma kuralları (Adım 1 musluk, Sıkı, Devam bozulma sınırı) AYNEN; bozulan kayıt ulaştığı en yüksek kademeyle yazılır.
      Yalnız s254'ten sonra açılan 🔢 kayıtlar (x.kad); eskiler tek hedefle biter. İz ölçeği aynı (🎯1 = 1). */
   const KAD=x=>SY(x)&&!!x.kad;
-  function hedefN(x,n){const g=x.ilkFiyat||x.fiyat;return x.yak==null?null:g+(x.yak-g)*n;}
+  function hedefN(x,n){const g=x.ilkFiyat||x.fiyat;if(x.yak==null)return null;
+    if(x.hAdim!=null)return x.yak+x.yon*(n-1)*x.hAdim; /* s256: 🎯1 + (n−1) × formasyon adımı */
+    return g+(x.yak-g)*n;}
   function HED(x){return KAD(x)?hedefN(x,3):x.yak;}
   function kademeIsle(x,mumlar,sinirT){if(!KAD(x)||x.yak==null)return;
     for(let n=1;n<=3;n++){if(x["k"+n+"T"])continue;const L=hedefN(x,n),k=mumlar.find(k=>(sinirT==null||k.t<sinirT)&&(x.yon>0?k.h>=L:k.l<=L));
@@ -8410,7 +8418,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       try{const yol="klines?symbol="+x.sym+"&interval="+x.ar+"&startTime="+x.hedefKT+"&limit=1";
         const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);
         if(Array.isArray(veri)&&veri[0]&&veri[0][0]===x.hedefKT){const c=+veri[0][4],HH=HED(x);x.hedefTip=(x.yon>0?c>=HH:c<=HH)?"kapanis":"igne";takipKaydet();}}catch(_){}}
-      /* 22Ara-s255 (kullanıcı: "Her elenecek olan formasyon tekrar taranıp başka bir formasyona uyup uymadığı kontrol edilmesi gerekiyor";
+      /* 22Ara-s256 (kullanıcı: "Her elenecek olan formasyon tekrar taranıp başka bir formasyona uyup uymadığı kontrol edilmesi gerekiyor";
          "her elenen formasyon yeniden taranıp listede bulunursa yeni bir formasyon girsin, üzerine de 2. tur diye belirlensin — değere değer katar"):
          🔢 kayıt ELENDİĞİ anda (son 3 mum içinde elendiyse, bir kez) coin aynı aralıkta Eşleşme modunda yeniden okunur. Bir formasyon uyarsa
          canlı fiyatla YENİ kayıt açılır: ↪ 2. tur (önceki formasyon + saat notuyla; zincir en çok 3. tura kadar). Aynı formasyon 6 mum

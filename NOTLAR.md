@@ -1697,3 +1697,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Anlaşılan: 🔢 kayıt Sıkı öncesinde (Adım 1/2) 🎯1'e isabet ederse Sıkı 2'yi beklemeden doğrudan 🧪 Devam'a geçer; 🎯2/🎯3 Devam'da izlenir (s254).
 - Netleştirilecek: (1) isabet = iğne mi, kapanış mı; (2) Sıkı 2 tamamen atlanır mı, yoksa yalnız bilgi olarak yine yapılır mı; (3) Adım 1 musluk payı 🎯1'den sonra da sürer mi.
 - Önce veri: s254/s255 kayıtlarında 🎯1'e Sıkı öncesi değip sonra Sıkı'da elenenler ne yaptı (izler: kd ≥ 1 ve tur "siki").
+
+## 22Ara-s256 — 🔢 Kademeler formasyon boyundan + 🎯1 en az %0,5
+- Kullanıcı: İkili tepe 2,362 → 🎯1/🎯2/🎯3 girişten −%0,05/−%0,10/−%0,15, 1 dakikada "🎯3" ("ilk sonuç hedef 3 süper" → incelemede geç giriş çıktı); "Fiyat formasyon bulunduğunda başlıyordu?"; "deneyelim ok".
+- Neden: 🎯1 formasyonun sabit fiyat seviyesi (boyun − yükseklik × oran); giriş = tur sonundaki canlı fiyat. Fiyat girişte hedefe yaklaşmışsa kalan mesafe küçük; s254 🎯2/🎯3'ü KALAN mesafenin 2/3 katı yapıyordu.
+- Yeni (s256'dan sonra açılan 🔢 kayıtlar, kad=2): 🎯1 girişten en az %0,5 (formasyon hedefi daha yakınsa %0,5'e çekilir; asıl değer yakF saklanır). ADIM = formasyonun kendi hareket boyu |hedef − taban| (bitisHesap), en az giriş→🎯1. 🎯2 = 🎯1 + 1 adım, 🎯3 = 🎯1 + 2 adım. Musluk payı yeni 🎯1'den (≥ %0,25 → en az %0,3 kuralıyla %0,3).
+- kad=1 (s254–s255) kayıtlar eski formülle biter.
+- Test (sahte veri, tur): C5 SH · OBO → 🎯1 −%2,87, adım %2,87 → 🎯2 −%5,75, 🎯3 −%8,62; hata yok.
