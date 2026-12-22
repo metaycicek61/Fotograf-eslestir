@@ -1683,3 +1683,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yalnız s254'ten sonra açılan 🔢 kayıtlar (x.kad=1); eski kayıtlar tek hedefle biter. İz ölçeği aynı (🎯1 = 1), izlere kd (kademe) alanı.
 - Kart: "🎯 Kademeli hedef" kutusu (🎯1/🎯2/🎯3, ulaşılan ✓ yeşil), "kalan 🎯n", "🪜 Kademe: 🎯1✓ 🎯2✓ 🎯3–"; canlı grafikte 🎯2/🎯3 çizgileri; canlı tetik 🎯3'e bakar.
 - Test (sahte veri, LO, 🎯1 %1,3): +%2,7 → aday, kademe 2; +%4,5 → hedef (erken), kademe 3; +%1,4 sonra −%1,1 → elendi (musluk), kademe 1; eski pay testleri aynı; hata yok.
+
+## 22Ara-s255 — 🔢 🔁 Elenen yeniden taranır → ↪ 2. tur
+- Kullanıcı: "Her elenecek olan formasyon tekrar taranıp başka bir formasyona uyup uymadığı kontrol edilmesi gerekiyor"; "her elenen formasyon yeniden taranıp listede bulunursa yeni bir formasyon girsin, üzerine de 2 tur diye belirlensin — değere değer katar".
+- 🔢 kayıt elendiği anda (son 3 mum içinde elendiyse, bir kez; "işlem görmüyor" hariç) coin AYNI aralıkta Eşleşme modunda yeniden okunur (devamKontrol sonunda).
+- Başka formasyon uyarsa canlı fiyatla YENİ kayıt: x.tur=2 (zincir en çok 3. tur), x.donusum={ad,t,sebep} → kartta "↪ 2. tur • önce: X elendi (saat)". Aynı formasyon uyarsa açılmaz ("aynı formasyon"); uyan yoksa "formasyon yok". Elenen kayıtta x.yt → "🔁 Yeniden tarandı: → Y (2. tur açıldı)"; Eşleşme listesinde de görünür.
+- İzlere tr (tur) ve dn (dönüştüğü önceki formasyon) alanları → ileride "hangi formasyon hangisine dönüşüyor" ölçümü.
+- Maliyet: eleme başına 1 okuma + 1 canlı fiyat isteği; tarama hızına etkisi yok.
+- Test (sahte veri): C5 LO Kahve fincanı musluk payıyla elendi → yeniden tarama SH · OBO buldu → yeni kayıt tur 2, dönüşüm "LO · Kahve fincanı"; diğer kayıt etkilenmedi; hata yok.
