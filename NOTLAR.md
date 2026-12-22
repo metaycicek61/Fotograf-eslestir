@@ -1691,3 +1691,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - İzlere tr (tur) ve dn (dönüştüğü önceki formasyon) alanları → ileride "hangi formasyon hangisine dönüşüyor" ölçümü.
 - Maliyet: eleme başına 1 okuma + 1 canlı fiyat isteği; tarama hızına etkisi yok.
 - Test (sahte veri): C5 LO Kahve fincanı musluk payıyla elendi → yeniden tarama SH · OBO buldu → yeni kayıt tur 2, dönüşüm "LO · Kahve fincanı"; diğer kayıt etkilenmedi; hata yok.
+
+## 22Ara PLAN — 🎯1 isabetinden Devam'a geçiş (İLK BAKILACAK; henüz YAPILMADI)
+- Kullanıcı (07:08): "Eklememiz lazım gelen nokta, şöyle olacak ileriki durumda: 1. hedeften isabetten Devam'a geçsin. İlk buna bakacağız, not alır mısın."
+- Anlaşılan: 🔢 kayıt Sıkı öncesinde (Adım 1/2) 🎯1'e isabet ederse Sıkı 2'yi beklemeden doğrudan 🧪 Devam'a geçer; 🎯2/🎯3 Devam'da izlenir (s254).
+- Netleştirilecek: (1) isabet = iğne mi, kapanış mı; (2) Sıkı 2 tamamen atlanır mı, yoksa yalnız bilgi olarak yine yapılır mı; (3) Adım 1 musluk payı 🎯1'den sonra da sürer mi.
+- Önce veri: s254/s255 kayıtlarında 🎯1'e Sıkı öncesi değip sonra Sıkı'da elenenler ne yaptı (izler: kd ≥ 1 ve tur "siki").
