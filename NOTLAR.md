@@ -1668,3 +1668,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Canlı: 🔢 aday kayıtların akışı sayfa görünürken açık; canlı tetik payı/hedefi görünce o kaydı hemen kontrol eder (devamKontrol sec ile 🔢 aday da işlenir).
 - İz türü yeni: 📏 Adım 1 pay aşıldı (pay). 🖼 görsel kayıtlar değişmedi (kanal kuralı).
 - Test (sahte veri): LO −%1,5 fitil → elendi; LO −%0,4 → Adım 1 geçti; SH +%1,2 → elendi; seçici görünüyor; hata yok.
+
+## 22Ara-s253 — 🚰 Musluk SABİT (%50), seçici kalktı
+- Kullanıcı: "Musluk ayarı hangi ölçüdeyse o oranda kalsın, kafa kurcalamasın; en yüksek ve en alçak seviyesini belirle; şu andaki oran kalsın; ama yükseltme ve alçaltmayı seninle beraber yapalım ki kayıtta olsun — kaça çıkardık, kaça düşürdük muamması ortadan kalkmış olur".
+- ADIM1_ORAN = %50 sabit (kodda tek satır). Sınırlar A1_MIN %25 – A1_MAX %100. Cihazdaki %25/50/75/100 seçicisi KALDIRILDI (localStorage adim1Oran artık okunmaz).
+- Her kayıt kendi musluğunu taşır (x.a1Oran); elenme sebebi "… payı aştı (musluk %50)"; izlere mo alanı. Kartta "🔒 Adım 1 • 🚰 musluk %50 • ters yönde %X (sınır …)"; Sıkı Adım 1 başlığında "🚰 Musluk: %50".
+- 🚰 MUSLUK GEÇMİŞİ: s252 %50 (başlangıç) → s253 %50 sabitlendi.
+- Test: LO −%1,5 elendi, −%0,4 geçti, SH +%1,2 elendi; başlık görünüyor; hata yok.
