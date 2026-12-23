@@ -2390,13 +2390,13 @@ window.__sayiCiz=async function(coin,m,S,F,tuval){try{
   if(r&&r.bas!=null&&F){ /* s241: tarama ekranı (kamera kutusu) da bu görünümde */
     const L=Math.min(F.mumlar.length,r.son-r.bas+1),b0=r.son-L+1,w=m.slice(b0,r.son+1);let wl=Infinity,wh=-Infinity;w.forEach(k=>{if(k.l<wl)wl=k.l;if(k.h>wh)wh=k.h;});
     const D=wh-wl,olc=D/100,orta=k=>(k.o+k.c)/2,fm=F.mumlar,nF=fm.length;
-    if(D>0){const gm=(orta(m[N-1])+orta(m[N-2]))/2,ff=(orta(fm[nF-1])+orta(fm[nF-2]))/2,FY=v=>gm+(v-ff)*olc,FY0=FY;let tut=0;
+    if(D>0){const gm=(orta(m[N-1])+orta(m[N-2]))/2,ff=(orta(fm[nF-1])+orta(fm[nF-2]))/2,FY=r.sKay!=null?(v=>r.sKay+v*olc):(v=>gm+(v-ff)*olc),FY0=FY;let tut=0; /* s267: Eşleşmede kararın serbest yerleşimi */
       g.fillStyle=r.gecti?"rgba(34,197,94,.08)":"rgba(124,58,237,.06)";g.fillRect(x0+b0*sp,y0-6,L*sp,y1-y0+12);
       {const SB=window.__sYol?window.__sYol(r.ad):null; /* s243: 〰 S bandı */
        if(SB&&L===nF){g.fillStyle="rgba(234,179,8,.22)";g.beginPath();
          const hB=SB.hE||SB.h; /* s244: Eşleşme bandı (×1,25) */
          let FY=FY0;const cmK=SB.koin?(()=>{const a=w.map(orta);return a.map((v,i)=>{const s=a.slice(Math.max(0,i-1),i+2);return s.reduce((x,y)=>x+y,0)/s.length;});})():null;
-         if(cmK){const gk=(cmK[L-1]+cmK[L-2])/2,fk=(SB.P[nF-1]+SB.P[nF-2])/2;FY=v=>gk+(v-fk)*olc;} /* s249: bant yol–yol sabitlemesiyle */
+         if(cmK&&r.sKay==null){const gk=(cmK[L-1]+cmK[L-2])/2,fk=(SB.P[nF-1]+SB.P[nF-2])/2;FY=v=>gk+(v-fk)*olc;} /* s249: bant yol–yol sabitlemesiyle */
          for(let j=0;j<L;j++){const x=X(b0+j),y=Y(FY(SB.P[j]+hB));j?g.lineTo(x,y):g.moveTo(x,y);}
          for(let j=L-1;j>=0;j--)g.lineTo(X(b0+j),Y(FY(SB.P[j]-hB)));g.closePath();g.fill();
          g.strokeStyle="rgba(202,138,4,.9)";g.lineWidth=2;g.setLineDash([6,5]);[1,-1].forEach(sg=>{g.beginPath();for(let j=0;j<L;j++){const x=X(b0+j),y=Y(FY(SB.P[j]+sg*hB));j?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();});g.setLineDash([]);
@@ -5722,7 +5722,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="23Ara-s266";
+const HZ_SURUM="23Ara-s267";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7407,6 +7407,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   function sayiYerlesim(m,r,KB){
     const L=Math.min(KB.n,r.son-r.bas+1),b0=r.son-L+1,w=m.slice(r.bas,r.son+1);let wl=Infinity,wh=-Infinity;w.forEach(k=>{if(k.l<wl)wl=k.l;if(k.h>wh)wh=k.h;});
     const D=wh-wl;if(!(D>0))return null;const olc=D/100,N=m.length,orta=k=>(k.o+k.c)/2;
+    if(r.sKay!=null){const lim=10*olc,R=enIyiKay(Array.from({length:L},(_,j)=>{const q=KB.bant[KB.n-L+j],k=m[b0+j];
+        const a=Math.max(r.sKay-lim,Math.max(k.o,k.c)-q.u*olc),b=Math.min(r.sKay+lim,Math.min(k.o,k.c)-q.a*olc);return a<=b?[a,b]:null;}));
+      const kay=R.d!=null?R.d:r.sKay;return{L,b0,olc,kay,F:v=>kay+v*olc,serbest:true};} /* s267 */
     const gm=(orta(m[N-1])+orta(m[N-2]))/2,fm=(KB.bant[KB.n-1].m+KB.bant[KB.n-2].m)/2;
     return{L,b0,olc,kay:gm-fm*olc,F:v=>gm-fm*olc+v*olc};}
   window.__sayiYerlesim=sayiYerlesim;
@@ -7428,7 +7431,15 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   /* 20Ara-s244 (kullanıcı: "genişliği artırıp benzerliği düşürelim" → seçenek A; "uygulayalım, Sıkı mod aktif nasılsa"):
      YALNIZ EŞLEŞME gevşer: S bandı ×1,25 ve %80 → %75; şekil grubunda eşik −3 puan. SIKI DEĞİŞMEDİ (S bandı ×1, %90 + son 2; şekil sıkı eşiği + son 2).
      Ölçüm (4000 rastgele): Eşleşme %1,1 → %7,4 (140 coinde ~1,5 → ~10; Sıkı eler); çok bozuk formasyon yakalama %87 → %97. */
-  const SY_ES_KAT=1.25,SY_ES_ORAN=.75,SY_ES_SEKIL=.03;
+  const SY_ES_KAT=1.25,SY_ES_ORAN=.85,SY_ES_SEKIL=.03; /* s267: Eşleşme S oranı %75 → %85 (serbest yerleşimle birlikte) */
+  /* 23Ara-s267 (kullanıcı: "eşleştirmede sağ son 2 mum yok … Binance'ten gelen grafiğin üstüne kanallı formasyonu tek tek içine oturtup en yüksek
+     eşleşme hangisiyse onu verecek … mumlara bakıp hareket edecek; mumlara göre kanal içinde %80, kanal dışında kalan mum %20 … şu anda hepsi beraber
+     çalışacak"): EŞLEŞMEDE SON 2 MUMA SABİTLEME YOK — formasyon dikeyde SERBEST kayar, coinin yolunun en çok oturduğu yükseklik seçilir (sKay);
+     kanal o yerleşimin ±10 birim (0–100) içinde en iyi yerde ölçülür (gövdeler ≥ %80 + son bölüm ≥ %85). Sıkı DEĞİŞMEDİ (son 2 sabit, %90 + son 2 mum).
+     Ölçüm (3000 rastgele + 33×30 bozuk, test/veri.js): rastgele %4,0 → %5,1; yakalama bozulma 2: %86 → %92, bozulma 5: %67 → %84; doğru formasyon 1. sırada %83 → %89.
+     Yalnız kanal (S'siz) denendi: rastgele %98–100 → kullanılamaz. */
+  function enIyiKay(iv){const ev=[];iv.forEach(q=>{if(q&&q[0]<=q[1]){ev.push([q[0],1]);ev.push([q[1]+1e-12,-1]);}});ev.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);
+    let c=0,best=0,bd=null,be=null;for(let i=0;i<ev.length;i++){c+=ev[i][1];if(c>best){best=c;bd=ev[i][0];be=i+1<ev.length?ev[i+1][0]:bd;}}return{n:best,d:bd==null?null:(bd+be)/2};}
   const esikGevsek=Object.fromEntries(Object.entries(SAYI_KUT.esik).map(([k,v])=>[k,v-SY_ES_SEKIL]));
   /* 21Ara-s249 (kullanıcı: "Binance'ten gelen verilere de S bandı eklense, formasyondaki S bandı ile karşılıklı değerlendirme yapılsa";
      "eşleşme sayısını artırmak için"; "Sıkı modda 2 mum kuralı kalacak"): COİNİN YOLU da aynı 3 mumluk yumuşatmayla çıkarılır ve formasyonun
@@ -7456,6 +7467,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       for(let j=0;j<n;j++){if(Math.abs(cm[j]-(gk+(Y.P[j]-fk)*olc))<=Y.h*kat*olc)t++;}return t/n;}
     const gm=(o_(m[N-1])+o_(m[N-2]))/2,ff=(o_(fm[n-1])+o_(fm[n-2]))/2;let t=0;
     for(let j=0;j<n;j++){if(Math.abs(o_(w[j])-(gm+(Y.P[j]-ff)*olc))<=Y.h*kat*olc)t++;}return t/n;}
+  function sOlcS(m,ad,kat){const Y=sYol(ad);kat=kat||1;if(!Y)return null;const fm=Y.fm,n=fm.length,N=m.length;if(N<n+2)return null;const w=m.slice(N-n);
+    let lo=Infinity,hi=-Infinity;w.forEach(k=>{if(k.l<lo)lo=k.l;if(k.h>hi)hi=k.h;});const D=hi-lo;if(!(D>0))return null;const olc=D/100,o_=k=>(k.o+k.c)/2,H=Y.h*kat*olc;
+    const yol=Y.koin?sYum(w.map(o_)):w.map(o_),R=enIyiKay(yol.map((v,j)=>[v-Y.P[j]*olc-H,v-Y.P[j]*olc+H]));if(R.d==null)return{o:0,kay:null};return{o:R.n/n,kay:R.d};}
   function sayiKanalOlc(m,r,KB,siki){
     const Y=sayiYerlesim(m,r,KB);if(!Y)return null;const{L,b0,F}=Y;let ic=0,sn=0,sic=0;
     for(let j=0;j<L;j++){const q=KB.bant[KB.n-L+j],k=m[b0+j],no=KB.n-L+j+1;let u=q.u,a=q.a;
@@ -7499,7 +7513,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     if(!ham||!ham.length){$("inceleSatir").textContent=sym+": Binance'te bulunamadı.";return;}
     const m=kapanmis(ham);const S=SAYI_MOTOR.eslestir(m,SAYI_KUT.f,esikGevsek); /* s244 */
     for(const r of S.hepsi){if(r.bas==null||!isFinite(r.puan))continue;
-      if(SY_S[r.ad]){const so=sOlc(m,r.ad,SY_ES_KAT);r.sOran=so;r.sEsik=SY_ES_ORAN;r.gecti=so!=null&&so>=SY_ES_ORAN;r.durum=r.gecti?"uydu":"S bandı dışı";r.kanal=null;
+      if(SY_S[r.ad]){const q=sOlcS(m,r.ad,SY_ES_KAT),so=q?q.o:null;r.sKay=q?q.kay:null;r.sOran=so;r.sEsik=SY_ES_ORAN;r.gecti=so!=null&&so>=SY_ES_ORAN; /* s267 */r.durum=r.gecti?"uydu":"S bandı dışı";r.kanal=null;
         if(!window.__SY_ES_KANALSIZ){const KB=window.__kanalBant?await window.__kanalBant(r.ad):null;r.kanal=KB?sayiKanalOlc(m,r,KB,false):null; /* s262: Eşleşme'de kanal da */
           if(r.gecti&&!(r.kanal&&r.kanal.gecti)){r.gecti=false;r.durum=r.kanal?"kanal dışı":"kanal yok";}}
         continue;} /* s243/s244 */
@@ -7518,7 +7532,8 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     const son=m[m.length-1],canliF=acikM&&isFinite(acikM.c)?acikM.c:null;if(!son)return{coin,sym,src:"sayi",ok:false,hata:"mum yok",mum:0,n:0};
     const S=SAYI_MOTOR.eslestir(m,SAYI_KUT.f,siki?SAYI_KUT.sikiEsik:esikGevsek); /* s244: Eşleşme şekil eşiği −3 */
     for(const r of S.hepsi){if(r.bas==null||!isFinite(r.puan))continue; /* s236: kanal testi — yalnız ölçülebilen formasyonlar */
-      if(SY_S[r.ad]){const so=sOlc(m,r.ad,siki?1:SY_ES_KAT);r.sOran=so;r.sEsik=siki?.9:SY_ES_ORAN; /* s243: S grubu — şekil eşiği yerine S bandı; s244: Eşleşme ×1,25 / %75 */
+      if(SY_S[r.ad]){let so;if(siki)so=sOlc(m,r.ad,1);else{const q=sOlcS(m,r.ad,SY_ES_KAT);so=q?q.o:null;r.sKay=q?q.kay:null;} /* s267: Eşleşme serbest yerleşim */
+        r.sOran=so;r.sEsik=siki?.9:SY_ES_ORAN; /* s243: S grubu — şekil eşiği yerine S bandı; s244: Eşleşme ×1,25 / %75 */
         r.gecti=so!=null&&so>=r.sEsik&&(!siki||r.yonUyum);r.durum=r.gecti?"uydu":(so==null?"veri":(so<r.sEsik?"S bandı dışı":"son 2 mum ters"));r.kanal=null;
         /* 23Ara-s262 (kullanıcı: "ilk önceliğimiz taramada yakaladığımız başarı olan kanallı formasyona geçmek — kanal içi 80, kanal dışı 20 …
            siyah çizgi ve S bandıyla beraber denemek"; "sadece eşleşmeyi deneyip görelim"): EŞLEŞME = S bandı + KANAL (eski 🖼 başarısının kuralı):

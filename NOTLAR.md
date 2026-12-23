@@ -1772,3 +1772,13 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Biten dönemler localStorage "otoCiftBitti" (sayfa yenilenince aynı tur tekrar yapılmaz). İlk açılışta (kayıt yoksa) sırayla 4 sa → 1 sa → 15 dk turu yapılır, sonra 5 dk.
 - Düğme yazısı: "⏱ 5+15+1sa+4sa … ✓ açık • şu an X turu". Yeni satır yok. oto.cift15/cift15Bitti kaldırıldı.
 - Test: zaman simülasyonu (/tmp/s266sim.js): 06:51 5m, 06:56 5m, 07:01 4h, 07:08 1h, 07:14 15m, 07:19 15m, 07:24 5m … ✓; sayfa tur testi C5 OBO ✅, hata yok.
+
+## 23Ara-s267 — Eşleşme: SAĞ SON 2 MUMA SABİTLEME YOK (serbest yerleşim), mum yolu %85 + kanal %80/%20
+- Kullanıcı: "eşleştirmede sağ son 2 mum yok … Binance'ten gelen grafiğin üstüne kanallı formasyonu tek tek içine oturtup en yüksek eşleşme hangisiyse onu verecek … mumlara bakıp hareket edecek; mumlara göre kanal içinde %80, kanal dışı %20 … şu anda hepsi beraber çalışacak (S bandı, siyah çizgi ileride denenir)".
+- Eşleşmede formasyon dikeyde SERBEST kayar (sOlcS + enIyiKay: coinin yolunun en çok oturduğu yükseklik, en iyi aralığın ortası → r.sKay). Mum yolu (S bandı ×1,25) eşiği %75 → %85.
+- Kanal o yerleşimin ±10 birim (0–100) içinde en iyi yerde ölçülür (sayiYerlesim, r.sKay varsa); gövdeler ≥ %80 + son bölüm ≥ %85 (değişmedi). Çizim (formasyon mumları, S bandı, kanal) kararın yerleşimiyle.
+- Sıkı DEĞİŞMEDİ: son 2 sabit, S %90 + son 2 mum yönü.
+- Ölçümler (ayrı test /tmp/kanalYol*.js, 3000 rastgele + 33 formasyon bozuk): şimdiki %4,0 / yakalama 86–67 → yeni %5,1–5,5 / 91–84. Site testi (s236): rastgele Eşleşme %6,2 → %8,1, Sıkı %0; yakalama 97/94 → 97/96.
+- Denenen ve ALINMAYANLAR: yalnız kanal (çizgi ya da S bandı kanalda %80) → rastgele %98–100, doğru formasyon 1. sırada %18–36; kanal %85/%15 (çok bozuk yakalama −6) ve %75/%25 (fark yok) → %80/%20 kaldı;
+  tüm mumların renk uyumu %80/%90 → yakalama %54/%19 (%60 seçenek: rastgele %3,8, yakalama 89/76 — ileride düşünülebilir); 0–4 mum yatay kaydırma → rastgele %11–17, tablet her mumda tüm listeyi taradığı için gereksiz (kullanıcı).
+- Açıklama görseli: /tmp/s267_gorsel.png (Binance mumları + S bandı + siyah çizgi + kanallı formasyon; gri = eski son-2 yeri).
