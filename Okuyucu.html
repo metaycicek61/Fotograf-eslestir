@@ -5722,7 +5722,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="23Ara-s265";
+const HZ_SURUM="23Ara-s266";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8041,7 +8041,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         if(oto.birTurYeni){oto.birTurYeni=false;await bekle(300);continue;} /* s181: liste taranırken 1 tur seçildi → bu liste sayılmaz, tur baştan */
         oto.dongu.uyan+=ktUyanlar(k).length;oto.dongu.liste++;
         oto.ptr++;otoIlerKaydet(); /* s199 */
-        if(oto.ptr>=sira.length){oto.ptr=0;const d=oto.dongu;if(oto.cift&&ARALIK==="15m")oto.cift15Bitti=oto.cift15; /* s245 */try{localStorage.removeItem("otoIlerleme");}catch(_){} /* s199: tur bitti */
+        if(oto.ptr>=sira.length){oto.ptr=0;const d=oto.dongu;if(oto.cift&&CIFT_L.some(x=>x[0]===ARALIK)&&oto.ciftBas[ARALIK]!=null){oto.ciftBitti[ARALIK]=oto.ciftBas[ARALIK];try{localStorage.setItem("otoCiftBitti",JSON.stringify(oto.ciftBitti));}catch(_){}} /* s245/s266 */try{localStorage.removeItem("otoIlerleme");}catch(_){} /* s199: tur bitti */
           /* s177 (kullanıcı: "1 tur sadece 1 tur atıp dursun"): tur bitince AI tamamen durur, mod normale döner */
           /* 14Ara-s198 (kullanıcı: "telefonda tam tur yapıp bulduklarını takip etsin; ne kadar engel çıksa da bulunanlar ziyan olmasın"):
              1 tur bitince AI DURMAZ → 👁 Sadece takip (bekçi) moduna geçer: yeni tarama yok, her mumda yalnız Sıkı + Devam kontrolü. */
@@ -8060,16 +8060,18 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   /* 20Ara-s245 (kullanıcı: "Bekçiye görev ver: 3 kez 5 dk, 1 kez 15 dk tarama yapsın tablette"): ⏱ 5+15 modu (bu cihazda saklanır).
      Her 15 dk mum kapanışında (+1 dk) önce TAM bir 15 dk turu; bitince 5 dk'ya dönülür ve her 5 dk kapanışında 5 dk turu.
      Böylece 15 dakikada 3 × 5 dk + 1 × 15 dk. Takip kayıtları kendi aralığıyla (x.ar) izlenir; yalnız normal AI (sürekli) modunda çalışır. */
-  oto.cift=localStorage.getItem("otoCift")==="1";oto.cift15=null;oto.cift15Bitti=null;
+  /* 23Ara-s266 (kullanıcı: "tablet 5 dk 3 kez 15 dk bir kez; aynı anda saat dolunca 1 saatlik ve 4 saatlik taramayı kendiliğinden yapmayacak mı … ekleyelim"):
+     ⏱ modu 5+15+1sa+4sa. Her 1 sa / 4 sa mum kapanışında (+1 dk) o aralıkta TAM bir tur. Öncelik büyükten küçüğe: 4 sa → 1 sa → 15 dk → kalan zaman 5 dk.
+     Başlamış tur bitmeden kesilmez (5 dk turu hariç — eskisi gibi). Biten dönemler bu cihazda saklanır (sayfa yenilenince aynı 4 sa/1 sa turu tekrarlanmaz). */
+  const CIFT_L=[["4h",240],["1h",60],["15m",15]];
+  oto.cift=localStorage.getItem("otoCift")==="1";oto.ciftBas={};oto.ciftBitti={};try{oto.ciftBitti=JSON.parse(localStorage.getItem("otoCiftBitti")||"{}")||{};}catch(_){}
   function aralikOtoDegis(a){if(ARALIK===a)return;ARALIK=a;try{aralikCiz();}catch(_){}
     kt.forEach(d=>{d.sonuc={};d.durum="";d.bitti=false;});oto.listeMum={};oto.ekBitti=null;oto.yeniTur=true;ktCiz();}
   function ciftAyarla(){if(!oto.cift||oto.taramaMod!=="surekli")return;
-    const simdi=Date.now(),P15=15*60000,p15=Math.floor(simdi/P15);
-    let hedef;
-    if(ARALIK==="15m")hedef=oto.cift15!=null&&oto.cift15Bitti===oto.cift15?"5m":"15m";
-    else hedef=simdi>=p15*P15+60000&&oto.cift15!==p15?"15m":"5m";
-    if(hedef==="15m"&&ARALIK!=="15m")oto.cift15=p15;
-    if(hedef==="15m"&&oto.cift15==null)oto.cift15=p15;
+    const simdi=Date.now(),sv=CIFT_L.find(x=>x[0]===ARALIK);
+    if(sv){if(oto.ciftBas[sv[0]]==null)oto.ciftBas[sv[0]]=Math.floor(simdi/(sv[1]*60000));if(oto.ciftBitti[sv[0]]!==oto.ciftBas[sv[0]])return;} /* tur sürüyor */
+    let hedef="5m";
+    for(const[a,dk]of CIFT_L){const P=dk*60000,p=Math.floor(simdi/P);if(simdi>=p*P+60000&&oto.ciftBitti[a]!==p){hedef=a;oto.ciftBas[a]=p;break;}}
     aralikOtoDegis(hedef);}
   oto.taramaMod=localStorage.getItem("otoTaramaMod")||"surekli";if(!["surekli","birTur","kapali"].includes(oto.taramaMod))oto.taramaMod="surekli";
   /* s178 (kullanıcı: "AI modu başlatılınca tarama yapmıyor" — 'Sadece takip' seçili kalmıştı): ▶️ Başlat her zaman NORMAL AI (tarama + takip) başlatır;
@@ -8078,7 +8080,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     if(ob){if(ob.dataset.oto==="1"){oto.taramaMod="surekli";try{localStorage.setItem("otoTaramaMod","surekli");}catch(_){}}otoAc(ob.dataset.oto==="1");}
     /* s176: AI kapalıyken mod düğmesi = o modu seç + başlat (tek dokunuş). AI açıkken seçili moda tekrar dokunmak = normal AI'a dön. */
     if(e.target.closest("[data-cift]")){oto.cift=!oto.cift;try{localStorage.setItem("otoCift",oto.cift?"1":"0");}catch(_){}
-      if(!oto.cift)oto.cift15=oto.cift15Bitti=null;ktCiz();if(oto.uyandir)oto.uyandir();return;} /* s245 */
+      if(!oto.cift)oto.ciftBas={};ktCiz();if(oto.uyandir)oto.uyandir();return;} /* s245 */
     const tm=e.target.closest("[data-tmod]");if(tm){oto.taramaMod=(oto.acik&&oto.taramaMod===tm.dataset.tmod)?"surekli":tm.dataset.tmod;try{localStorage.setItem("otoTaramaMod",oto.taramaMod);}catch(_){}
       /* 13Ara-s181 (kullanıcı: "1 tur tam tur atmıyor"): AI çalışırken seçilince tur listelerin ORTASINDAN başlıyordu (oto.ptr) → yarım tur.
          Artık 1 tur seçilince tur BAŞTAN (Futures yükselenler) başlar, süre sıfırdan ölçülür; turda her liste taranır (bu mumla taranmış olsa da), ek tarama yapılmaz.
@@ -8109,7 +8111,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     /* s173 (kullanıcı: "sürekli taramayı kaldır, kafa karıştırıyor, AI modu zaten o"): yalnız iki seçmeli düğme; seçili olana tekrar dokun = normal AI */
     {const md=[["birTur","1️⃣ 1 tur → sonra takip"],["kapali","👁 Sadece takip"]];
      h+='<div style="display:flex;gap:4px;margin-top:6px">'+md.map(([k,a])=>'<button data-tmod="'+k+'" style="flex:1;margin:0;padding:6px 2px;font-size:12px;font-weight:800;background:'+(oto.taramaMod===k?(k==="kapali"?'#7c3aed':(k==="birTur"&&oto.acik?'#b91c1c':'#0e7490')):'#374151')+'">'+a+'</button>').join("")+'</div>'; /* s205: 1 tur çalışırken kırmızı (Durdur gibi), bitince eski renk */
-     h+='<button data-cift="1" style="width:100%;margin:6px 0 0;padding:6px 2px;font-size:12px;font-weight:800;background:'+(oto.cift?'#b45309':'#374151')+'">⏱ 5+15: her 15 dk’da 3 × 5 dk + 1 × 15 dk '+(oto.cift?'✓ açık • şu an '+(ARALIK==="15m"?'15 dk':'5 dk')+' turu':'(kapalı)')+'</button>'; /* s245 */
+     h+='<button data-cift="1" style="width:100%;margin:6px 0 0;padding:6px 2px;font-size:12px;font-weight:800;background:'+(oto.cift?'#b45309':'#374151')+'">⏱ 5+15+1sa+4sa: 3 × 5 dk + 1 × 15 dk, saat başı 1 sa, 4 saatte bir 4 sa '+(oto.cift?'✓ açık • şu an '+((ARALIKLAR.find(x=>x[0]===ARALIK)||[0,ARALIK])[1])+' turu':'(kapalı)')+'</button>'; /* s245 */
      if(oto.taramaMod==="kapali")h+='<div class="small" style="margin-top:4px;color:#ddd6fe;font-weight:700">👁 Sadece takip: yeni coin taranmaz; Eşleşme, Devam ve Sonuç durmadan, her yeni mumda kontrol edilir.</div>';
      else if(oto.taramaMod==="birTur")h+='<div class="small" style="margin-top:4px;color:#a5f3fc;font-weight:700">1️⃣ Bütün listeler bir kez taranır; tur bitince 👁 Sadece takip moduna geçilir (bulunanlar takip edilir).</div>';}
     if(oto.acik)h+='<div class="small" style="margin-top:4px;color:#d1fae5;font-weight:700">'+(oto.adim?'🔭 '+oto.adim:(oto.bekleBitis?(oto.taramaMod==="kapali"?'👁 Bekçi • sıradaki Eşleşme + Devam kontrolü: '+saat(oto.bekleBitis):'⏳ Tüm listeler bu mumla tarandı • yeni mumla devam: '+saat(oto.bekleBitis)):'🔭 başlıyor…'))

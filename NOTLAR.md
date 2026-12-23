@@ -1765,3 +1765,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - ARALIKLAR'a ["1h","1 sa",60], ["4h","4 sa",240]. Seçici aynı satırda 7 sütun (yazı 13 px) — yeni satır yok.
 - Takip/izler/kasa kendi aralığıyla (x.ar, x.iv) çalıştığı için başka değişiklik yok. ⏱ 5+15 açıkken aralığı o yönetir (5/15 dk).
 - Test: 4 sa seçimi kalıcı; 4 sa tur testi C5 OBO ✅ (sahte Binance sunucusu saat aralığını da tanıyacak şekilde düzeltildi: /tmp/s234h.py); hata yok.
+
+## 23Ara-s266 — ⏱ 5+15+1sa+4sa (tablet kendiliğinden)
+- Kullanıcı: "tablet 5 dk 3 kez 15 dk bir kez; aynı anda saat dolunca 1 saatlik ve 4 saatlik taramayı kendiliğinden yapmayacak mı … ekleyelim ok".
+- ciftAyarla genelleştirildi: CIFT_L = 4h, 1h, 15m (öncelik bu sırayla); her mum kapanışından +1 dk sonra o aralıkta TAM bir tur, kalan zaman 5 dk. Başlamış 4h/1h/15m turu kesilmez (5 dk turu eskisi gibi kesilir).
+- Biten dönemler localStorage "otoCiftBitti" (sayfa yenilenince aynı tur tekrar yapılmaz). İlk açılışta (kayıt yoksa) sırayla 4 sa → 1 sa → 15 dk turu yapılır, sonra 5 dk.
+- Düğme yazısı: "⏱ 5+15+1sa+4sa … ✓ açık • şu an X turu". Yeni satır yok. oto.cift15/cift15Bitti kaldırıldı.
+- Test: zaman simülasyonu (/tmp/s266sim.js): 06:51 5m, 06:56 5m, 07:01 4h, 07:08 1h, 07:14 15m, 07:19 15m, 07:24 5m … ✓; sayfa tur testi C5 OBO ✅, hata yok.
