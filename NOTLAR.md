@@ -1782,3 +1782,12 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Denenen ve ALINMAYANLAR: yalnız kanal (çizgi ya da S bandı kanalda %80) → rastgele %98–100, doğru formasyon 1. sırada %18–36; kanal %85/%15 (çok bozuk yakalama −6) ve %75/%25 (fark yok) → %80/%20 kaldı;
   tüm mumların renk uyumu %80/%90 → yakalama %54/%19 (%60 seçenek: rastgele %3,8, yakalama 89/76 — ileride düşünülebilir); 0–4 mum yatay kaydırma → rastgele %11–17, tablet her mumda tüm listeyi taradığı için gereksiz (kullanıcı).
 - Açıklama görseli: /tmp/s267_gorsel.png (Binance mumları + S bandı + siyah çizgi + kanallı formasyon; gri = eski son-2 yeri).
+
+## 24Ara-s268 — 📡 Tablet hattı (tek yönlü: tablet yazar, telefon okur)
+- Kullanıcı: "sürekli çalışan tabletteki Sıkı 1 ve Sıkı 2'yi telefondan görmek ve izlemek … sadece izlemeye yarayacak, tablete müdahale yalnız tabletten … siteden bir çıkış bulup tabletten bilgi alma hattı çizmek … (ileride telefona gelen veriyi Binance'e bağlayacak ayrı sistem)".
+- Yeni kart "📡 Tablet hattı" (kapalı düğme; sayı kütüphanesinin altında). Rol: 📤 Gönderen (tablet) / 📥 İzleyen (telefon) / ⏸ Kapalı; ayar localStorage "tabletHatti".
+- Gönderen: Sıkı 1 (aday, !adim1) + Sıkı 2 (aday, adim1) + Devam (AKTIF) kayıtları (5000 karakterden büyük alanlar atılır) → AES-GCM 256, PBKDF2-SHA256 150.000 (kullanıcı şifresi) → GitHub GİZLİ gist "tablet_hatti.json" (ilk gönderimde oluşur; kimlik ekranda + 📋). Değişiklikte (takipKaydet → __hatKirli) en çok 60 sn'de bir, yoksa 5 dk'da bir.
+  Anahtar yalnız "gist" izinli (sitenin koduna dokunamaz) ve yalnız tablette.
+- İzleyen: yalnız hat kimliği + şifre (anahtar YOK); açıkken 90 sn'de bir okur; takip kartının AYNISI (window.__takipSatir) — 🗑 Takipten çık ve 📈 Grafik düğmeleri çıkarılır; "● Tablet çalışıyor / sessiz (10 dk+)". Yerel takip/tarama/kasa etkilenmez.
+- Test (/tmp/s268t.py, sahte GitHub): yanlış anahtar → "anahtar geçersiz (401)"; doğru → gist şifreli ({"v":1,"s":…}); telefon yanlış şifre → "şifre yanlış"; doğru → Sıkı 1 (2) / Sıkı 2 (1) / Devam (1) kartları; telefonun yerel takibi 0 kaldı; hata yok.
+- Sonraki: Grafik düğmesi (telefonda Binance'ten canlı) — istenirse; telefon→Binance sistemi ayrı proje.
