@@ -5704,7 +5704,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="23Ara-s257";
+const HZ_SURUM="23Ara-s258";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7032,16 +7032,16 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     const not=document.createElement("div");not.className="small";not.style.marginTop="8px";
     not.textContent=SAYI_KUT.f.length+" formasyon • 🔢 Sayı taraması bu mumlarla karşılaştırır. Yalnız görüntüleme. Çizime dokun = büyüt.";ic.appendChild(not);
     /* 23Ara-s257: 💰 sanal kasa özeti (Sıkı'yı geçen 🔢 kayıtlar; formasyon × aralık; 100 + Σ getiri %) */
-    const KS=(window.__sanalKasa?window.__sanalKasa():{}),arAdK={"1m":"1 dk","3m":"3 dk","5m":"5 dk","15m":"15 dk","30m":"30 dk","1h":"1 sa","4h":"4 sa"};
+    const KS=(window.__sanalKasa?window.__sanalKasa("s"):{}),arAdK={"1m":"1 dk","3m":"3 dk","5m":"5 dk","15m":"15 dk","30m":"30 dk","1h":"1 sa","4h":"4 sa"};
     const kf=v=>v.toFixed(2).replace(".",","),kRenk=v=>v>100?"#4ade80":v<100?"#f87171":"#e5e7eb";
     {const sat=[];Object.entries(KS).forEach(([ad,A])=>Object.entries(A).forEach(([ar,b])=>sat.push({ad,ar,b})));sat.sort((a,b)=>b.b.kasa-a.b.kasa);
      const kz=document.createElement("div");kz.style.cssText="margin-top:8px;padding:8px;border-radius:10px;background:#1c1917;border:1px solid #a16207";
      kz.innerHTML='<div style="font-size:16px;font-weight:900;color:#fbbf24">💰 Sanal kasa • her formasyon 100 birimle başlar</div>'
-       +'<div class="small" style="color:#a8a29e;margin:2px 0 6px">Yalnız Sıkı\'yı geçen 🔢 kayıtlar • kayıt bitince yazılır: getiri % = (bitiş − giriş) / giriş • 🎯 hedef seviyesi ya da ❌ bozulma sınırı • toplama</div>'
+       +'<div class="small" style="color:#a8a29e;margin:2px 0 6px">Tüm 🔢 🎯/❌ sonuçları (erken hedef dahil; 🚫 elenenler hariç) • kayıt bitince yazılır: getiri % = (bitiş − giriş) / giriş • 🎯 hedef seviyesi ya da ❌ bozulma sınırı • toplama</div>'
        +(sat.length?sat.map((z,i)=>'<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-top:1px solid #292524;font-size:14px">'
          +'<span style="font-weight:700;color:'+(/^LO/.test(z.ad)?'#86efac':'#fca5a5')+'">'+(i+1)+'. '+z.ad+' • '+(arAdK[z.ar]||z.ar)+'</span>'
          +'<span style="white-space:nowrap"><b style="color:'+kRenk(z.b.kasa)+'">'+kf(z.b.kasa)+'</b> <span class="small" style="color:#a8a29e">('+z.b.n+': ✅'+z.b.w+' ❌'+z.b.l+')</span></span></div>').join("")
-         :'<div class="small" style="color:#a8a29e">Henüz Sıkı\'yı geçip biten 🔢 kayıt yok.</div>');
+         :'<div class="small" style="color:#a8a29e">Henüz sonuçlanan 🔢 kayıt yok.</div>');
      ic.appendChild(kz);}
     for(const yon of ["LO","SH"]){const L=SAYI_KUT.f.filter(F=>F.yon===yon),lo=yon==="LO";if(!L.length)continue;
       const b=document.createElement("div");b.style.cssText="margin:12px 0 4px;font-size:17px;font-weight:800;color:"+(lo?"#4ade80":"#f87171");
@@ -8226,12 +8226,16 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      bitiş = 🎯 hedefte hedef seviyesi (kademeli: 🎯3), ❌ bozulmada bozulma sınırı. Kasa = 100 + Σ getiri (birim = %).
      Kalıcı defter: localStorage "sanalKasa" (Sonuç listesinin 300 sınırından bağımsız; en çok 5000 kayıt). */
   const KASA_A="sanalKasa";let KASA=[];try{KASA=JSON.parse(localStorage.getItem(KASA_A)||"[]");if(!Array.isArray(KASA))KASA=[];}catch(_){KASA=[];}
-  function kasaYaz(x){if(!SY(x)||!x.teyitT||x.kasaY||(x.durum!=="hedef"&&x.durum!=="bozuldu"))return false;
+  /* 23Ara-s258 (kullanıcı: "Her formasyon hedefe ulaşmışsa, ister iğne ister formasyon, kasaya artı veya eksi olarak yazılması gerekiyor;
+     şu anda kaç tane formasyon varsa hepsi — bozulduğu oranda eksi, kazandığı oranda artı; ayrıca Sonuç kısmının altında Kasa başlığında
+     toplam birimler artı ve eksi olarak"): kasa artık TÜM 🎯/❌ sonuçları alır — 🔢 ve 🖼, erken hedef (Sıkı öncesi) dahil, iğne/kapanış fark etmez.
+     🚫 elenenler sonuç değil, yazılmaz. Kayıtta src: "s" 🔢 / "g" 🖼. */
+  function kasaYaz(x){if(x.kasaY||(x.durum!=="hedef"&&x.durum!=="bozuldu"))return false;
     const g=x.fiyat,son=x.durum==="hedef"?HED(x):x.bozSinir;if(!(g>0)||!(son>0)){x.kasaY="yok";return false;}
-    const id=x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+x.ad;x.kasaY=1;if(KASA.some(k=>k.k===id))return false;
-    KASA.push({k:id,ad:x.ad,ar:x.ar||"?",c:x.coin,r:Math.round((son-g)/g*x.yon*10000)/100,s:x.durum==="hedef"?1:0,kd:KAD(x)?(x.kademe||0):null,t:x.bitisT||Date.now()});
+    const id=(SY(x)?"":"G|")+x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+x.ad;x.kasaY=1;if(KASA.some(k=>k.k===id))return false;
+    KASA.push({k:id,src:SY(x)?"s":"g",er:x.erkenHedef?1:0,ad:x.ad,ar:x.ar||"?",c:x.coin,r:Math.round((son-g)/g*x.yon*10000)/100,s:x.durum==="hedef"?1:0,kd:KAD(x)?(x.kademe||0):null,t:x.bitisT||Date.now()});
     if(KASA.length>5000)KASA=KASA.slice(-5000);try{localStorage.setItem(KASA_A,JSON.stringify(KASA));}catch(_){}return true;}
-  window.__sanalKasa=()=>{const o={};KASA.forEach(k=>{const a=(o[k.ad]=o[k.ad]||{}),b=(a[k.ar]=a[k.ar]||{n:0,kasa:100,w:0,l:0});
+  window.__sanalKasa=(src)=>{const o={};KASA.forEach(k=>{if(src&&(k.src||"s")!==src)return;const a=(o[k.ad]=o[k.ad]||{}),b=(a[k.ar]=a[k.ar]||{n:0,kasa:100,w:0,l:0});
     b.n++;b.kasa=Math.round((b.kasa+k.r)*100)/100;k.s?b.w++:b.l++;});return o;};
   const KAD=x=>SY(x)&&!!x.kad;
   function hedefN(x,n){const g=x.ilkFiyat||x.fiyat;if(x.yak==null)return null;
@@ -8814,6 +8818,18 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
               +'<div style="color:#fca5a5;font-weight:700">❌ Bozuldu: '+bz+' • başarısız %'+yz(bz)+'</div>':'')
             +'<div class="small" style="color:#9ca3af;margin-top:2px">'+(kal?'Kütüphanedeki kalıcı sayaçtan: listeden silinenler de dahil.':'Listedeki kayıtlardan.')+(er?' Listede ⚡ erken hedef: '+er+'.':'')+'</div>'
             +'</div>';})()
+      +(()=>{ /* 23Ara-s258: 💰 KASA — tüm 🎯/❌ sonuçların toplam birimi (her sonuç 100 birim üzerinden getirisi kadar + ya da −) */
+          try{let A=0,B=0,nA=0,nB=0;const by={s:{a:0,b:0,n:0},g:{a:0,b:0,n:0}};
+          KASA.forEach(k=>{const q=by[k.src||"s"]||by.s;q.n++;if(k.r>=0){A+=k.r;nA++;q.a+=k.r;}else{B+=k.r;nB++;q.b+=k.r;}});
+          const N=nA+nB;if(!N)return'';const T=A+B,f=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(2).replace(".",","),rk=v=>v>0?"#4ade80":v<0?"#f87171":"#e5e7eb";
+          return'<div style="margin:6px 0 6px;padding:10px 12px;border-radius:10px;background:#1c1917;border:1px solid #a16207;color:#e5e7eb;font-size:15px;line-height:1.55">'
+            +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Kasa • '+N+' sonuç</div>'
+            +'<div style="font-size:18px;font-weight:900">Toplam: <span style="color:'+rk(T)+'">'+f(T)+' birim</span></div>'
+            +'<div style="color:#86efac;font-weight:700">➕ Artı: '+f(A)+' birim (✅ '+nA+')</div>'
+            +'<div style="color:#fca5a5;font-weight:700">➖ Eksi: '+f(B)+' birim (❌ '+nB+')</div>'
+            +(by.s.n&&by.g.n?'<div class="small" style="color:#d6d3d1">🔢 Sayı: '+f(by.s.a+by.s.b)+' ('+by.s.n+') • 🖼 Görsel: '+f(by.g.a+by.g.b)+' ('+by.g.n+')</div>':'')
+            +'<div class="small" style="color:#a8a29e;margin-top:2px">Her sonuç 100 birim üzerinden: getiri % = (bitiş − giriş) / giriş • 🎯 hedef seviyesi (iğne ya da kapanış) ya da ❌ bozulma sınırı • 🚫 elenenler yazılmaz • formasyon kasaları 🔢 Sayı kütüphanesinde</div>'
+            +'</div>';}catch(_){return'';}})()
       +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 1. eşleşmede kanal dışına çıkıp silinenler: '+adaySilinen.slice(0,8).map(k=>k.coin+' ('+saat(k.t)+')').join(" • ")+'</div>':'')
       +(bitTum.length?gunGruplari.map(g=>{const ac=sonucGunAcik.has(g.k),gL=g.L.filter(x=>!SY(x)),sL=g.L.filter(SY),sS=d=>sL.filter(x=>x.durum===d).length,hd=gL.filter(x=>x.durum==="hedef"),ks=gL.filter(x=>x.durum==="bozuldu").length,el=gL.filter(x=>x.durum==="elendi2").length,sy=hd.length+ks; /* s165: 🚫 ayrı, başarıya girmez */
           const ort=hd.length?sureS(hd.reduce((t,x)=>t+(bitisT(x)-(x.zaman||x.t0)),0)/hd.length):"";

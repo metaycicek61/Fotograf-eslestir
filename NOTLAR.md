@@ -1712,3 +1712,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 🔢 Sayı kütüphanesi: en üstte "💰 Sanal kasa" sıralı liste (formasyon • aralık • kasa • n: ✅ ❌); her formasyon kartında "💰 5 dk: … • 15 dk: …".
 - Test: LO 15m 🎯3 +%3 ve bozulma −%1,5 → 101,50; SH 5m +%3 → 103,00; erken hedef sayılmadı; yeniden yüklemede kalıcı; hata yok.
 - Bakım: sürüm yükseltmede genel metin değiştirme yorum etiketlerini de değiştiriyordu (s243–s255 yorumları "22Ara-s256" olmuştu); etiketler düzeltildi, artık yalnız HZ_SURUM satırı değiştirilir.
+
+## 23Ara-s258 — 💰 Kasa tüm sonuçlarda + Sonuç altında "Kasa" toplamı
+- Kullanıcı: "Her formasyon hedefe ulaşmışsa ister iğne ister formasyon kasaya artı veya eksi olarak yazılması gerekiyor; şu anda kaç tane formasyon varsa hepsi sonuçta formasyon bozulduğu oranda eksi, kazandığı oranda artı; ayrıca Sonuç kısmının altında Kasa başlığında toplam birimler artı ve eksi olarak".
+- Kasa artık TÜM 🎯/❌ sonuçları alır: 🔢 ve 🖼, erken hedef (Sıkı öncesi) dahil, iğne/kapanış fark etmez (hedef SEVİYESİ). 🚫 elenenler sonuç değil → yazılmaz. Kayıtta src "s"/"g", er (erken). (s257'deki "yalnız Sıkı'yı geçenler" kaldırıldı — kullanıcı kararı.)
+- Mevcut takipteki bitmiş kayıtlar da yazılır (takipKaydet her çağrıda; tekrar yazılmaz).
+- 📒 Sonuç → 📊 Genel karnenin hemen altında "💰 Kasa • N sonuç": Toplam ± birim, ➕ Artı (✅ n), ➖ Eksi (❌ n), 🔢/🖼 ayrımı.
+- 🔢 Sayı kütüphanesindeki formasyon kasaları yalnız 🔢 sonuçlarını gösterir.
+- Test: 4 defter kaydı + 1 sonuç → "Toplam +3,90 • Artı +6,20 (✅3) • Eksi −2,30 (❌2) • 🔢 +2,50 (3) • 🖼 +1,40 (2)"; hata yok.
