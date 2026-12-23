@@ -1720,3 +1720,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 📒 Sonuç → 📊 Genel karnenin hemen altında "💰 Kasa • N sonuç": Toplam ± birim, ➕ Artı (✅ n), ➖ Eksi (❌ n), 🔢/🖼 ayrımı.
 - 🔢 Sayı kütüphanesindeki formasyon kasaları yalnız 🔢 sonuçlarını gösterir.
 - Test: 4 defter kaydı + 1 sonuç → "Toplam +3,90 • Artı +6,20 (✅3) • Eksi −2,30 (❌2) • 🔢 +2,50 (3) • 🖼 +1,40 (2)"; hata yok.
+
+## 23Ara-s259 — 💰 Kasa kutusu: formasyon sayısı + başlangıç + genel toplam
+- Kullanıcı: "Sonuç kasasında kaç formasyon olduğu ve kasanın başlangıç tutarını eklemeniz lazım … Kasa 33 formasyon, Toplam 3.300, Artı +157, Eksi −46,66, Genel toplam = 3.410,34".
+- Formasyon = ayrı kasa (kaynak 🔢/🖼 × formasyon × aralık), her biri 100 birim. Kutu: "💰 Kasa • F formasyon • N sonuç" / 🏦 Başlangıç F×100 / ➕ Artı / ➖ Eksi / 🟰 Genel toplam (± fark); 🔢/🖼 ayrımında formasyon sayıları. Sayılar tr-TR biçimi (3.410,34).
+- Test: 2 kasa, 5 sonuç → Başlangıç 200,00, Artı +6,20, Eksi −2,30, Genel toplam 203,90 (+3,90); hata yok.
