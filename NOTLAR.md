@@ -1704,3 +1704,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yeni (s256'dan sonra açılan 🔢 kayıtlar, kad=2): 🎯1 girişten en az %0,5 (formasyon hedefi daha yakınsa %0,5'e çekilir; asıl değer yakF saklanır). ADIM = formasyonun kendi hareket boyu |hedef − taban| (bitisHesap), en az giriş→🎯1. 🎯2 = 🎯1 + 1 adım, 🎯3 = 🎯1 + 2 adım. Musluk payı yeni 🎯1'den (≥ %0,25 → en az %0,3 kuralıyla %0,3).
 - kad=1 (s254–s255) kayıtlar eski formülle biter.
 - Test (sahte veri, tur): C5 SH · OBO → 🎯1 −%2,87, adım %2,87 → 🎯2 −%5,75, 🎯3 −%8,62; hata yok.
+
+## 23Ara-s257 — 💰 Sanal kasa (her formasyon 100 birim)
+- Kullanıcı: "Kasa yapmanı istiyorum: her formasyona sanal 100 birim ölçü girilecek; her formasyon kazandığı hedef için kazandığı ölçüde gelir ekleyecek ya da kaybettiği kadar eksilecek; formasyonların ölçüsü bu şekilde hesaplanacak". Seçimler: kazanç "formasyon ne zaman biterse o zaman hesaplanacak"; kapsam "yalnız Sıkı'yı geçenler"; hesap "toplama".
+- Formasyon × aralık başına kasa 100'den başlar. Sıkı'yı geçmiş (teyitT) her 🔢 kayıt BİTİNCE bir kez: getiri % = (bitiş − Devam girişi)/giriş × yön × 100; bitiş = 🎯 hedef seviyesi (kademeli kayıtta 🎯3) ya da ❌ bozulma sınırı. Kasa = 100 + Σ getiri. Erken hedef (Sıkı öncesi) ve elenenler yazılmaz.
+- Kalıcı defter localStorage "sanalKasa" (en çok 5000), takipKaydet her çağrıda yazar → Sonuç listesi 300'e kırpılmadan önce kaydedilir; mevcut bitmiş kayıtlar da ilk açılışta yazılır.
+- 🔢 Sayı kütüphanesi: en üstte "💰 Sanal kasa" sıralı liste (formasyon • aralık • kasa • n: ✅ ❌); her formasyon kartında "💰 5 dk: … • 15 dk: …".
+- Test: LO 15m 🎯3 +%3 ve bozulma −%1,5 → 101,50; SH 5m +%3 → 103,00; erken hedef sayılmadı; yeniden yüklemede kalıcı; hata yok.
+- Bakım: sürüm yükseltmede genel metin değiştirme yorum etiketlerini de değiştiriyordu (s243–s255 yorumları "22Ara-s256" olmuştu); etiketler düzeltildi, artık yalnız HZ_SURUM satırı değiştirilir.
