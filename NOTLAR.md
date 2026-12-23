@@ -1737,3 +1737,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "Çok detaya giriyoruz, bu kadar detay bizi çok yoracak; karışık hale getirecek, net bilgi hedefinden çıkaracak".
 - Kutu yalnız: formasyon • sonuç sayısı, 🏦 Başlangıç, ➕ Artı, ➖ Eksi, 🟰 Genel toplam. 🎯1-Sıkı 1 satırı, ⚡ erken satırı ve 🔢/🖼 ayrımı GÖSTERİLMEZ (defterde alanları durur: er, k1s, src). Hesap kuralı aynı (yalnız Sıkı 2'den geçenler).
 - KARAR (çalışma tarzı): bundan sonra ekrana yeni ayrıntı satırı eklemeden önce kullanıcıya sorulur; öneriler kısa tutulur.
+
+## 23Ara-s262 — 🔢 Eşleşme = S bandı + KANAL (eski 🖼 başarısının kuralı)
+- Kullanıcı: "Bizim yakaladığımız formasyonların çoğu zaten Sıkı 2'ye geçmiyor … asıl başarımız taramadan eşleştirmeden geliyor"; "ilk önceliğimiz taramada yakaladığımız başarı olan kanallı formasyona geçmek — kanal içi 80, kanal dışı 20 … siyah çizgi ve S bandıyla beraber denemek"; "sadece eşleşmeyi deneyip görelim".
+- EŞLEŞME: S bandını geçen formasyon kütüphane kanalında da ölçülür (sayiKanalOlc, __kanalBant — s235/s236 kodu): gövdelerin ≥ %80'i kanal içinde (+%20 pay) VE son bölüm ≥ %85; değilse "kanal dışı" / "kanal yok". 🔍 incelemede de aynı kural + satırda "kanal %X/80".
+- SIKI DEĞİŞMEDİ (S bandı %90 + son 2 mum). Kapatmak: window.__SY_ES_KANALSIZ=true.
+- Not: 20 formasyonun 6'sında (QM) elle çizilmiş kanal, 14'ünde otomatik zikzak kanal var.
+- Ölçüm (sayfa, s236 testi, 3000 rastgele): rastgele Eşleşme %9,2 (s249) → %5,8; rastgele Sıkı %0; gerçek formasyon yakalama bozulma 2: %100, bozulma 5: %100; hata yok.
