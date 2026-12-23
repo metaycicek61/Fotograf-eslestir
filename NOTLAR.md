@@ -1732,3 +1732,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yeni alan k1s: 🎯1'e Sıkı 1'de değip Sıkı 2'den geçti. Kutuda "🎯1'e Sıkı 1'de değip Sıkı 2'den geçen: n (✅ ❌) • ±x • diğerleri: m • ±y" → "🎯1 isabetinden Devam'a geçiş" planına doğrudan veri.
 - s258'deki "erken dahil" kararı kullanıcının bu mesajıyla değişti.
 - Test: 6 defter kaydı → kasa 3 formasyon, 5 sonuç (erken 1 + aday→erken 1 hariç), 🎯1-Sıkı 1 satırı doğru; hata yok.
+
+## 23Ara-s261 — 💰 Kasa kutusu sadeleşti
+- Kullanıcı: "Çok detaya giriyoruz, bu kadar detay bizi çok yoracak; karışık hale getirecek, net bilgi hedefinden çıkaracak".
+- Kutu yalnız: formasyon • sonuç sayısı, 🏦 Başlangıç, ➕ Artı, ➖ Eksi, 🟰 Genel toplam. 🎯1-Sıkı 1 satırı, ⚡ erken satırı ve 🔢/🖼 ayrımı GÖSTERİLMEZ (defterde alanları durur: er, k1s, src). Hesap kuralı aynı (yalnız Sıkı 2'den geçenler).
+- KARAR (çalışma tarzı): bundan sonra ekrana yeni ayrıntı satırı eklemeden önce kullanıcıya sorulur; öneriler kısa tutulur.
