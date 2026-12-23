@@ -1725,3 +1725,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "Sonuç kasasında kaç formasyon olduğu ve kasanın başlangıç tutarını eklemeniz lazım … Kasa 33 formasyon, Toplam 3.300, Artı +157, Eksi −46,66, Genel toplam = 3.410,34".
 - Formasyon = ayrı kasa (kaynak 🔢/🖼 × formasyon × aralık), her biri 100 birim. Kutu: "💰 Kasa • F formasyon • N sonuç" / 🏦 Başlangıç F×100 / ➕ Artı / ➖ Eksi / 🟰 Genel toplam (± fark); 🔢/🖼 ayrımında formasyon sayıları. Sayılar tr-TR biçimi (3.410,34).
 - Test: 2 kasa, 5 sonuç → Başlangıç 200,00, Artı +6,20, Eksi −2,30, Genel toplam 203,90 (+3,90); hata yok.
+
+## 23Ara-s260 — 💰 Kasa yalnız Sıkı 2'den geçenler; 🎯1-Sıkı 1 karşılaştırması
+- Kullanıcı: "Hedefe giden noktada ölçümüz Sıkı 2 değil mi, hareket Sıkı 2'de başlıyor, esnemeden geçenler değerlendirmeye alınıyor"; "Sıkı 1'de hedef 1'e değen kasaya girmesin, hedef 1'e değen değerler küçük ölçüt; hedef 1'den geçip devam eden formasyonlar Sıkı 2'ye geçiyorsa kasaya eklenmeli, eksi de yazılmalı; bu bize yol haritası olabilir mi, başka önerin var mı".
+- KASA TOPLAMI = yalnız Sıkı 2'den geçen sonuçlar (giriş = Sıkı 2 onay fiyatı). Sıkı 2'den önce biten (⚡ erken; er=1 ya da teyitT yok) defterde kalır, toplama/formasyon kasalarına GİRMEZ; kutuda "⚡ Sıkı 2'den önce biten: n (toplama girmez) • ±x".
+- Yeni alan k1s: 🎯1'e Sıkı 1'de değip Sıkı 2'den geçti. Kutuda "🎯1'e Sıkı 1'de değip Sıkı 2'den geçen: n (✅ ❌) • ±x • diğerleri: m • ±y" → "🎯1 isabetinden Devam'a geçiş" planına doğrudan veri.
+- s258'deki "erken dahil" kararı kullanıcının bu mesajıyla değişti.
+- Test: 6 defter kaydı → kasa 3 formasyon, 5 sonuç (erken 1 + aday→erken 1 hariç), 🎯1-Sıkı 1 satırı doğru; hata yok.

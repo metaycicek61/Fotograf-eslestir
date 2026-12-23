@@ -5704,7 +5704,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="23Ara-s259";
+const HZ_SURUM="23Ara-s260";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7037,7 +7037,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     {const sat=[];Object.entries(KS).forEach(([ad,A])=>Object.entries(A).forEach(([ar,b])=>sat.push({ad,ar,b})));sat.sort((a,b)=>b.b.kasa-a.b.kasa);
      const kz=document.createElement("div");kz.style.cssText="margin-top:8px;padding:8px;border-radius:10px;background:#1c1917;border:1px solid #a16207";
      kz.innerHTML='<div style="font-size:16px;font-weight:900;color:#fbbf24">💰 Sanal kasa • her formasyon 100 birimle başlar</div>'
-       +'<div class="small" style="color:#a8a29e;margin:2px 0 6px">Tüm 🔢 🎯/❌ sonuçları (erken hedef dahil; 🚫 elenenler hariç) • kayıt bitince yazılır: getiri % = (bitiş − giriş) / giriş • 🎯 hedef seviyesi ya da ❌ bozulma sınırı • toplama</div>'
+       +'<div class="small" style="color:#a8a29e;margin:2px 0 6px">Yalnız Sıkı 2\'den geçen 🔢 🎯/❌ sonuçları (Sıkı 2 öncesi biten ⚡ ve 🚫 elenenler hariç) • kayıt bitince yazılır: getiri % = (bitiş − giriş) / giriş • 🎯 hedef seviyesi ya da ❌ bozulma sınırı • toplama</div>'
        +(sat.length?sat.map((z,i)=>'<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-top:1px solid #292524;font-size:14px">'
          +'<span style="font-weight:700;color:'+(/^LO/.test(z.ad)?'#86efac':'#fca5a5')+'">'+(i+1)+'. '+z.ad+' • '+(arAdK[z.ar]||z.ar)+'</span>'
          +'<span style="white-space:nowrap"><b style="color:'+kRenk(z.b.kasa)+'">'+kf(z.b.kasa)+'</b> <span class="small" style="color:#a8a29e">('+z.b.n+': ✅'+z.b.w+' ❌'+z.b.l+')</span></span></div>').join("")
@@ -8233,9 +8233,14 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   function kasaYaz(x){if(x.kasaY||(x.durum!=="hedef"&&x.durum!=="bozuldu"))return false;
     const g=x.fiyat,son=x.durum==="hedef"?HED(x):x.bozSinir;if(!(g>0)||!(son>0)){x.kasaY="yok";return false;}
     const id=(SY(x)?"":"G|")+x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+x.ad;x.kasaY=1;if(KASA.some(k=>k.k===id))return false;
-    KASA.push({k:id,src:SY(x)?"s":"g",er:x.erkenHedef?1:0,ad:x.ad,ar:x.ar||"?",c:x.coin,r:Math.round((son-g)/g*x.yon*10000)/100,s:x.durum==="hedef"?1:0,kd:KAD(x)?(x.kademe||0):null,t:x.bitisT||Date.now()});
+    KASA.push({k:id,src:SY(x)?"s":"g",er:x.erkenHedef||!x.teyitT?1:0,k1s:x.k1T&&x.teyitT&&x.k1T<=x.teyitT?1:0,ad:x.ad,ar:x.ar||"?",c:x.coin,r:Math.round((son-g)/g*x.yon*10000)/100,s:x.durum==="hedef"?1:0,kd:KAD(x)?(x.kademe||0):null,t:x.bitisT||Date.now()});
     if(KASA.length>5000)KASA=KASA.slice(-5000);try{localStorage.setItem(KASA_A,JSON.stringify(KASA));}catch(_){}return true;}
-  window.__sanalKasa=(src)=>{const o={};KASA.forEach(k=>{if(src&&(k.src||"s")!==src)return;const a=(o[k.ad]=o[k.ad]||{}),b=(a[k.ar]=a[k.ar]||{n:0,kasa:100,w:0,l:0});
+  /* 23Ara-s260 (kullanıcı: "Sıkı 1'de hedef 1'e değen kasaya girmesin, hedef 1'e değen değerler küçük ölçüt; hedef 1'den geçip devam eden
+     formasyonlar Sıkı 2'ye geçiyorsa kasaya eklenmeli, eksi de yazılmalı"): KASA HESABI = yalnız Sıkı 2'den geçenler (er=0); Sıkı 2'den önce
+     biten (⚡ erken) defterde kalır ama toplama girmez, kutuda bilgi satırı. k1s = 🎯1'e Sıkı 1'de değip Sıkı 2'ye geçti → ayrı karşılaştırma
+     (yarınki "🎯1 isabetinden Devam'a geçiş" kararına veri). */
+  const kasaSay=k=>!k.er;
+  window.__sanalKasa=(src)=>{const o={};KASA.forEach(k=>{if(!kasaSay(k))return;if(src&&(k.src||"s")!==src)return;const a=(o[k.ad]=o[k.ad]||{}),b=(a[k.ar]=a[k.ar]||{n:0,kasa:100,w:0,l:0});
     b.n++;b.kasa=Math.round((b.kasa+k.r)*100)/100;k.s?b.w++:b.l++;});return o;};
   const KAD=x=>SY(x)&&!!x.kad;
   function hedefN(x,n){const g=x.ilkFiyat||x.fiyat;if(x.yak==null)return null;
@@ -8822,8 +8827,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           /* 23Ara-s259 (kullanıcı: "Sonuç kasasında kaç formasyon olduğu ve kasanın başlangıç tutarını eklemeniz lazım … Kasa 33 formasyon,
              Toplam 3.300, Artı +157, Eksi −46,66, Genel toplam = 3.410,34"): formasyon = ayrı kasa (kaynak × formasyon × aralık), her biri 100. */
           try{let A=0,B=0,nA=0,nB=0;const by={s:{a:0,b:0,n:0,k:new Set()},g:{a:0,b:0,n:0,k:new Set()}},KS=new Set();
-          KASA.forEach(k=>{const src=k.src||"s",q=by[src]||by.s,key=src+"|"+k.ad+"|"+k.ar;KS.add(key);q.k.add(key);q.n++;if(k.r>=0){A+=k.r;nA++;q.a+=k.r;}else{B+=k.r;nB++;q.b+=k.r;}});
-          const N=nA+nB;if(!N)return'';const F=KS.size,BAS=F*100,T=A+B,GT=BAS+T;
+          let eN=0,eT=0,k1N=0,k1T=0,k1W=0;
+          KASA.forEach(k=>{if(!kasaSay(k)){eN++;eT+=k.r;return;}if(k.k1s){k1N++;k1T+=k.r;if(k.s)k1W++;}const src=k.src||"s",q=by[src]||by.s,key=src+"|"+k.ad+"|"+k.ar;KS.add(key);q.k.add(key);q.n++;if(k.r>=0){A+=k.r;nA++;q.a+=k.r;}else{B+=k.r;nB++;q.b+=k.r;}});
+          const N=nA+nB;if(!N&&!eN)return'';const F=KS.size,BAS=F*100,T=A+B,GT=BAS+T;
           const tl=v=>Math.abs(v).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}),f=v=>(v>=0?"+":"−")+tl(v),rk=v=>v>0?"#4ade80":v<0?"#f87171":"#e5e7eb";
           return'<div style="margin:6px 0 6px;padding:10px 12px;border-radius:10px;background:#1c1917;border:1px solid #a16207;color:#e5e7eb;font-size:15px;line-height:1.55">'
             +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Kasa • '+F+' formasyon • '+N+' sonuç</div>'
@@ -8831,8 +8837,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
             +'<div style="color:#86efac;font-weight:700">➕ Artı: '+f(A)+' birim (✅ '+nA+')</div>'
             +'<div style="color:#fca5a5;font-weight:700">➖ Eksi: '+f(B)+' birim (❌ '+nB+')</div>'
             +'<div style="font-size:18px;font-weight:900;border-top:1px solid #44403c;margin-top:4px;padding-top:4px">🟰 Genel toplam: <span style="color:'+rk(T)+'">'+tl(GT)+'</span> <span style="font-size:14px;color:'+rk(T)+'">('+f(T)+')</span></div>'
+            +(k1N?'<div class="small" style="color:#fde68a;margin-top:2px">🎯1\'e Sıkı 1\'de değip Sıkı 2\'den geçen: <b>'+k1N+'</b> (✅ '+k1W+' ❌ '+(k1N-k1W)+') • '+f(k1T)+' • diğerleri: '+(N-k1N)+' • '+f(T-k1T)+'</div>':'')
+            +(eN?'<div class="small" style="color:#a8a29e">⚡ Sıkı 2\'den önce biten: '+eN+' (toplama girmez) • '+f(eT)+'</div>':'')
             +(by.s.n&&by.g.n?'<div class="small" style="color:#d6d3d1">🔢 Sayı: '+by.s.k.size+' formasyon, '+f(by.s.a+by.s.b)+' ('+by.s.n+' sonuç) • 🖼 Görsel: '+by.g.k.size+' formasyon, '+f(by.g.a+by.g.b)+' ('+by.g.n+' sonuç)</div>':'')
-            +'<div class="small" style="color:#a8a29e;margin-top:2px">Her sonuç 100 birim üzerinden: getiri % = (bitiş − giriş) / giriş • 🎯 hedef seviyesi (iğne ya da kapanış) ya da ❌ bozulma sınırı • 🚫 elenenler yazılmaz • formasyon kasaları 🔢 Sayı kütüphanesinde</div>'
+            +'<div class="small" style="color:#a8a29e;margin-top:2px">Yalnız Sıkı 2\'den geçen sonuçlar • getiri % = (bitiş − Sıkı 2 girişi) / giriş • 🎯 hedef seviyesi (iğne ya da kapanış) ya da ❌ bozulma sınırı • 🚫 elenenler yazılmaz • formasyon kasaları 🔢 Sayı kütüphanesinde</div>'
             +'</div>';}catch(_){return'';}})()
       +(adaySilinen.length?'<div class="small" style="color:#9ca3af;margin-bottom:4px">🗑 1. eşleşmede kanal dışına çıkıp silinenler: '+adaySilinen.slice(0,8).map(k=>k.coin+' ('+saat(k.t)+')').join(" • ")+'</div>':'')
       +(bitTum.length?gunGruplari.map(g=>{const ac=sonucGunAcik.has(g.k),gL=g.L.filter(x=>!SY(x)),sL=g.L.filter(SY),sS=d=>sL.filter(x=>x.durum===d).length,hd=gL.filter(x=>x.durum==="hedef"),ks=gL.filter(x=>x.durum==="bozuldu").length,el=gL.filter(x=>x.durum==="elendi2").length,sy=hd.length+ks; /* s165: 🚫 ayrı, başarıya girmez */
