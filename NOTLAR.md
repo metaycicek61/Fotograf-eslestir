@@ -1744,3 +1744,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - SIKI DEĞİŞMEDİ (S bandı %90 + son 2 mum). Kapatmak: window.__SY_ES_KANALSIZ=true.
 - Not: 20 formasyonun 6'sında (QM) elle çizilmiş kanal, 14'ünde otomatik zikzak kanal var.
 - Ölçüm (sayfa, s236 testi, 3000 rastgele): rastgele Eşleşme %9,2 (s249) → %5,8; rastgele Sıkı %0; gerçek formasyon yakalama bozulma 2: %100, bozulma 5: %100; hata yok.
+
+## 23Ara-s263 — 🔢 Tarama ekranında KANAL çizgileri
+- Kullanıcı: "Tarama yapılırken görselde mum şemasının etrafında kanal çizgilerini göremiyordum, şu anda var mı" → "1 evet yapalım"; "veri ile gelen sayısal bilgilere görsel olarak kanal eklememiz bir fark yaratacak mı" (cevap: hayır, yalnız çizim; karar s262'den beri zaten kanala bakıyor).
+- Tarama ekranı ve 🔍 incelemede formasyonun kanal bantları (mor kesik çizgi + açık mor dolgu) KARARLA AYNI yerleşimle (__sayiYerlesim = sayiKanalOlc) çizilir; S bandı, siyah çizgi ve formasyon mumları aynen. İpucu satırında "kanal %X/80 ✓/✗".
+- Test: C5 SH · OBO "S bandı %100/75 ✓ • kanal %100/80 ✓"; rastgele "kanal %33/80 ✗"; hata yok.

@@ -2402,6 +2402,18 @@ window.__sayiCiz=async function(coin,m,S,F,tuval){try{
            for(let j=L-1;j>=0;j--)g.lineTo(X(b0+j),Y(cmK[j]-hp));g.closePath();g.fill();
            g.strokeStyle="rgba(30,64,175,.75)";g.lineWidth=1.5;g.setLineDash([3,4]);[1,-1].forEach(sg=>{g.beginPath();for(let j=0;j<L;j++){const x=X(b0+j),y=Y(cmK[j]+sg*hp);j?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();});g.setLineDash([]);
            g.strokeStyle="rgba(17,24,39,.85)";g.lineWidth=2.5;g.beginPath();for(let j=0;j<L;j++){const x=X(b0+j),y=Y(cmK[j]);j?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();} /* s249: coinin yolu (siyah) */}}
+      /* 23Ara-s263 (kullanıcı: "tarama yapılırken görselde mum şemasının etrafında kanal çizgilerini göremiyordum, şu anda var mı" → "1 evet yapalım"):
+         s262'den beri Eşleşme kararı kanala da bakıyor → KANAL BANTLARI tarama ekranında da çizilir (mor kesik çizgi + açık mor dolgu),
+         KARARLA AYNI yerleşim (__sayiYerlesim; sayiKanalOlc ile aynı). Yalnız çizim; karar değişmez. */
+      try{const YR=KB&&window.__sayiYerlesim?window.__sayiYerlesim(m,r,KB):null;
+        if(YR){const{L:LK,b0:bK,F:FK}=YR,P=v=>Y(FK(v)),B=KB.bant.slice(KB.n-LK),half=sp/2;let ic=0;
+          B.forEach((q,j)=>{const k=m[bK+j];if(Math.min(k.o,k.c)>=FK(q.a)&&Math.max(k.o,k.c)<=FK(q.u))ic++;});kIc=ic/LK;
+          const seg=[];B.forEach((q,j)=>{if(!seg.length||seg[seg.length-1].k!==q.k)seg.push({k:q.k,p:[]});seg[seg.length-1].p.push([X(bK+j),q]);});
+          seg.forEach(sg=>{const xs=sg.p.map(e=>e[0]),son=sg.p[sg.p.length-1][1];g.fillStyle="rgba(124,58,237,.10)";g.beginPath();
+            sg.p.forEach((e,j)=>{const x=j?e[0]:e[0]-half;j?g.lineTo(x,P(e[1].u)):g.moveTo(x,P(e[1].u));});g.lineTo(xs[xs.length-1]+half,P(son.u));
+            g.lineTo(xs[xs.length-1]+half,P(son.a));for(let j=sg.p.length-1;j>=0;j--){const e=sg.p[j];g.lineTo(j?e[0]:e[0]-half,P(e[1].a));}g.closePath();g.fill();
+            g.strokeStyle="#7c3aed";g.lineWidth=2.5;g.setLineDash([10,6]);
+            ["u","a"].forEach(t=>{g.beginPath();sg.p.forEach((e,j)=>{const x=j?e[0]:e[0]-half;j?g.lineTo(x,P(e[1][t])):g.moveTo(x,P(e[1][t]));});g.lineTo(xs[xs.length-1]+half,P(son[t]));g.stroke();});g.setLineDash([]);});}}catch(_){}
       for(let j=0;j<L;j++){const q=fm[nF-L+j],k=m[b0+j],x=X(b0+j),up=q.c>=q.o;
         const t=Y(FY(Math.max(q.o,q.c))),b=Y(FY(Math.min(q.o,q.c))),yh=Y(FY(q.h)),yl=Y(FY(q.l));
         g.strokeStyle=up?"rgba(37,99,235,.95)":"rgba(147,51,234,.95)";g.fillStyle=up?"rgba(37,99,235,.22)":"rgba(147,51,234,.22)";g.lineWidth=2;
@@ -2414,7 +2426,8 @@ window.__sayiCiz=async function(coin,m,S,F,tuval){try{
     if(tuval){g.font="18px -apple-system,sans-serif";g.fillStyle="#374151";g.fillText("mavi/mor = formasyonun mumları • ✓ tuttu • ↕ renk aynı, yükseklik uzak • ✗ renk ters",x0,H-4);return;}
     sensorStatus.textContent="🔢 "+coin+" • "+N+" mum (Binance sayıları)";
     {const p=Math.round((r.puan||0)*100),e=Math.round((r.esik||0)*100),mu=r.mumUyum?" • mum "+r.mumUyum.tut+"/"+r.mumUyum.L:"";
-     setHint((r.gecti?"✅ ":"")+r.ad+(r.sOran!=null?" • 〰 S bandı %"+Math.round(r.sOran*100)+"/"+Math.round(r.sEsik*100)+(r.sOran>=r.sEsik?" ✓":" ✗"):" • benzerlik %"+p+"/"+e+(p>=e?" ✓":" ✗"))+" • son 2 "+(r.yonUyum?"✓":"✗")+mu,r.gecti?"":"warn");} /* s242/s243 */
+     const kn=r.kanal?r.kanal.oran:kIc,kS=kn!=null?" • kanal %"+Math.round(kn*100)+"/80"+(kn>=.8?" ✓":" ✗"):""; /* s263 */
+     setHint((r.gecti?"✅ ":"")+r.ad+(r.sOran!=null?" • 〰 S bandı %"+Math.round(r.sOran*100)+"/"+Math.round(r.sEsik*100)+(r.sOran>=r.sEsik?" ✓":" ✗"):" • benzerlik %"+p+"/"+e+(p>=e?" ✓":" ✗"))+kS+" • son 2 "+(r.yonUyum?"✓":"✗")+mu,r.gecti?"":"warn");} /* s242/s243 */
     return;}
   const YR=(r&&r.bas!=null&&KB&&r.yonUyum!==false&&window.__sayiYerlesim)?window.__sayiYerlesim(m,r,KB):null;
   if(YR){ /* s235: formasyonun KANAL BANTLARI — kütüphaneden; s239: son 2 muma sabit yerleşim (motorla aynı); son 2 mum ters ise çizilmez */
@@ -5704,7 +5717,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="23Ara-s262";
+const HZ_SURUM="23Ara-s263";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
