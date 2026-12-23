@@ -1759,3 +1759,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 🔢 Sayı kütüphanesi ekranı: formasyonlar KANALLARIYLA çizilir (elle koyu mor, otomatik mor kesik + açık dolgu); başlıkta "33 formasyon (kanallarıyla: 9 elle, 24 otomatik)".
 - Ölçüm (s236, 3000 rastgele): rastgele Eşleşme %5,8 (20) → %6,2 (33); Sıkı %0; yakalama bozulma 2: %97, bozulma 5: %94 (yeni uzun QM'ler biraz daha zor). Tur testi C5 OBO ✅; hata yok.
 - Sıradaki (kullanıcı kararı bekliyor): elle ekleme ve "📐 Karşılaştır ve ekle" yollarıyla eklenen yeni formasyonların cihazda otomatik sayısala geçmesi.
+
+## 23Ara-s265 — Mum aralığına 1 sa ve 4 sa
+- Kullanıcı: "5 ve 15 dk taramaya 1 saat ve 4 saati de ekleyebilir miyiz … mum aralığına 1 saat ve 4 saat seçeneğini kastetmiştim".
+- ARALIKLAR'a ["1h","1 sa",60], ["4h","4 sa",240]. Seçici aynı satırda 7 sütun (yazı 13 px) — yeni satır yok.
+- Takip/izler/kasa kendi aralığıyla (x.ar, x.iv) çalıştığı için başka değişiklik yok. ⏱ 5+15 açıkken aralığı o yönetir (5/15 dk).
+- Test: 4 sa seçimi kalıcı; 4 sa tur testi C5 OBO ✅ (sahte Binance sunucusu saat aralığını da tanıyacak şekilde düzeltildi: /tmp/s234h.py); hata yok.

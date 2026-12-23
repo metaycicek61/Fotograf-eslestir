@@ -399,7 +399,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
     <!-- 11Ara-s139 (kullanıcı): AI modu Mum aralığının ÜSTÜNDE (listelerin arasında kalınca el değiyordu) -->
     <div id="otoKutu"></div>
     <div style="margin-top:6px;font-weight:800">⏱️ Mum aralığı</div>
-    <div id="aralikSec" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px"></div>
+    <div id="aralikSec" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px"></div>
     <!-- 8Ara-s85: 📒 otomatik takip -->
     <!-- 11Ara-s140 (kullanıcı): Takip'in üç bölümü AYRI düğmeler -->
     <div id="takipBaslik" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">
@@ -5722,7 +5722,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="23Ara-s264";
+const HZ_SURUM="23Ara-s265";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7121,7 +7121,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
 (function(){
   const $=id=>document.getElementById(id);
   /* 8Ara-s80: mum aralığı seçilebilir (5m / 15m / 30m); seçim telefonda hatırlanır */
-  const ARALIKLAR=[["1m","1 dk",1],["3m","3 dk",3],["5m","5 dk",5],["15m","15 dk",15],["30m","30 dk",30]],ADET=33;
+  /* 23Ara-s265 (kullanıcı: "mum aralığına 1 saat ve 4 saat seçeneği"): 1 sa ve 4 sa eklendi — aynı satırda (7 sütun), yeni satır yok.
+     Takip/izler/kasa zaten kendi aralığıyla (x.ar, x.iv dakika) çalışır. ⏱ 5+15 açıksa aralığı o yönetir (5/15 dk). */
+  const ARALIKLAR=[["1m","1 dk",1],["3m","3 dk",3],["5m","5 dk",5],["15m","15 dk",15],["30m","30 dk",30],["1h","1 sa",60],["4h","4 sa",240]],ADET=33;
   let ARALIK="15m";try{const a=localStorage.getItem("veriAralik");if(ARALIKLAR.some(x=>x[0]===a))ARALIK=a;}catch(e){}
   /* 19Ara-s227 (kullanıcı): 🔢 SAYI MOTORU — "Eşleştirme kaynağı" bu cihaza özel: gorsel (varsayılan, eskisi gibi) | sayi.
      🔢 kayıtlar (src:"sayi") aynı Sıkı → Devam → Sonuç zincirinden geçer ama: kütüphane sayaçlarına (tespit/puan/sonuç), 📉 izlere ve
@@ -8988,7 +8990,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   }}catch(e){}
   takipCiz(); /* 10Ara-s109: otomatik 5 mum kontrolü kapalı */
   /* 8Ara-s80: aralık seçici */
-  function aralikCiz(){$("aralikSec").innerHTML=ARALIKLAR.map(([a,ad])=>'<button data-ar="'+a+'" style="margin:0;padding:8px 2px;font-size:15px;background:'+(a===ARALIK?'#0e7490':'#374151')+'">'+ad+'</button>').join("");}
+  function aralikCiz(){$("aralikSec").innerHTML=ARALIKLAR.map(([a,ad])=>'<button data-ar="'+a+'" style="margin:0;padding:8px 0;font-size:13px;white-space:nowrap;background:'+(a===ARALIK?'#0e7490':'#374151')+'">'+ad+'</button>').join("");}
   $("aralikSec").onclick=e=>{const b=e.target.closest("[data-ar]");if(!b||taraniyor)return;ARALIK=b.dataset.ar;try{localStorage.setItem("veriAralik",ARALIK);}catch(_){}
     aralikCiz();kt.forEach(d=>{d.sonuc={};d.durum="";d.bitti=false;});ktCiz();
     if(secili&&$("veriBuyuk").style.display!=="none"){$("veriSecili").textContent="📈 "+secili.replace(/USDT$/,"")+(seciliFut?" (Futures)":"")+" • "+aralikAd();mumCek();}};
