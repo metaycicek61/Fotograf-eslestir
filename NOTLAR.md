@@ -1749,3 +1749,13 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "Tarama yapılırken görselde mum şemasının etrafında kanal çizgilerini göremiyordum, şu anda var mı" → "1 evet yapalım"; "veri ile gelen sayısal bilgilere görsel olarak kanal eklememiz bir fark yaratacak mı" (cevap: hayır, yalnız çizim; karar s262'den beri zaten kanala bakıyor).
 - Tarama ekranı ve 🔍 incelemede formasyonun kanal bantları (mor kesik çizgi + açık mor dolgu) KARARLA AYNI yerleşimle (__sayiYerlesim = sayiKanalOlc) çizilir; S bandı, siyah çizgi ve formasyon mumları aynen. İpucu satırında "kanal %X/80 ✓/✗".
 - Test: C5 SH · OBO "S bandı %100/75 ✓ • kanal %100/80 ✓"; rastgele "kanal %33/80 ✗"; hata yok.
+
+## 23Ara-s264 — 🔢 Sayısal kütüphane 33 formasyon, KANALLARI GÖMÜLÜ
+- Kullanıcı: "Eski kütüphanedeki formasyonları sayısal kütüphaneye eklemen … tüm formasyonların aynı sayıda"; "sayısal kütüphanedekiler şu anda kanalsız duruyor, hepsini kanallı olarak geçirmek daha doğru"; "sayısal kütüphaneye devam edelim, yarım bırakmayalım, bitirelim, denemelerimizi yapalım".
+- 17 Ara yedeğinde 38 formasyon; sayısalda 20 vardı. Kalan 18'den 5'i birebir kopya (LO QM 04:06 = 03:41, LO QM 04:08 = 04:07, SH QM 04:09 = 04:08, LO QM 12-09 03:15 yeni = 03:15, LO QM 11-03 21:14 kısa = 12-17 06:59) → ATLANDI; 13 eklendi → 33.
+- Sayıya çevirme: site okuyucusu (referenceSequence) + 0–100 (cikar.py ile aynı; mevcut 20'de fark ≤ 0,05). Şekil eşikleri: kalibre38.js (ilk 20 aynen; yeni 13 500.000 rastgele, coin 60 mum).
+- KANAL GÖMÜLÜ: her formasyonun kanalı (site kodu hazirOf/hzKanallar; 9 elle, 24 otomatik) sayılarla birlikte SAYI_KUT'a yazıldı (sayi_kutuphane_33.json, gom.js). __kanalBant önce gömülü kanalı kullanır → cihazın görsel kütüphanesine bağlı değil (kütüphanesiz cihazda 33/33 kanal).
+- S bandı (SY_SB = SY_S) yeni 13: rastgele 6000+20000+20000, en küçüğü (6–14).
+- 🔢 Sayı kütüphanesi ekranı: formasyonlar KANALLARIYLA çizilir (elle koyu mor, otomatik mor kesik + açık dolgu); başlıkta "33 formasyon (kanallarıyla: 9 elle, 24 otomatik)".
+- Ölçüm (s236, 3000 rastgele): rastgele Eşleşme %5,8 (20) → %6,2 (33); Sıkı %0; yakalama bozulma 2: %97, bozulma 5: %94 (yeni uzun QM'ler biraz daha zor). Tur testi C5 OBO ✅; hata yok.
+- Sıradaki (kullanıcı kararı bekliyor): elle ekleme ve "📐 Karşılaştır ve ekle" yollarıyla eklenen yeni formasyonların cihazda otomatik sayısala geçmesi.
