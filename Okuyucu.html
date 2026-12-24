@@ -5727,7 +5727,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="24Ara-s270";
+const HZ_SURUM="24Ara-s271";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -9027,7 +9027,8 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       return L.map(x=>{let h="";try{h=f(x);}catch(_){h='<div class="small">'+(x.coin||"")+' • '+(x.ad||"")+'</div>';}
         return h.replace(/<div style="text-align:right;margin-top:4px"><button data-tsil[\s\S]*?<\/button><\/div>/g,"").replace(/<button data-tgac[\s\S]*?<\/button>/g,"").replace(/data-tsil=/g,"data-x=");}).join("");};
     const ince='width:100%;box-sizing:border-box;margin:4px 0;padding:10px;font-size:16px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#e5e7eb';
-    let sekme="s1",ayarAcik=false; /* s270: üstte 4 bölüm düğmesi; bağlantı ayarları bağlanınca altta kapalı */
+    let sekme="s1",ayarAcik=false,arSec=""; /* s271: aralık süzgeci ("" = Tümü) */
+    const arSira=x=>{const i=ARALIKLAR.findIndex(a=>a[0]===x.ar);return i<0?99:i;}; /* s270: üstte 4 bölüm düğmesi; bağlantı ayarları bağlanınca altta kapalı */
     function ciz(){const ic=$("hatIcerik"),a=ayar(),rol=a.rol||"";
       const rb=(k,t)=>'<button data-hrol="'+k+'" style="margin:0;padding:8px 4px;font-size:14px;background:'+(rol===k?'#2563eb':'#334155')+'">'+t+'</button>';
       const rolH='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0">'+rb("gonder","📤 Gönderen<br>(tablet)")+rb("izle","📥 İzleyen<br>(telefon)")+rb("","⏸ Kapalı")+'</div>';
@@ -9043,10 +9044,15 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           +'<input id="hatSif" type="password" placeholder="Hat şifresi" value="'+(a.sifre?"••••••••":"")+'" style="'+ince+'">'
           +'<button id="hatKaydet" style="margin:4px 0;background:#15803d">💾 Kaydet ve bağlan</button>';
         if(izl){const dk=Math.round((Date.now()-izl.t)/60000),calis=dk<=10;
-          const L=izl.L||[],S1=L.filter(x=>x.durum==="aday"&&!x.adim1),S2=L.filter(x=>x.durum==="aday"&&x.adim1),DV=L.filter(x=>AKTIF.has(x.durum));
-          const SN=L.filter(x=>BITEN.has(x.durum)).sort((a,b)=>bitT(b)-bitT(a)),sh=SN.filter(x=>x.durum==="hedef").length,sb=SN.filter(x=>x.durum==="bozuldu").length,se=SN.filter(x=>x.durum==="elendi2").length;
+          /* s271 (kullanıcı: "5 dk, 15, 30 dk, 1 saat, 4 saat olarak ayırmak … Sıkı 1, Sıkı 2, Devam ve Sonuç hepsinde: Tümü, 5 dk, 15 dk gibi"):
+             aralık süzgeci tüm bölümlere uygulanır; Tümü'de kayıtlar aralığa göre sıralı (5 dk → 4 sa). */
+          const L0=izl.L||[],L=(arSec?L0.filter(x=>x.ar===arSec):L0).slice().sort((a,b)=>arSira(a)-arSira(b));
+          const S1=L.filter(x=>x.durum==="aday"&&!x.adim1),S2=L.filter(x=>x.durum==="aday"&&x.adim1),DV=L.filter(x=>AKTIF.has(x.durum));
+          const SN=L.filter(x=>BITEN.has(x.durum)).sort((a,b)=>arSira(a)-arSira(b)||bitT(b)-bitT(a)),sh=SN.filter(x=>x.durum==="hedef").length,sb=SN.filter(x=>x.durum==="bozuldu").length,se=SN.filter(x=>x.durum==="elendi2").length;
           const sk=(k,t,n,r)=>'<button data-hsek="'+k+'" style="margin:0;padding:8px 2px;font-size:14px;line-height:1.25;background:'+(sekme===k?r:'#334155')+'">'+t+'<br><b style="font-size:17px">'+n+'</b></button>';
           h+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0">'+sk("s1","🔒 Sıkı 1",S1.length,"#b45309")+sk("s2","🔒 Sıkı 2",S2.length,"#b45309")+sk("dv","🧪 Devam",DV.length,"#0e7490")+sk("sn","📒 Sonuç",SN.length,"#4b5563")+'</div>'
+            +(()=>{const var_=new Set(L0.map(x=>x.ar)),ch=(k,t)=>'<button data-har="'+k+'" style="display:inline-block;width:auto;margin:0 4px 4px 0;padding:5px 10px;font-size:13px;border-radius:999px;background:'+(arSec===k?'#2563eb':'#1f2937')+'">'+t+'</button>';
+              return'<div style="margin:2px 0 4px">'+ch("","Tümü")+ARALIKLAR.filter(a=>var_.has(a[0])).map(a=>ch(a[0],a[1])).join("")+'</div>';})()
             +'<div class="small" style="margin:4px 0 8px"><b style="color:'+(calis?'#4ade80':'#f87171')+'">● Tablet '+(calis?'çalışıyor':'sessiz ('+dk+' dk)')+'</b> • son güncelleme '
             +new Date(izl.t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+(dk>0?' ('+dk+' dk önce)':'')+' • '+(izl.surum||"")+(izl.oto&&izl.oto.aralik?' • '+izl.oto.aralik:'')
             +' <button id="hatYen" style="display:inline-block;width:auto;margin:0 0 0 4px;padding:3px 10px;font-size:13px;background:#334155">🔄</button></div>';
@@ -9067,6 +9073,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       const kp=$("hatKop");if(kp)kp.onclick=()=>{try{navigator.clipboard.writeText(ayar().gist);kp.textContent="✅ Kopyalandı";}catch(_){}};
       const yn=$("hatYen");if(yn)yn.onclick=()=>{sonDurum="⏳ …";ciz();oku();};
       ic.querySelectorAll("[data-hsek]").forEach(b=>b.onclick=()=>{sekme=b.dataset.hsek;ciz();});
+      ic.querySelectorAll("[data-har]").forEach(b=>b.onclick=()=>{arSec=b.dataset.har;ciz();});
       const ab=$("hatAyarB");if(ab)ab.onclick=()=>{ayarAcik=!ayarAcik;ciz();};
       ic.querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{if(typeof window.__kutuphaneZoom==="function"&&window.__kutuphaneVar&&window.__kutuphaneVar(e.dataset.kgit))window.__kutuphaneZoom(e.dataset.kgit);});}
     $("hatBaslik").onclick=()=>{const ic=$("hatIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("hatOk").textContent=ac?"▴":"▾";

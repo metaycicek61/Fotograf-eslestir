@@ -1808,3 +1808,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Anahtar yalnız telefonda, PIN ile şifreli; işlem izni açık, çekim KAPALI; Ed25519 (IP kısıtsız) ya da ev sabit IP; sabit tutar, günlük sınır, kayıt başına tek emir.
 - Açık sorular: hesap global mi TR mi; Spot/Futures (SH için Futures); tutar/kaldıraç (öneri 1x). Belirsizlik: tarayıcıdan imzalı emir (CORS) — olmazsa ev laptopu köprü. İlk adım Testnet.
 - Ön koşul (önerilen): kasa birkaç yüz sonuçla kendini göstersin.
+
+## 24Ara-s271 — 📡 Tablet hattı: aralık süzgeci (Tümü / 5 dk / 15 dk / 30 dk / 1 sa / 4 sa)
+- Kullanıcı: "5 dk, 15, 30 dk, 1 saat, 4 saat olarak ayırmak … Sıkı 1, Sıkı 2, Devam ve Sonuç hepsinde: Tümü, 5 dk, 15 dk gibi".
+- 4 bölüm düğmesinin altında yuvarlak süzgeç düğmeleri (yalnız tabletten gelen kayıtlarda bulunan aralıklar). Seçilen aralık tüm bölümlere ve sayılara uygulanır; Tümü'de kayıtlar aralık sırasıyla (küçükten büyüğe), Sonuç'ta aynı aralıkta en yeni üstte.
+- Test (/tmp/s271t.py): düğmeler Tümü/5 dk/1 sa/4 sa; 1 sa süzgecinde sayılar doğru; hata yok.
