@@ -1791,3 +1791,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - İzleyen: yalnız hat kimliği + şifre (anahtar YOK); açıkken 90 sn'de bir okur; takip kartının AYNISI (window.__takipSatir) — 🗑 Takipten çık ve 📈 Grafik düğmeleri çıkarılır; "● Tablet çalışıyor / sessiz (10 dk+)". Yerel takip/tarama/kasa etkilenmez.
 - Test (/tmp/s268t.py, sahte GitHub): yanlış anahtar → "anahtar geçersiz (401)"; doğru → gist şifreli ({"v":1,"s":…}); telefon yanlış şifre → "şifre yanlış"; doğru → Sıkı 1 (2) / Sıkı 2 (1) / Devam (1) kartları; telefonun yerel takibi 0 kaldı; hata yok.
 - Sonraki: Grafik düğmesi (telefonda Binance'ten canlı) — istenirse; telefon→Binance sistemi ayrı proje.
+
+## 24Ara-s269 — 📡 Tablet hattına 📒 Sonuç (bugün + dün)
+- Kullanıcı: "Sıkı 1, Sıkı 2, Devam, Sonuç — fazlasıyla yeterli".
+- Gönderen: Sıkı 1 / Sıkı 2 / Devam + BİTEN kayıtlardan yalnız dünün başından beri bitenler (bitisT). İzleyen: "📒 Sonuç • bugün + dün (N) 🎯 ❌ 🚫" başlığı — dokununca açılır (kapalı başlar), en yeni üstte, aynı kartlar.
+- Test (/tmp/s269t.py): 5 gün önce biten kayıt gitmedi, bugün bitenler geldi; kayıt başı ~1,1 KB; hata yok.

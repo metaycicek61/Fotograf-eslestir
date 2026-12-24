@@ -5727,7 +5727,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="24Ara-s268";
+const HZ_SURUM="24Ara-s269";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8998,7 +8998,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       return JSON.stringify({v:1,s:b64(salt),i:b64(iv),c:b64(new Uint8Array(c))});}
     async function coz(metin,sifre){const o=JSON.parse(metin);const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.i)},await anahtar(sifre,unb64(o.s)),unb64(o.c));return JSON.parse(dec.decode(d));}
     const hafif=x=>{const y={};for(const k in x){try{const j=JSON.stringify(x[k]);if(j&&j.length<=5000)y[k]=x[k];}catch(_){}}return y;};
-    const secim=()=>takip.filter(x=>x.durum==="aday"||AKTIF.has(x.durum)).map(hafif);
+    /* s269 (kullanıcı: "Sıkı 1, Sıkı 2, Devam, Sonuç — fazlasıyla yeterli"): + 📒 Sonuç — yalnız BUGÜN ve DÜN biten kayıtlar (hat hafif kalsın) */
+    const bitT=x=>x.bitisT||x.kontrol||x.zaman||x.t0||0,dunBas=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()-86400000;};
+    const secim=()=>{const db=dunBas();return takip.filter(x=>x.durum==="aday"||AKTIF.has(x.durum)||(BITEN.has(x.durum)&&bitT(x)>=db)).map(hafif);};
+    let snAcik=false;
     let gonderiyor=false,sonGonder=0,sonDurum="",izl=null,izZam=null;
     async function gonder(){const a=ayar();if(a.rol!=="gonder"||!a.token||!a.sifre||gonderiyor)return;gonderiyor=true;
       try{const L=secim();let otoB=null;try{otoB={acik:!!oto.acik,aralik:ARALIK};}catch(_){}
@@ -9043,7 +9046,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
             +new Date(izl.t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+(dk>0?' ('+dk+' dk önce)':'')+' • '+(izl.surum||"")+(izl.oto&&izl.oto.aralik?' • '+izl.oto.aralik:'')+'</div>';
           const L=izl.L||[],S1=L.filter(x=>x.durum==="aday"&&!x.adim1),S2=L.filter(x=>x.durum==="aday"&&x.adim1),DV=L.filter(x=>AKTIF.has(x.durum));
           const bas=(t,n)=>'<div style="margin:10px 0 4px;padding:8px 10px;border-radius:10px;background:#78350f;font-weight:800;font-size:17px">'+t+' ('+n+')</div>';
+          const SN=L.filter(x=>BITEN.has(x.durum)).sort((a,b)=>bitT(b)-bitT(a)),sh=SN.filter(x=>x.durum==="hedef").length,sb=SN.filter(x=>x.durum==="bozuldu").length,se=SN.filter(x=>x.durum==="elendi2").length;
           h+=bas("🔒 1. Sıkı • Adım 1",S1.length)+kartlar(S1)+bas("🔒 2. Sıkı • Adım 2",S2.length)+kartlar(S2)+bas("🧪 Devam (Sıkı 2 geçti)",DV.length)+kartlar(DV)
+            +'<div id="hatSn" style="margin:10px 0 4px;padding:8px 10px;border-radius:10px;background:#1f2937;font-weight:800;font-size:17px;cursor:pointer">📒 Sonuç • bugün + dün ('+SN.length+') <span style="font-weight:600;font-size:14px">🎯'+sh+' ❌'+sb+' 🚫'+se+'</span> '+(snAcik?'▴':'▾')+'</div>'
+            +(snAcik?kartlar(SN):'')
             +'<div class="small" style="color:#6b7280;margin-top:6px;text-align:center">Yalnız izleme • 90 sn\'de bir yenilenir • yönetim yalnız tabletten</div>';}}
       else h+='<div class="small">Hat kapalı. Tablet için "📤 Gönderen", telefon için "📥 İzleyen" seçin.</div>';
       ic.innerHTML=h;
@@ -9053,6 +9059,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         sonDurum="⏳ …";ciz();if(a.rol==="gonder")gonder();else oku();};
       const kp=$("hatKop");if(kp)kp.onclick=()=>{try{navigator.clipboard.writeText(ayar().gist);kp.textContent="✅ Kopyalandı";}catch(_){}};
       const yn=$("hatYen");if(yn)yn.onclick=()=>{sonDurum="⏳ …";ciz();oku();};
+      const sn=$("hatSn");if(sn)sn.onclick=()=>{snAcik=!snAcik;ciz();};
       ic.querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{if(typeof window.__kutuphaneZoom==="function"&&window.__kutuphaneVar&&window.__kutuphaneVar(e.dataset.kgit))window.__kutuphaneZoom(e.dataset.kgit);});}
     $("hatBaslik").onclick=()=>{const ic=$("hatIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("hatOk").textContent=ac?"▴":"▾";
       if(ac){ciz();if(ayar().rol==="izle")oku();}};
