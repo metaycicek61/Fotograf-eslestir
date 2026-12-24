@@ -1844,3 +1844,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Rozet: 100 + net (ör. 102 yeşil, 99 kırmızı, 100 gri; ilk 3 artıda kral ışığı). Kasa kutusu (tablet + telefon): "💰 Kasa • F formasyon • N kayıt • 🏦 Başlangıç F×100 puan • ➕ Artı • ➖ Eksi • 🟰 Genel toplam F×100+net (±net)".
 - Birim (%) satırı ekrandan kaldırıldı; sanalKasa defteri ve 🔢 Sayı kütüphanesindeki 💰 liste DURUYOR (silinmedi).
 - Test (/tmp/s276t.py): OBO rozet 102 👑; telefon kasa 200 → 202 (+2); hata yok.
+
+## 24Ara-s277 — 🏅 puan DEĞDİĞİ ANDA + rozete dokununca döküm
+- Kullanıcı: "iğne değdiği anda puan yazılacak, elenince nasıl düşülüyorsa aynı anda … hedef 2'ye değip bozulanlar olacak … puanlama notunun üzeri tıklanınca hedef 1, hedef 2, hedef 3 puanları da görülmesi gerekiyor".
+- Defter OLAY bazlı: localStorage "puanDefter2" (s275–s276 "puanDefter" bırakıldı, 1 saatlik veri). Olaylar kayıt başına bir kez: s2 (Sıkı 2'de elendi) −1 • k1/k2/k3 (🎯1/🎯2/🎯3'e değdi, Sıkı 2 geçtikten sonra; Sıkı 1'de değdiyse Sıkı 2 geçince) +1 • boz (🎯1'e değmeden bozuldu) −1. Sıkı 1 elenen / ⚡ erken yazılmaz. Yazım: takipKaydet (her kontrol turu) + açılışta.
+- Devam'da süren kaydın 🎯1/🎯2 puanı hemen kasada; 🎯2'ye değip bozulan +2'de kalır.
+- Rozet (data-puanrz) → dokununca pencere: 🎯 Hedef 1 / 2 / 3, 🚫 Sıkı 2'de elenen, ❌ 🎯1'siz bozulan (adet × puan), 🟰 Puan 100+net, sıra 👑. Kartlar, Sayı kütüphanesi, telefon hattı (tabletin dökümü).
+- Test (/tmp/s277t.py): A s2 −1, C k1k2k3 +3, D k1 +1, E boz −1, G (Devam'da) k1k2 +2 → OBO 102 (1.), Flaması 102 (2.); telefon kasa +6/−2; döküm doğru; hata yok.
