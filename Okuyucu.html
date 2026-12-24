@@ -5727,7 +5727,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="24Ara-s277";
+const HZ_SURUM="24Ara-s278";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8356,17 +8356,21 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      üzeri tıklanınca hedef 1, hedef 2, hedef 3 puanları da görülmesi gerekiyor"): defter OLAY bazlı — "puanDefter2" (s275-s276 son-puan defteri bırakıldı).
      Olaylar (kayıt başına her biri bir kez): s2 = Sıkı 2'de elendi −1 • k1/k2/k3 = 🎯1/🎯2/🎯3'e değdi +1 (Sıkı 2 geçtikten sonra yazılır; Sıkı 1'de
      değdiyse Sıkı 2 geçince) • boz = 🎯1'e değmeden bozuldu −1. Sıkı 1'de elenen ve ⚡ erken hedef yazılmaz. */
-  const PUAN_A="puanDefter2";let PUAN=[];try{PUAN=JSON.parse(localStorage.getItem(PUAN_A)||"[]");if(!Array.isArray(PUAN))PUAN=[];}catch(_){PUAN=[];}
+  /* 24Ara-s278 (kullanıcı: "Sıkı 1'den puan alınmıyor, kesin olan bu; iğne ile değse de alınmıyor; Sıkı 2'de puanlama olacak; Sıkı 1'de hedefe değip
+     Sıkı 2'ye geçenler … puan almayacak, çünkü biz puanlama yapmıyoruz, formasyonu ölçüyoruz"): 🎯 olayı YALNIZ Sıkı 2 geçtikten SONRA olan değmede
+     (kT ≥ teyitT); 🎯3 ile biten kayıtta 🎯3 her zaman Sıkı 2 sonrası. Defter "puanDefter3" (yeniden kurulur; s277 defteri Sıkı 1 değmelerini sayıyordu). */
+  const PUAN_A="puanDefter3";let PUAN=[];try{PUAN=JSON.parse(localStorage.getItem(PUAN_A)||"[]");if(!Array.isArray(PUAN))PUAN=[];}catch(_){PUAN=[];}
   const PUAN_ID=new Set(PUAN.map(k=>k.k));
   function puanOlaylar(x){const E=[];if(x.durum==="elendi2"){if(x.adim1&&!x.teyitT)E.push(["s2",-1]);return E;}
     if(!x.teyitT||x.erkenHedef)return E;
-    if(KAD(x)){const hd=x.durum==="hedef";for(let n=1;n<=3;n++)if(x["k"+n+"T"]||hd)E.push(["k"+n,1]);}
+    if(KAD(x)){const tt=x.teyitT,hd=x.durum==="hedef";for(let n=1;n<=3;n++){const kt=x["k"+n+"T"];if((kt&&kt>=tt)||(hd&&n===3))E.push(["k"+n,1]);}}
     else if(x.durum==="hedef")E.push(["k1",1]);
     if(x.durum==="bozuldu"&&!E.length)E.push(["boz",-1]);return E;}
   function puanYaz(x){let d=false;try{const id0=(SY(x)?"":"G|")+x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+x.ad;
     for(const[tip,p]of puanOlaylar(x)){const id=id0+"|"+tip;if(PUAN_ID.has(id))continue;PUAN_ID.add(id);PUAN.push({k:id,r:id0,ad:x.ad,ar:x.ar||"?",c:x.coin,tip,p,t:Date.now()});d=true;}
     if(d){if(PUAN.length>8000)PUAN=PUAN.slice(-8000);try{localStorage.setItem(PUAN_A,JSON.stringify(PUAN));}catch(_){}}}catch(_){}return d;}
   /* formasyon başına TEK TOPLAM + döküm (k1/k2/k3/s2/boz sayıları); sira = net puana göre (yalnız artıdakiler) */
+  window.__puanKayit=()=>new Set(PUAN.map(k=>k.r||k.k)).size; /* s278: kasada gerçek KAYIT sayısı (olay değil) */
   window.__puanOzet=()=>{const o={};PUAN.forEach(k=>{const b=o[k.ad]||(o[k.ad]={net:0,a:0,b:0,nA:0,nB:0,d:{k1:0,k2:0,k3:0,s2:0,boz:0}});b.net+=k.p;b.d[k.tip]=(b.d[k.tip]||0)+1;if(k.p>0){b.a+=k.p;b.nA++;}else{b.b+=k.p;b.nB++;}});
     Object.values(o).filter(b=>b.net>0).sort((x,y)=>y.net-x.net).forEach((b,i)=>b.sira=i+1);return o;};
   setTimeout(()=>{try{takip.forEach(x=>puanYaz(x));}catch(_){}},2500); /* s275: açılışta biten kayıtlar deftere (bir kez; kimlikle tekrar yazılmaz) */
@@ -8969,7 +8973,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           const tl=v=>Math.abs(v).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}),f=v=>(v>=0?"+":"−")+tl(v),rk=v=>v>0?"#4ade80":v<0?"#f87171":"#e5e7eb";
           return'<div style="margin:6px 0 6px;padding:10px 12px;border-radius:10px;background:#1c1917;border:1px solid #a16207;color:#e5e7eb;font-size:15px;line-height:1.55">'
             /* s276: TEK ÖLÇÜ — her formasyon 100 puanla başlar; birim (%) hesabı defterde kalır, ekranda yok */
-            +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Kasa • '+PF+' formasyon • '+(pnA+pnB)+' kayıt</div>'
+            +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Kasa • '+PF+' formasyon • '+(window.__puanKayit?window.__puanKayit():(pnA+pnB))+' kayıt</div>'
             +'<div style="font-weight:700">🏦 Başlangıç: '+(PF*100).toLocaleString("tr-TR")+' puan <span class="small" style="color:#a8a29e">('+PF+' × 100)</span></div>'
             +'<div style="color:#86efac;font-weight:700">➕ Artı: '+pf(pA)+' puan ('+pnA+')</div>'
             +'<div style="color:#fca5a5;font-weight:700">➖ Eksi: '+pf(pB)+' puan ('+pnB+')</div>'
@@ -9119,10 +9123,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           if(sekme==="sn"){
             /* s273 (kullanıcı: "tablette kasayı göremiyoruz telefondan"): 📒 Sonuç'un başında TABLETİN 💰 Kasa kutusu — aralık süzgecine uyar */
             if(Array.isArray(izl.puan)){ /* s275: 🏅 tabletin puan kasası (aralık süzgecine uyar) */
-              const PQ=izl.puan.filter(b=>!arSec||b.ar===arSec);let pA=0,pB=0,pnA=0,pnB=0;const fs=new Set();PQ.forEach(b=>{pA+=b.a;pB+=b.b;pnA+=b.nA;pnB+=b.nB;fs.add(b.ad);});
+              const PQ=izl.puan.filter(b=>!arSec||b.ar===arSec);let pA=0,pB=0,pnA=0,pnB=0,nR=0;const fs=new Set();PQ.forEach(b=>{pA+=b.a;pB+=b.b;pnA+=b.nA;pnB+=b.nB;nR+=b.nR||0;fs.add(b.ad);});
               const pT=pA+pB,pf=v=>(v>0?"+":v<0?"−":"")+Math.abs(v),rk2=v=>v>0?"#4ade80":v<0?"#f87171":"#e5e7eb";
               h+='<div style="margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#1c1917;border:1px solid #a16207;color:#e5e7eb;font-size:15px;line-height:1.55">'
-                +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Tablet kasası'+(arSec?' • '+((ARALIKLAR.find(x=>x[0]===arSec)||[0,arSec])[1]):'')+' • '+fs.size+' formasyon • '+(pnA+pnB)+' kayıt</div>'
+                +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Tablet kasası'+(arSec?' • '+((ARALIKLAR.find(x=>x[0]===arSec)||[0,arSec])[1]):'')+' • '+fs.size+' formasyon • '+(nR||pnA+pnB)+' kayıt</div>'
                 +'<div style="font-weight:700">🏦 Başlangıç: '+(fs.size*100).toLocaleString("tr-TR")+' puan <span class="small" style="color:#a8a29e">('+fs.size+' × 100)</span></div>'
                 +'<div style="color:#86efac;font-weight:700">➕ Artı: '+pf(pA)+' puan ('+pnA+')</div><div style="color:#fca5a5;font-weight:700">➖ Eksi: '+pf(pB)+' puan ('+pnB+')</div>'
                 +'<div style="font-size:18px;font-weight:900;border-top:1px solid #44403c;margin-top:4px;padding-top:4px">🟰 Genel toplam: <span style="color:'+rk2(pT)+'">'+(fs.size*100+pT).toLocaleString("tr-TR")+'</span> <span style="font-size:14px;color:'+rk2(pT)+'">('+pf(pT)+')</span></div></div>';}

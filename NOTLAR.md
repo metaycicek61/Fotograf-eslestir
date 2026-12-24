@@ -1851,3 +1851,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Devam'da süren kaydın 🎯1/🎯2 puanı hemen kasada; 🎯2'ye değip bozulan +2'de kalır.
 - Rozet (data-puanrz) → dokununca pencere: 🎯 Hedef 1 / 2 / 3, 🚫 Sıkı 2'de elenen, ❌ 🎯1'siz bozulan (adet × puan), 🟰 Puan 100+net, sıra 👑. Kartlar, Sayı kütüphanesi, telefon hattı (tabletin dökümü).
 - Test (/tmp/s277t.py): A s2 −1, C k1k2k3 +3, D k1 +1, E boz −1, G (Devam'da) k1k2 +2 → OBO 102 (1.), Flaması 102 (2.); telefon kasa +6/−2; döküm doğru; hata yok.
+
+## 24Ara-s278 — 🏅 Sıkı 1'den puan YOK (yalnız Sıkı 2 sonrası değmeler) + kasada gerçek kayıt sayısı
+- Kullanıcı: "Sıkı 1'den puan alınmıyor, kesin olan bu; iğne ile değse de alınmıyor; Sıkı 2'de puanlama olacak; Sıkı 1'de hedefe değip Sıkı 2'ye geçenler ve puan almadan elenenler de puan almayacak; çünkü biz puanlama yapmıyoruz, formasyonu ölçüyoruz". ⚡ erken hedef 0 (kullanıcı önerimi kabul etmedi).
+- puanOlaylar: k1/k2/k3 yalnız kT ≥ teyitT (Sıkı 2 geçtikten sonra değme); 🎯3 ile biten kayıtta k3 her zaman; Sıkı 2 sonrası hiç değme yoksa ve bozulduysa boz −1. Sıkı 2'de elenen −1 (değişmedi).
+- Defter "puanDefter3" (yeniden kurulur). Kasa başlığı "N kayıt" = farklı kayıt sayısı (window.__puanKayit; telefonda nR) — önce olay sayısıydı.
+- Test (/tmp/s278t.py): D (🎯1 Sıkı 1'de, sonra bozuldu) → boz −1; G (🎯1 Sıkı 1'de, 🎯2 sonra) → yalnız k2 +1; 5 kayıt; kasa 200 → 199; hata yok.
