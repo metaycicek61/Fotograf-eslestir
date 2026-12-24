@@ -5727,7 +5727,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="24Ara-s275";
+const HZ_SURUM="24Ara-s276";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7860,8 +7860,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     return'<span class="siraRozet'+(ust?' siraPolis':'')+'" title="Kütüphanede '+K.sira+'. sıra" style="width:'+b+'px;height:'+b+'px;font-size:'+Math.round(b*.5)+'px;background:'+bg+'"><b>'+K.sira+'</b></span>';}
   /* s275: 🏅 PUAN ROZETİ — eski kral sıra rozeti gibi yuvarlak; içinde formasyonun NET PUANI; ilk 3 (artıda) = 🚨 kral ışığı. Telefonda hat kartlarında tabletin puanı (window.__puanDis). */
   function puanRozet(ad,boy){let O=null;try{O=window.__puanDis||(typeof window.__puanOzet==="function"?window.__puanOzet():null);}catch(_){}const K=O&&O[ad];if(!K)return"";
-    const ust=K.net>0&&K.sira&&K.sira<=3,b=boy||34,bg=K.net>0?"#15803d":K.net<0?"#b91c1c":"#4b5563",t=(K.net>0?"+":K.net<0?"−":"")+Math.abs(K.net);
-    return'<span class="siraRozet'+(ust?' siraPolis':'')+'" title="🏅 '+t+' puan'+(K.sira?' • '+K.sira+'. sıra':'')+'" style="width:auto;min-width:'+b+'px;padding:0 6px;border-radius:'+b+'px;height:'+b+'px;font-size:'+Math.round(b*(t.length>3?.4:.48))+'px;background:'+bg+'"><b>'+t+'</b></span>';}
+    /* s276 (kullanıcı: "her formasyon 100'den başlıyor … formasyon üzerinde de 100 puan üstünden yazılması gerekiyor"): rozette 100 + net */
+    const ust=K.net>0&&K.sira&&K.sira<=3,b=boy||34,bg=K.net>0?"#15803d":K.net<0?"#b91c1c":"#4b5563",t=String(100+K.net);
+    return'<span class="siraRozet'+(ust?' siraPolis':'')+'" title="🏅 '+t+' puan (100 '+(K.net>=0?'+ ':'− ')+Math.abs(K.net)+')'+(K.sira?' • '+K.sira+'. sıra':'')+'" style="width:auto;min-width:'+b+'px;padding:0 6px;border-radius:'+b+'px;height:'+b+'px;font-size:'+Math.round(b*(t.length>3?.4:.48))+'px;background:'+bg+'"><b>'+t+'</b></span>';}
   window.__puanRozet=puanRozet;
   function karneHtml(ad,kucuk){ /* s152: formasyonun kütüphane karnesi — eşleşme anında göze çarpsın */
     const K=typeof window.__formasyonKarne==="function"?window.__formasyonKarne(ad):null;if(!K)return"";
@@ -8947,11 +8948,12 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           let pA=0,pB=0,pnA=0,pnB=0;Object.values(PO).forEach(b=>{pA+=b.a;pB+=b.b;pnA+=b.nA;pnB+=b.nB;});const pT=pA+pB,pf=v=>(v>0?"+":v<0?"−":"")+Math.abs(v);
           const tl=v=>Math.abs(v).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}),f=v=>(v>=0?"+":"−")+tl(v),rk=v=>v>0?"#4ade80":v<0?"#f87171":"#e5e7eb";
           return'<div style="margin:6px 0 6px;padding:10px 12px;border-radius:10px;background:#1c1917;border:1px solid #a16207;color:#e5e7eb;font-size:15px;line-height:1.55">'
-            +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Kasa • 🏅 puan • '+PF+' formasyon • '+(pnA+pnB)+' kayıt</div>'
+            /* s276: TEK ÖLÇÜ — her formasyon 100 puanla başlar; birim (%) hesabı defterde kalır, ekranda yok */
+            +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Kasa • '+PF+' formasyon • '+(pnA+pnB)+' kayıt</div>'
+            +'<div style="font-weight:700">🏦 Başlangıç: '+(PF*100).toLocaleString("tr-TR")+' puan <span class="small" style="color:#a8a29e">('+PF+' × 100)</span></div>'
             +'<div style="color:#86efac;font-weight:700">➕ Artı: '+pf(pA)+' puan ('+pnA+')</div>'
             +'<div style="color:#fca5a5;font-weight:700">➖ Eksi: '+pf(pB)+' puan ('+pnB+')</div>'
-            +'<div style="font-size:18px;font-weight:900;border-top:1px solid #44403c;margin-top:4px;padding-top:4px">🟰 Net: <span style="color:'+rk(pT)+'">'+pf(pT)+' puan</span></div>'
-            +(N?'<div class="small" style="color:#d6d3d1;margin-top:2px">💵 Birim: '+tl(GT)+' <span style="color:'+rk(T)+'">('+f(T)+')</span> • '+F+' × 100 • '+N+' sonuç</div>':'')
+            +'<div style="font-size:18px;font-weight:900;border-top:1px solid #44403c;margin-top:4px;padding-top:4px">🟰 Genel toplam: <span style="color:'+rk(pT)+'">'+(PF*100+pT).toLocaleString("tr-TR")+'</span> <span style="font-size:14px;color:'+rk(pT)+'">('+pf(pT)+')</span></div>'
             /* 23Ara-s261 (kullanıcı: "Çok detaya giriyoruz, bu kadar detay bizi çok yoracak, karışık hale getirecek, net bilgi hedefinden çıkaracak"):
                kutu SADE — yalnız formasyon sayısı, başlangıç, artı, eksi, genel toplam. (🎯1-Sıkı 1 / ⚡ erken / 🔢-🖼 ayrımı defterde durur, gösterilmez.) */
             +'<div class="small" style="color:#a8a29e;margin-top:2px">Sıkı 2\'den geçen sonuçlar • formasyon kasaları 🔢 Sayı kütüphanesinde</div>'
@@ -9100,11 +9102,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
               const PQ=izl.puan.filter(b=>!arSec||b.ar===arSec);let pA=0,pB=0,pnA=0,pnB=0;const fs=new Set();PQ.forEach(b=>{pA+=b.a;pB+=b.b;pnA+=b.nA;pnB+=b.nB;fs.add(b.ad);});
               const pT=pA+pB,pf=v=>(v>0?"+":v<0?"−":"")+Math.abs(v),rk2=v=>v>0?"#4ade80":v<0?"#f87171":"#e5e7eb";
               h+='<div style="margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#1c1917;border:1px solid #a16207;color:#e5e7eb;font-size:15px;line-height:1.55">'
-                +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Tablet kasası • 🏅 puan'+(arSec?' • '+((ARALIKLAR.find(x=>x[0]===arSec)||[0,arSec])[1]):'')+' • '+fs.size+' formasyon • '+(pnA+pnB)+' kayıt</div>'
+                +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Tablet kasası'+(arSec?' • '+((ARALIKLAR.find(x=>x[0]===arSec)||[0,arSec])[1]):'')+' • '+fs.size+' formasyon • '+(pnA+pnB)+' kayıt</div>'
+                +'<div style="font-weight:700">🏦 Başlangıç: '+(fs.size*100).toLocaleString("tr-TR")+' puan <span class="small" style="color:#a8a29e">('+fs.size+' × 100)</span></div>'
                 +'<div style="color:#86efac;font-weight:700">➕ Artı: '+pf(pA)+' puan ('+pnA+')</div><div style="color:#fca5a5;font-weight:700">➖ Eksi: '+pf(pB)+' puan ('+pnB+')</div>'
-                +'<div style="font-size:18px;font-weight:900;border-top:1px solid #44403c;margin-top:4px;padding-top:4px">🟰 Net: <span style="color:'+rk2(pT)+'">'+pf(pT)+' puan</span></div>'
-                +(()=>{if(!Array.isArray(izl.kasa))return'';const KQ=izl.kasa.filter(b=>!arSec||b.ar===arSec);let A=0,B=0,n=0;KQ.forEach(b=>{A+=b.a;B+=b.b;n+=b.nA+b.nB;});if(!n)return'';const T=A+B,tl=v=>Math.abs(v).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
-                  return'<div class="small" style="color:#d6d3d1;margin-top:2px">💵 Birim: '+tl(KQ.length*100+T)+' <span style="color:'+rk2(T)+'">('+(T>=0?"+":"−")+tl(T)+')</span> • '+n+' sonuç</div>';})()+'</div>';}
+                +'<div style="font-size:18px;font-weight:900;border-top:1px solid #44403c;margin-top:4px;padding-top:4px">🟰 Genel toplam: <span style="color:'+rk2(pT)+'">'+(fs.size*100+pT).toLocaleString("tr-TR")+'</span> <span style="font-size:14px;color:'+rk2(pT)+'">('+pf(pT)+')</span></div></div>';}
             else if(Array.isArray(izl.kasa)){const KQ=izl.kasa.filter(b=>!arSec||b.ar===arSec);let A=0,B=0,nA=0,nB=0;KQ.forEach(b=>{A+=b.a;B+=b.b;nA+=b.nA;nB+=b.nB;});
               const F=KQ.length,BAS=F*100,T=A+B,tl=v=>Math.abs(v).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}),f=v=>(v>=0?"+":"−")+tl(v),rk=v=>v>0?"#4ade80":v<0?"#f87171":"#e5e7eb";
               h+=F?'<div style="margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#1c1917;border:1px solid #a16207;color:#e5e7eb;font-size:15px;line-height:1.55">'

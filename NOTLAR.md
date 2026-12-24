@@ -1838,3 +1838,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Rozet: puanRozet — eski kral sıra rozeti gibi yuvarlak, içinde NET puan (yeşil/kırmızı), ilk 3 = 🚨 kral ışığı (siraPolis). 🔢 kartlarında formasyon adının önünde; 🔢 Sayı kütüphanesi başlığında; telefonda hat kartlarında TABLETİN puanı (__puanDis).
 - Kasa kutusu: ana satırlar PUAN (formasyon, kayıt, ➕ Artı, ➖ Eksi, 🟰 Net); birim hesabı silinmedi, tek satır "💵 Birim …". Telefonda 💰 Tablet kasası da puanla (aralık süzgecine uyar).
 - Test (/tmp/s275t.py): A elendi Sıkı 2 −1, B Sıkı 1 elendi yok, C 🎯3 +3, D 🎯1 sonra bozuldu +1, E bozuldu −1, F erken yok → OBO +2 (1. sıra, kral ışığı), Flaması 0; telefon kasa +4 / −2 / net +2; hata yok.
+
+## 24Ara-s276 — 🏅 TEK ÖLÇÜ: her formasyon 100 puanla başlar
+- Kullanıcı: "kafa karışıklığına yol vermeyelim; her formasyon 100'den başlıyor, kasada da 100 puan üzerinden … formasyon üzerinde de 100 puan üstünden yazılması gerekiyor".
+- Rozet: 100 + net (ör. 102 yeşil, 99 kırmızı, 100 gri; ilk 3 artıda kral ışığı). Kasa kutusu (tablet + telefon): "💰 Kasa • F formasyon • N kayıt • 🏦 Başlangıç F×100 puan • ➕ Artı • ➖ Eksi • 🟰 Genel toplam F×100+net (±net)".
+- Birim (%) satırı ekrandan kaldırıldı; sanalKasa defteri ve 🔢 Sayı kütüphanesindeki 💰 liste DURUYOR (silinmedi).
+- Test (/tmp/s276t.py): OBO rozet 102 👑; telefon kasa 200 → 202 (+2); hata yok.
