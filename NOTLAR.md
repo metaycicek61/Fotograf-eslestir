@@ -1830,3 +1830,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Gönderen: tüm biten kayıtlardan gün × aralık × kaynak (🔢/🖼) sayıları (h/b/e) → hat yükünde "gun" (küçük). Kartlar yine yalnız bugün + dün.
 - İzleyen (📒 Sonuç): 💰 Tablet kasası altında "📅 Bugün, 24 Aralık • (🖼 ✅ ❌ • başarı %) • 🔢 ✅ ❌ 🚫 ▾" satırları, en yeni üstte; dokununca o günün kartları (eski günlerde "kartlar yalnız tablette"). Aralık süzgecine uyar.
 - Test (/tmp/s274t.py): Bugün ve 3 gün önceki satır doğru; bugün açılınca kart; eski gün notu; kasa aynı; hata yok.
+
+## 24Ara-s275 — 🏅 PUAN sistemi (kasa + formasyon rozeti)
+- Kullanıcı: "Sıkı 2'de elenen formasyona eksi 1 puan; Sıkı 2'yi geçip iğne ile hedef 1'e ulaşan 1 puan, hedef 2'ye değen 1, hedef 3'e değen 1 — full formasyon 3 puan artı; kasaya yazılan puanlar formasyona da yazılsın; formasyon üzerinde eşleşmede daha önce yaptığımız gibi kral formasyon şeklinde ama puanlama olarak". Seçimler: 🎯1'e değmeden bozulan −1; Sıkı 1'de elenen puan YOK; "tüm değerler 1 olarak eklensin/düşülsün; kalan puan formasyon üstünde yuvarlak içinde"; puan TEK TOPLAM (aralık ayrı değil).
+- puanHesap: elendi2 + adim1 + teyit yok → −1 • teyit sonrası: hedef (🎯3) +3 (kademesiz görsel +1) • bozuldu → ulaşılan kademe (🎯1 +1, 🎯2 +2), hiç yoksa −1 • Sıkı 1 elenen / ⚡ erken hedef → yazılmaz.
+- puanYaz → localStorage "puanDefter" (kalıcı, 5000; kayıt kimliği kasa ile aynı; takipKaydet + açılışta bir kez). window.__puanOzet (formasyon başına net, artıdakiler sıralı), window.__hatPuan (formasyon × aralık).
+- Rozet: puanRozet — eski kral sıra rozeti gibi yuvarlak, içinde NET puan (yeşil/kırmızı), ilk 3 = 🚨 kral ışığı (siraPolis). 🔢 kartlarında formasyon adının önünde; 🔢 Sayı kütüphanesi başlığında; telefonda hat kartlarında TABLETİN puanı (__puanDis).
+- Kasa kutusu: ana satırlar PUAN (formasyon, kayıt, ➕ Artı, ➖ Eksi, 🟰 Net); birim hesabı silinmedi, tek satır "💵 Birim …". Telefonda 💰 Tablet kasası da puanla (aralık süzgecine uyar).
+- Test (/tmp/s275t.py): A elendi Sıkı 2 −1, B Sıkı 1 elendi yok, C 🎯3 +3, D 🎯1 sonra bozuldu +1, E bozuldu −1, F erken yok → OBO +2 (1. sıra, kral ışığı), Flaması 0; telefon kasa +4 / −2 / net +2; hata yok.
