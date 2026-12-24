@@ -1796,3 +1796,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "Sıkı 1, Sıkı 2, Devam, Sonuç — fazlasıyla yeterli".
 - Gönderen: Sıkı 1 / Sıkı 2 / Devam + BİTEN kayıtlardan yalnız dünün başından beri bitenler (bitisT). İzleyen: "📒 Sonuç • bugün + dün (N) 🎯 ❌ 🚫" başlığı — dokununca açılır (kapalı başlar), en yeni üstte, aynı kartlar.
 - Test (/tmp/s269t.py): 5 gün önce biten kayıt gitmedi, bugün bitenler geldi; kayıt başı ~1,1 KB; hata yok.
+
+## 24Ara-s270 — 📡 Tablet hattı (izleyen): 4 bölüm düğmesi EN ÜSTTE
+- Kullanıcı: "Sıkı 1, Sıkı 2, Devam ve Sonuç butonlarının en başta olması çok daha iyi olur".
+- İzleyen ekranı: üstte 4 düğme (🔒 Sıkı 1 / 🔒 Sıkı 2 / 🧪 Devam / 📒 Sonuç + sayılar) → seçilenin kartları; altında tablet durumu + 🔄. Bağlantı ayarları (rol, kimlik, şifre) bağlandıktan sonra en altta kapalı "⚙️ Bağlantı ▾". Bağlı değilken ayarlar açık (eskisi gibi).
+- Test (/tmp/s270t.py): düğmeler 2/1/1/2, her bölüm doğru kartlar; ayar kapalı/açılır; hata yok.

@@ -5727,7 +5727,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="24Ara-s269";
+const HZ_SURUM="24Ara-s270";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -9001,7 +9001,6 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     /* s269 (kullanıcı: "Sıkı 1, Sıkı 2, Devam, Sonuç — fazlasıyla yeterli"): + 📒 Sonuç — yalnız BUGÜN ve DÜN biten kayıtlar (hat hafif kalsın) */
     const bitT=x=>x.bitisT||x.kontrol||x.zaman||x.t0||0,dunBas=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()-86400000;};
     const secim=()=>{const db=dunBas();return takip.filter(x=>x.durum==="aday"||AKTIF.has(x.durum)||(BITEN.has(x.durum)&&bitT(x)>=db)).map(hafif);};
-    let snAcik=false;
     let gonderiyor=false,sonGonder=0,sonDurum="",izl=null,izZam=null;
     async function gonder(){const a=ayar();if(a.rol!=="gonder"||!a.token||!a.sifre||gonderiyor)return;gonderiyor=true;
       try{const L=secim();let otoB=null;try{otoB={acik:!!oto.acik,aralik:ARALIK};}catch(_){}
@@ -9028,30 +9027,38 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       return L.map(x=>{let h="";try{h=f(x);}catch(_){h='<div class="small">'+(x.coin||"")+' • '+(x.ad||"")+'</div>';}
         return h.replace(/<div style="text-align:right;margin-top:4px"><button data-tsil[\s\S]*?<\/button><\/div>/g,"").replace(/<button data-tgac[\s\S]*?<\/button>/g,"").replace(/data-tsil=/g,"data-x=");}).join("");};
     const ince='width:100%;box-sizing:border-box;margin:4px 0;padding:10px;font-size:16px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#e5e7eb';
+    let sekme="s1",ayarAcik=false; /* s270: üstte 4 bölüm düğmesi; bağlantı ayarları bağlanınca altta kapalı */
     function ciz(){const ic=$("hatIcerik"),a=ayar(),rol=a.rol||"";
       const rb=(k,t)=>'<button data-hrol="'+k+'" style="margin:0;padding:8px 4px;font-size:14px;background:'+(rol===k?'#2563eb':'#334155')+'">'+t+'</button>';
-      let h='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0">'+rb("gonder","📤 Gönderen<br>(tablet)")+rb("izle","📥 İzleyen<br>(telefon)")+rb("","⏸ Kapalı")+'</div>';
-      if(rol==="gonder"){h+='<div class="small">GitHub anahtarı (yalnız <b>gist</b> izinli) ve sizin şifreniz. Anahtar yalnız bu cihazda kalır.</div>'
+      const rolH='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0">'+rb("gonder","📤 Gönderen<br>(tablet)")+rb("izle","📥 İzleyen<br>(telefon)")+rb("","⏸ Kapalı")+'</div>';
+      let h="";
+      if(rol==="gonder"){h+=rolH+'<div class="small">GitHub anahtarı (yalnız <b>gist</b> izinli) ve sizin şifreniz. Anahtar yalnız bu cihazda kalır.</div>'
           +'<input id="hatTok" type="password" placeholder="GitHub anahtarı" value="'+(a.token?"••••••••":"")+'" style="'+ince+'">'
           +'<input id="hatSif" type="password" placeholder="Hat şifresi" value="'+(a.sifre?"••••••••":"")+'" style="'+ince+'">'
           +'<button id="hatKaydet" style="margin:4px 0;background:#15803d">💾 Kaydet ve gönder</button>'
           +(a.gist?'<div class="small" style="margin-top:4px">Hat kimliği (telefona girilecek): <b id="hatKim" style="user-select:all;color:#93c5fd">'+a.gist+'</b> <button id="hatKop" style="display:inline-block;width:auto;margin:0;padding:4px 10px;font-size:13px">📋 Kopyala</button></div>':'')
           +'<div class="small" style="margin-top:4px">'+(sonDurum||"Henüz gönderilmedi.")+'</div>';}
-      else if(rol==="izle"){h+='<input id="hatGist" placeholder="Hat kimliği (tabletten)" value="'+(a.gist||"")+'" style="'+ince+'">'
+      else if(rol==="izle"){
+        const ayarH='<input id="hatGist" placeholder="Hat kimliği (tabletten)" value="'+(a.gist||"")+'" style="'+ince+'">'
           +'<input id="hatSif" type="password" placeholder="Hat şifresi" value="'+(a.sifre?"••••••••":"")+'" style="'+ince+'">'
-          +'<button id="hatKaydet" style="margin:4px 0;background:#15803d">💾 Kaydet ve bağlan</button> <button id="hatYen" style="margin:0 0 6px;background:#334155">🔄 Yenile</button>';
-        if(sonDurum)h+='<div class="small" style="color:#fbbf24">'+sonDurum+'</div>';
+          +'<button id="hatKaydet" style="margin:4px 0;background:#15803d">💾 Kaydet ve bağlan</button>';
         if(izl){const dk=Math.round((Date.now()-izl.t)/60000),calis=dk<=10;
-          h+='<div class="small" style="margin:6px 0"><b style="color:'+(calis?'#4ade80':'#f87171')+'">● Tablet '+(calis?'çalışıyor':'sessiz ('+dk+' dk)')+'</b> • son güncelleme '
-            +new Date(izl.t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+(dk>0?' ('+dk+' dk önce)':'')+' • '+(izl.surum||"")+(izl.oto&&izl.oto.aralik?' • '+izl.oto.aralik:'')+'</div>';
           const L=izl.L||[],S1=L.filter(x=>x.durum==="aday"&&!x.adim1),S2=L.filter(x=>x.durum==="aday"&&x.adim1),DV=L.filter(x=>AKTIF.has(x.durum));
-          const bas=(t,n)=>'<div style="margin:10px 0 4px;padding:8px 10px;border-radius:10px;background:#78350f;font-weight:800;font-size:17px">'+t+' ('+n+')</div>';
           const SN=L.filter(x=>BITEN.has(x.durum)).sort((a,b)=>bitT(b)-bitT(a)),sh=SN.filter(x=>x.durum==="hedef").length,sb=SN.filter(x=>x.durum==="bozuldu").length,se=SN.filter(x=>x.durum==="elendi2").length;
-          h+=bas("🔒 1. Sıkı • Adım 1",S1.length)+kartlar(S1)+bas("🔒 2. Sıkı • Adım 2",S2.length)+kartlar(S2)+bas("🧪 Devam (Sıkı 2 geçti)",DV.length)+kartlar(DV)
-            +'<div id="hatSn" style="margin:10px 0 4px;padding:8px 10px;border-radius:10px;background:#1f2937;font-weight:800;font-size:17px;cursor:pointer">📒 Sonuç • bugün + dün ('+SN.length+') <span style="font-weight:600;font-size:14px">🎯'+sh+' ❌'+sb+' 🚫'+se+'</span> '+(snAcik?'▴':'▾')+'</div>'
-            +(snAcik?kartlar(SN):'')
-            +'<div class="small" style="color:#6b7280;margin-top:6px;text-align:center">Yalnız izleme • 90 sn\'de bir yenilenir • yönetim yalnız tabletten</div>';}}
-      else h+='<div class="small">Hat kapalı. Tablet için "📤 Gönderen", telefon için "📥 İzleyen" seçin.</div>';
+          const sk=(k,t,n,r)=>'<button data-hsek="'+k+'" style="margin:0;padding:8px 2px;font-size:14px;line-height:1.25;background:'+(sekme===k?r:'#334155')+'">'+t+'<br><b style="font-size:17px">'+n+'</b></button>';
+          h+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0">'+sk("s1","🔒 Sıkı 1",S1.length,"#b45309")+sk("s2","🔒 Sıkı 2",S2.length,"#b45309")+sk("dv","🧪 Devam",DV.length,"#0e7490")+sk("sn","📒 Sonuç",SN.length,"#4b5563")+'</div>'
+            +'<div class="small" style="margin:4px 0 8px"><b style="color:'+(calis?'#4ade80':'#f87171')+'">● Tablet '+(calis?'çalışıyor':'sessiz ('+dk+' dk)')+'</b> • son güncelleme '
+            +new Date(izl.t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+(dk>0?' ('+dk+' dk önce)':'')+' • '+(izl.surum||"")+(izl.oto&&izl.oto.aralik?' • '+izl.oto.aralik:'')
+            +' <button id="hatYen" style="display:inline-block;width:auto;margin:0 0 0 4px;padding:3px 10px;font-size:13px;background:#334155">🔄</button></div>';
+          if(sonDurum)h+='<div class="small" style="color:#fbbf24">'+sonDurum+'</div>';
+          const LL=sekme==="s1"?S1:sekme==="s2"?S2:sekme==="dv"?DV:SN;
+          if(sekme==="sn")h+='<div class="small" style="margin:0 0 6px">Bugün + dün • 🎯'+sh+' ❌'+sb+' 🚫'+se+'</div>';
+          h+=LL.length?kartlar(LL):'<div class="small" style="color:#9ca3af;padding:8px 0">Bu bölümde kayıt yok.</div>';
+          h+='<div id="hatAyarB" style="margin-top:12px;padding:8px 10px;border-radius:10px;background:#1f2937;font-size:15px;cursor:pointer">⚙️ Bağlantı '+(ayarAcik?'▴':'▾')+'</div>'
+            +(ayarAcik?rolH+ayarH:'')
+            +'<div class="small" style="color:#6b7280;margin-top:6px;text-align:center">Yalnız izleme • 90 sn\'de bir yenilenir • yönetim yalnız tabletten</div>';}
+        else{h+=rolH+ayarH+'<button id="hatYen" style="margin:0 0 6px;background:#334155">🔄 Yenile</button>';if(sonDurum)h+='<div class="small" style="color:#fbbf24">'+sonDurum+'</div>';}}
+      else h+=rolH+'<div class="small">Hat kapalı. Tablet için "📤 Gönderen", telefon için "📥 İzleyen" seçin.</div>';
       ic.innerHTML=h;
       ic.querySelectorAll("[data-hrol]").forEach(b=>b.onclick=()=>{const a=ayar();a.rol=b.dataset.hrol;ayarYaz(a);sonDurum="";izl=null;ciz();if(a.rol==="izle")oku();});
       const kd=$("hatKaydet");if(kd)kd.onclick=()=>{const a=ayar(),t=$("hatTok"),s2=$("hatSif"),g=$("hatGist");
@@ -9059,7 +9066,8 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         sonDurum="⏳ …";ciz();if(a.rol==="gonder")gonder();else oku();};
       const kp=$("hatKop");if(kp)kp.onclick=()=>{try{navigator.clipboard.writeText(ayar().gist);kp.textContent="✅ Kopyalandı";}catch(_){}};
       const yn=$("hatYen");if(yn)yn.onclick=()=>{sonDurum="⏳ …";ciz();oku();};
-      const sn=$("hatSn");if(sn)sn.onclick=()=>{snAcik=!snAcik;ciz();};
+      ic.querySelectorAll("[data-hsek]").forEach(b=>b.onclick=()=>{sekme=b.dataset.hsek;ciz();});
+      const ab=$("hatAyarB");if(ab)ab.onclick=()=>{ayarAcik=!ayarAcik;ciz();};
       ic.querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{if(typeof window.__kutuphaneZoom==="function"&&window.__kutuphaneVar&&window.__kutuphaneVar(e.dataset.kgit))window.__kutuphaneZoom(e.dataset.kgit);});}
     $("hatBaslik").onclick=()=>{const ic=$("hatIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("hatOk").textContent=ac?"▴":"▾";
       if(ac){ciz();if(ayar().rol==="izle")oku();}};
