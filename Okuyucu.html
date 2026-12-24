@@ -5727,7 +5727,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="24Ara-s272";
+const HZ_SURUM="24Ara-s273";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8326,6 +8326,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   const kasaSay=k=>!k.er;
   window.__sanalKasa=(src)=>{const o={};KASA.forEach(k=>{if(!kasaSay(k))return;if(src&&(k.src||"s")!==src)return;const a=(o[k.ad]=o[k.ad]||{}),b=(a[k.ar]=a[k.ar]||{n:0,kasa:100,w:0,l:0});
     b.n++;b.kasa=Math.round((b.kasa+k.r)*100)/100;k.s?b.w++:b.l++;});return o;};
+  /* s273: 📡 Tablet hattı için kasa özeti (kaynak × formasyon × aralık; yalnız Sıkı 2'den geçenler, kutudakiyle aynı hesap) */
+  window.__hatKasa=()=>{const o={};KASA.forEach(k=>{if(!kasaSay(k))return;const src=k.src||"s",key=src+"|"+k.ad+"|"+k.ar,b=o[key]||(o[key]={src,ad:k.ad,ar:k.ar,a:0,b:0,nA:0,nB:0});
+    if(k.r>=0){b.a+=k.r;b.nA++;}else{b.b+=k.r;b.nB++;}});return Object.values(o).map(b=>Object.assign(b,{a:Math.round(b.a*100)/100,b:Math.round(b.b*100)/100}));};
   const KAD=x=>SY(x)&&!!x.kad;
   function hedefN(x,n){const g=x.ilkFiyat||x.fiyat;if(x.yak==null)return null;
     if(x.hAdim!=null)return x.yak+x.yon*(n-1)*x.hAdim; /* s256: 🎯1 + (n−1) × formasyon adımı */
@@ -9004,7 +9007,8 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     let gonderiyor=false,sonGonder=0,sonDurum="",izl=null,izZam=null;
     async function gonder(){const a=ayar();if(a.rol!=="gonder"||!a.token||!a.sifre||gonderiyor)return;gonderiyor=true;
       try{const L=secim();let otoB=null;try{otoB={acik:!!oto.acik,aralik:ARALIK};}catch(_){}
-        const sur=(typeof HZ_SURUM!=="undefined"?HZ_SURUM:((($("surumEtiket")||{}).textContent||"").replace("sürüm ","")));const icerik=await sifrele({v:1,t:Date.now(),surum:sur,oto:otoB,L},a.sifre);
+        const sur=(typeof HZ_SURUM!=="undefined"?HZ_SURUM:((($("surumEtiket")||{}).textContent||"").replace("sürüm ","")));let kasa=null;try{kasa=window.__hatKasa?window.__hatKasa():null;}catch(_){}
+        const icerik=await sifrele({v:1,t:Date.now(),surum:sur,oto:otoB,L,kasa},a.sifre);
         const H={"Authorization":"Bearer "+a.token,"Accept":"application/vnd.github+json","Content-Type":"application/json"};
         const govde=JSON.stringify({description:"Formasyon Okuyucu — tablet hattı (şifreli)",public:false,files:{[DOSYA]:{content:icerik}}});
         const y=await fetch(a.gist?"https://api.github.com/gists/"+a.gist:"https://api.github.com/gists",{method:a.gist?"PATCH":"POST",headers:H,body:govde});
@@ -9058,7 +9062,18 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
             +' <button id="hatYen" style="display:inline-block;width:auto;margin:0 0 0 4px;padding:3px 10px;font-size:13px;background:#334155">🔄</button></div>';
           if(sonDurum)h+='<div class="small" style="color:#fbbf24">'+sonDurum+'</div>';
           const LL=sekme==="s1"?S1:sekme==="s2"?S2:sekme==="dv"?DV:SN;
-          if(sekme==="sn")h+='<div class="small" style="margin:0 0 6px">Bugün + dün • 🎯'+sh+' ❌'+sb+' 🚫'+se+'</div>';
+          if(sekme==="sn"){
+            /* s273 (kullanıcı: "tablette kasayı göremiyoruz telefondan"): 📒 Sonuç'un başında TABLETİN 💰 Kasa kutusu — aralık süzgecine uyar */
+            if(Array.isArray(izl.kasa)){const KQ=izl.kasa.filter(b=>!arSec||b.ar===arSec);let A=0,B=0,nA=0,nB=0;KQ.forEach(b=>{A+=b.a;B+=b.b;nA+=b.nA;nB+=b.nB;});
+              const F=KQ.length,BAS=F*100,T=A+B,tl=v=>Math.abs(v).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}),f=v=>(v>=0?"+":"−")+tl(v),rk=v=>v>0?"#4ade80":v<0?"#f87171":"#e5e7eb";
+              h+=F?'<div style="margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#1c1917;border:1px solid #a16207;color:#e5e7eb;font-size:15px;line-height:1.55">'
+                +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Tablet kasası'+(arSec?' • '+((ARALIKLAR.find(x=>x[0]===arSec)||[0,arSec])[1]):'')+' • '+F+' formasyon • '+(nA+nB)+' sonuç</div>'
+                +'<div style="font-weight:700">🏦 Başlangıç: '+tl(BAS)+' birim <span class="small" style="color:#a8a29e">('+F+' × 100)</span></div>'
+                +'<div style="color:#86efac;font-weight:700">➕ Artı: '+f(A)+' birim (✅ '+nA+')</div>'
+                +'<div style="color:#fca5a5;font-weight:700">➖ Eksi: '+f(B)+' birim (❌ '+nB+')</div>'
+                +'<div style="font-size:18px;font-weight:900;border-top:1px solid #44403c;margin-top:4px;padding-top:4px">🟰 Genel toplam: <span style="color:'+rk(T)+'">'+tl(BAS+T)+'</span> <span style="font-size:14px;color:'+rk(T)+'">('+f(T)+')</span></div></div>'
+                :'<div class="small" style="color:#9ca3af;margin:0 0 6px">💰 Tablet kasasında bu aralıkta sonuç yok.</div>';}
+            h+='<div class="small" style="margin:0 0 6px">Bugün + dün • 🎯'+sh+' ❌'+sb+' 🚫'+se+'</div>';}
           h+=LL.length?kartlar(LL):'<div class="small" style="color:#9ca3af;padding:8px 0">Bu bölümde kayıt yok.</div>';
           h+='<div id="hatAyarB" style="margin-top:12px;padding:8px 10px;border-radius:10px;background:#1f2937;font-size:15px;cursor:pointer">⚙️ Bağlantı '+(ayarAcik?'▴':'▾')+'</div>'
             +(ayarAcik?rolH+ayarH:'')

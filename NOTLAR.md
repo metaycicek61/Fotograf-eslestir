@@ -1818,3 +1818,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "30 dk ekleyelim … bekçiye de ekleyelim" (tablet hattı süzgecinde 30 dk yoktu, çünkü 30 dk hiç taranmıyordu).
 - CIFT_L = 4h, 1h, 30m, 15m (öncelik bu sırayla), kalan zaman 5 dk. Düğme: "⏱ 5+15+30+1sa+4sa …".
 - Zaman simülasyonu (/tmp/s272sim.js): 06:51 5m, 06:56 5m, 07:01 4h, 07:08 1h, 07:14 30m, 07:19 15m, 07:24 5m, 07:27 5m, 07:31 30m, 07:36 15m ✓ (4 sa kapanışlarında o çeyreğin 15 dk turu atlanabilir — büyük turlar sürerken). Tur testi C5 OBO ✅, hata yok.
+
+## 24Ara-s273 — 📡 Tablet hattına 💰 tablet kasası
+- Kullanıcı: "tablette kasayı göremiyoruz telefondan" (telefondaki karne telefonun kendi taramasıydı).
+- Gönderen: window.__hatKasa() — KASA defterinden yalnız sayılanlar (Sıkı 2 geçen, er=0), kaynak × formasyon × aralık başına a/b/nA/nB → hat yükünde "kasa".
+- İzleyen: 📒 Sonuç bölümünün başında "💰 Tablet kasası • F formasyon • N sonuç" kutusu (Başlangıç F×100, Artı, Eksi, Genel toplam) — aralık süzgecine uyar (ör. "• 1 sa").
+- Test (/tmp/s273t.py): defter +1,5 / −0,8 (5 dk) + 4,2 (1 sa) + ⚡erken 9 → Tümü 204,90 (+4,90), 1 sa 104,20 (+4,20) ✓; hata yok.
