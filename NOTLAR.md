@@ -1857,3 +1857,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - puanOlaylar: k1/k2/k3 yalnız kT ≥ teyitT (Sıkı 2 geçtikten sonra değme); 🎯3 ile biten kayıtta k3 her zaman; Sıkı 2 sonrası hiç değme yoksa ve bozulduysa boz −1. Sıkı 2'de elenen −1 (değişmedi).
 - Defter "puanDefter3" (yeniden kurulur). Kasa başlığı "N kayıt" = farklı kayıt sayısı (window.__puanKayit; telefonda nR) — önce olay sayısıydı.
 - Test (/tmp/s278t.py): D (🎯1 Sıkı 1'de, sonra bozuldu) → boz −1; G (🎯1 Sıkı 1'de, 🎯2 sonra) → yalnız k2 +1; 5 kayıt; kasa 200 → 199; hata yok.
+
+## 24Ara-s279 — 🏅 Sıkı 2'de elenen: kazandığı kadar GERİ (etkisiz)
+- Kullanıcı: "puanlama Sıkı 2'de olacak; yalnızca Sıkı 1'de hedef 1'e değip +1 alanlar ya da hedef 2'ye değip +2 alanlar; Sıkı 2'de formasyon işlemez ve elenirse aynı oranda düşülüp etkisiz olacaktır; asıl amacımız formasyonu takip edip puanlamaya bakınca formasyonun gidişatına göre puan artışı veya düşüşü sağlamak; ilk adımımız bu". (s278'deki "Sıkı 1 değmesi sayılmaz" bu mesajla değişti.)
+- Kural: Sıkı 2'ye geçemeyen (adim1 yok) 0 • Sıkı 2'ye geçen kaydın 🎯 değmeleri (Sıkı 1'dekiler dahil) +1'er • Sıkı 2'de elenirse s2 = −kazanç (net 0); hiç değmeden elenen 0 • Sıkı 2 sonrası değmeler +1'er, hiç değmeden bozulan −1 (değişmedi).
+- Defter "puanDefter4". Döküm: "🚫 Sıkı 2'de elenen (geri alınan) N kayıt = −X".
+- Test (/tmp/s279t.py): değmesiz elenen yok; 🎯1+🎯2 sonra elenen +2−2=0; Sıkı 1'de kalan 0; 🎯3 +3; Sıkı 1 🎯1 + bozuldu +1; değmesiz bozuldu −1; Devam 🎯1🎯2 +2; ⚡ Sıkı 1 erken 0 → OBO 103, Flaması 102; kasa 205; hata yok.

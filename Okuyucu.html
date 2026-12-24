@@ -5727,7 +5727,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="24Ara-s278";
+const HZ_SURUM="24Ara-s279";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7862,7 +7862,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   function puanRozet(ad,boy){let O=null;try{O=window.__puanDis||(typeof window.__puanOzet==="function"?window.__puanOzet():null);}catch(_){}const K=O&&O[ad];if(!K)return"";
     /* s276 (kullanıcı: "her formasyon 100'den başlıyor … formasyon üzerinde de 100 puan üstünden yazılması gerekiyor"): rozette 100 + net */
     const ust=K.net>0&&K.sira&&K.sira<=3,b=boy||34,bg=K.net>0?"#15803d":K.net<0?"#b91c1c":"#4b5563",t=String(100+K.net);
-    const dj=encodeURIComponent(JSON.stringify({ad,net:K.net,sira:K.sira||0,d:K.d||{}}));
+    const dj=encodeURIComponent(JSON.stringify({ad,net:K.net,sira:K.sira||0,d:K.d||{},dp:K.dp||{}}));
     return'<span data-puanrz="'+dj+'" class="siraRozet'+(ust?' siraPolis':'')+'" title="🏅 '+t+' puan (100 '+(K.net>=0?'+ ':'− ')+Math.abs(K.net)+')'+(K.sira?' • '+K.sira+'. sıra':'')+' • dokun: döküm" style="width:auto;min-width:'+b+'px;padding:0 6px;border-radius:'+b+'px;height:'+b+'px;font-size:'+Math.round(b*(t.length>3?.4:.48))+'px;background:'+bg+'"><b>'+t+'</b></span>';}
   window.__puanRozet=puanRozet;
   /* s277: rozete dokununca 🏅 puan dökümü (🎯1 / 🎯2 / 🎯3 / Sıkı 2'de elenen / 🎯1'siz bozulan) — her yerde (kartlar, kütüphane, telefon hattı) */
@@ -7872,7 +7872,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     const net=o.net,top=100+net;
     m.innerHTML='<div style="background:#111827;border:1px solid #a16207;border-radius:16px;padding:16px 18px;max-width:360px;width:100%;color:#e5e7eb;font-size:16px;line-height:1.4">'
       +'<div style="font-weight:900;font-size:18px;color:#fbbf24;margin-bottom:8px">🏅 '+o.ad+'</div>'
-      +sat("🎯","Hedef 1",d.k1,1)+sat("🎯","Hedef 2",d.k2,1)+sat("🎯","Hedef 3",d.k3,1)+sat("🚫","Sıkı 2'de elenen",d.s2,-1)+sat("❌","🎯1'e değmeden bozulan",d.boz,-1)
+      +sat("🎯","Hedef 1",d.k1,1)+sat("🎯","Hedef 2",d.k2,1)+sat("🎯","Hedef 3",d.k3,1)+(()=>{const n=d.s2||0,v=(o.dp&&o.dp.s2)||0;return'<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #27272a"><span>🚫 Sıkı 2\'de elenen (geri alınan)</span><b style="color:'+(n?'#f87171':'#9ca3af')+'">'+n+' kayıt = '+(v?'−'+Math.abs(v):'0')+'</b></div>';})()+sat("❌","🎯1'e değmeden bozulan",d.boz,-1)
       +'<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:19px;font-weight:900"><span>🟰 Puan</span><span style="color:'+(net>0?'#4ade80':net<0?'#f87171':'#e5e7eb')+'">'+top+' <span style="font-size:14px">(100 '+(net>=0?'+ ':'− ')+Math.abs(net)+')</span></span></div>'
       +(o.sira?'<div class="small" style="color:#a8a29e;margin-top:4px">Artıdakiler arasında '+o.sira+'. sıra'+(o.sira<=3?' 👑':'')+'</div>':'')
       +'<div class="small" style="color:#6b7280;margin-top:8px;text-align:center">Kapatmak için dokunun</div></div>';},true);
@@ -8359,19 +8359,25 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   /* 24Ara-s278 (kullanıcı: "Sıkı 1'den puan alınmıyor, kesin olan bu; iğne ile değse de alınmıyor; Sıkı 2'de puanlama olacak; Sıkı 1'de hedefe değip
      Sıkı 2'ye geçenler … puan almayacak, çünkü biz puanlama yapmıyoruz, formasyonu ölçüyoruz"): 🎯 olayı YALNIZ Sıkı 2 geçtikten SONRA olan değmede
      (kT ≥ teyitT); 🎯3 ile biten kayıtta 🎯3 her zaman Sıkı 2 sonrası. Defter "puanDefter3" (yeniden kurulur; s277 defteri Sıkı 1 değmelerini sayıyordu). */
-  const PUAN_A="puanDefter3";let PUAN=[];try{PUAN=JSON.parse(localStorage.getItem(PUAN_A)||"[]");if(!Array.isArray(PUAN))PUAN=[];}catch(_){PUAN=[];}
+  /* 24Ara-s279 (kullanıcı: "puanlama Sıkı 2'de olacak; yalnızca Sıkı 1'de hedef 1'e değip +1 alanlar ya da hedef 2'ye değip +2 alanlar; Sıkı 2'de
+     formasyon işlemez ve elenirse aynı oranda düşülüp etkisiz olacaktır; asıl amacımız formasyonu takip edip puanlamaya bakınca formasyonun gidişatına
+     göre puan artışı veya düşüşü sağlamak; ilk adımımız bu"): Sıkı 2'ye GEÇEN (adim1) kaydın 🎯 değmeleri (Sıkı 1'dekiler dahil) +1'er;
+     Sıkı 2'de elenirse kazandığı kadar GERİ (s2 = −kazanç → net 0); hiç değmeden elenen 0; Sıkı 2'ye geçemeyen 0. Sıkı 2 sonrası: değmeler +1'er,
+     hiç değmeden bozulan −1 (değişmedi). Defter "puanDefter4" (yeniden kurulur). */
+  const PUAN_A="puanDefter4";let PUAN=[];try{PUAN=JSON.parse(localStorage.getItem(PUAN_A)||"[]");if(!Array.isArray(PUAN))PUAN=[];}catch(_){PUAN=[];}
   const PUAN_ID=new Set(PUAN.map(k=>k.k));
-  function puanOlaylar(x){const E=[];if(x.durum==="elendi2"){if(x.adim1&&!x.teyitT)E.push(["s2",-1]);return E;}
-    if(!x.teyitT||x.erkenHedef)return E;
-    if(KAD(x)){const tt=x.teyitT,hd=x.durum==="hedef";for(let n=1;n<=3;n++){const kt=x["k"+n+"T"];if((kt&&kt>=tt)||(hd&&n===3))E.push(["k"+n,1]);}}
-    else if(x.durum==="hedef")E.push(["k1",1]);
-    if(x.durum==="bozuldu"&&!E.length)E.push(["boz",-1]);return E;}
+  function puanOlaylar(x){const E=[];if(!x.adim1)return E; /* Sıkı 2'ye geçmeyen: puan yok */
+    let kaz=0;const hd=x.durum==="hedef";
+    if(KAD(x)){for(let n=1;n<=3;n++)if(x["k"+n+"T"]||(hd&&n===3)){E.push(["k"+n,1]);kaz++;}}
+    else if(hd){E.push(["k1",1]);kaz++;}
+    if(x.durum==="elendi2"&&!x.teyitT){if(kaz)E.push(["s2",-kaz]);}
+    else if(x.durum==="bozuldu"&&!kaz)E.push(["boz",-1]);return E;}
   function puanYaz(x){let d=false;try{const id0=(SY(x)?"":"G|")+x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+x.ad;
     for(const[tip,p]of puanOlaylar(x)){const id=id0+"|"+tip;if(PUAN_ID.has(id))continue;PUAN_ID.add(id);PUAN.push({k:id,r:id0,ad:x.ad,ar:x.ar||"?",c:x.coin,tip,p,t:Date.now()});d=true;}
     if(d){if(PUAN.length>8000)PUAN=PUAN.slice(-8000);try{localStorage.setItem(PUAN_A,JSON.stringify(PUAN));}catch(_){}}}catch(_){}return d;}
   /* formasyon başına TEK TOPLAM + döküm (k1/k2/k3/s2/boz sayıları); sira = net puana göre (yalnız artıdakiler) */
   window.__puanKayit=()=>new Set(PUAN.map(k=>k.r||k.k)).size; /* s278: kasada gerçek KAYIT sayısı (olay değil) */
-  window.__puanOzet=()=>{const o={};PUAN.forEach(k=>{const b=o[k.ad]||(o[k.ad]={net:0,a:0,b:0,nA:0,nB:0,d:{k1:0,k2:0,k3:0,s2:0,boz:0}});b.net+=k.p;b.d[k.tip]=(b.d[k.tip]||0)+1;if(k.p>0){b.a+=k.p;b.nA++;}else{b.b+=k.p;b.nB++;}});
+  window.__puanOzet=()=>{const o={};PUAN.forEach(k=>{const b=o[k.ad]||(o[k.ad]={net:0,a:0,b:0,nA:0,nB:0,d:{k1:0,k2:0,k3:0,s2:0,boz:0},dp:{s2:0}});b.net+=k.p;b.d[k.tip]=(b.d[k.tip]||0)+1;if(k.tip==="s2")b.dp.s2+=k.p;if(k.p>0){b.a+=k.p;b.nA++;}else{b.b+=k.p;b.nB++;}});
     Object.values(o).filter(b=>b.net>0).sort((x,y)=>y.net-x.net).forEach((b,i)=>b.sira=i+1);return o;};
   setTimeout(()=>{try{takip.forEach(x=>puanYaz(x));}catch(_){}},2500); /* s275: açılışta biten kayıtlar deftere (bir kez; kimlikle tekrar yazılmaz) */
   window.__hatPuan=()=>{const o={};PUAN.forEach(k=>{const key=k.ad+"|"+k.ar,b=o[key]||(o[key]={ad:k.ad,ar:k.ar,a:0,b:0,nA:0,nB:0,r:{}});if(k.p>0){b.a+=k.p;b.nA++;}else{b.b+=k.p;b.nB++;}b.r[k.r||k.k]=1;});
