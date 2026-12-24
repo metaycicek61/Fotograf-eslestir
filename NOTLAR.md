@@ -1813,3 +1813,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "5 dk, 15, 30 dk, 1 saat, 4 saat olarak ayırmak … Sıkı 1, Sıkı 2, Devam ve Sonuç hepsinde: Tümü, 5 dk, 15 dk gibi".
 - 4 bölüm düğmesinin altında yuvarlak süzgeç düğmeleri (yalnız tabletten gelen kayıtlarda bulunan aralıklar). Seçilen aralık tüm bölümlere ve sayılara uygulanır; Tümü'de kayıtlar aralık sırasıyla (küçükten büyüğe), Sonuç'ta aynı aralıkta en yeni üstte.
 - Test (/tmp/s271t.py): düğmeler Tümü/5 dk/1 sa/4 sa; 1 sa süzgecinde sayılar doğru; hata yok.
+
+## 24Ara-s272 — ⏱ bekçiye 30 dk
+- Kullanıcı: "30 dk ekleyelim … bekçiye de ekleyelim" (tablet hattı süzgecinde 30 dk yoktu, çünkü 30 dk hiç taranmıyordu).
+- CIFT_L = 4h, 1h, 30m, 15m (öncelik bu sırayla), kalan zaman 5 dk. Düğme: "⏱ 5+15+30+1sa+4sa …".
+- Zaman simülasyonu (/tmp/s272sim.js): 06:51 5m, 06:56 5m, 07:01 4h, 07:08 1h, 07:14 30m, 07:19 15m, 07:24 5m, 07:27 5m, 07:31 30m, 07:36 15m ✓ (4 sa kapanışlarında o çeyreğin 15 dk turu atlanabilir — büyük turlar sürerken). Tur testi C5 OBO ✅, hata yok.
