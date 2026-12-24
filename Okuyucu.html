@@ -408,6 +408,7 @@ body.veriModu #adim1Card,body.veriModu #bestResult,body.veriModu #sonucCard{disp
       <button data-tsekme="devam" style="margin:0;padding:10px 2px;background:#15803d;font-size:14px;font-weight:800;color:#fff;border-radius:999px">🧪 Devam<br><span data-tsay="devam">0</span></button>
       <button data-tsekme="sonuc" style="margin:0;padding:10px 2px;background:#b45309;font-size:14px;font-weight:800;color:#fff;border-radius:999px">📒 Sonuç<br><span data-tsay="sonuc">0</span></button>
     </div>
+    <div id="takipArSec" style="display:none;margin:6px 0 0"></div><!-- 25Ara-s280: aralık süzgeci (bir bölüm açıkken) -->
     <div id="takipIcerik" style="display:none;padding:8px;border-radius:10px;background:#0b1220;border:1px solid #374151"></div>
     <!-- 20Ara-s238 (kullanıcı: "taramayı yavaşlatalım; tek bir coin üzerinde tüm formasyonları nasıl eşleştirdiğine bakalım, eksik nerede net buluruz") -->
     <details id="sayiIncele" style="margin-top:8px;padding:8px;border-radius:10px;background:#0b1220;border:1px solid #6d28d9">
@@ -5727,7 +5728,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="24Ara-s279";
+const HZ_SURUM="25Ara-s280";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8376,8 +8377,8 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     for(const[tip,p]of puanOlaylar(x)){const id=id0+"|"+tip;if(PUAN_ID.has(id))continue;PUAN_ID.add(id);PUAN.push({k:id,r:id0,ad:x.ad,ar:x.ar||"?",c:x.coin,tip,p,t:Date.now()});d=true;}
     if(d){if(PUAN.length>8000)PUAN=PUAN.slice(-8000);try{localStorage.setItem(PUAN_A,JSON.stringify(PUAN));}catch(_){}}}catch(_){}return d;}
   /* formasyon başına TEK TOPLAM + döküm (k1/k2/k3/s2/boz sayıları); sira = net puana göre (yalnız artıdakiler) */
-  window.__puanKayit=()=>new Set(PUAN.map(k=>k.r||k.k)).size; /* s278: kasada gerçek KAYIT sayısı (olay değil) */
-  window.__puanOzet=()=>{const o={};PUAN.forEach(k=>{const b=o[k.ad]||(o[k.ad]={net:0,a:0,b:0,nA:0,nB:0,d:{k1:0,k2:0,k3:0,s2:0,boz:0},dp:{s2:0}});b.net+=k.p;b.d[k.tip]=(b.d[k.tip]||0)+1;if(k.tip==="s2")b.dp.s2+=k.p;if(k.p>0){b.a+=k.p;b.nA++;}else{b.b+=k.p;b.nB++;}});
+  window.__puanKayit=(ar)=>new Set(PUAN.filter(k=>!ar||k.ar===ar).map(k=>k.r||k.k)).size; /* s278: kasada gerçek KAYIT sayısı (olay değil) */
+  window.__puanOzet=(ar)=>{const o={};PUAN.forEach(k=>{if(ar&&k.ar!==ar)return;const b=o[k.ad]||(o[k.ad]={net:0,a:0,b:0,nA:0,nB:0,d:{k1:0,k2:0,k3:0,s2:0,boz:0},dp:{s2:0}});b.net+=k.p;b.d[k.tip]=(b.d[k.tip]||0)+1;if(k.tip==="s2")b.dp.s2+=k.p;if(k.p>0){b.a+=k.p;b.nA++;}else{b.b+=k.p;b.nB++;}});
     Object.values(o).filter(b=>b.net>0).sort((x,y)=>y.net-x.net).forEach((b,i)=>b.sira=i+1);return o;};
   setTimeout(()=>{try{takip.forEach(x=>puanYaz(x));}catch(_){}},2500); /* s275: açılışta biten kayıtlar deftere (bir kez; kimlikle tekrar yazılmaz) */
   window.__hatPuan=()=>{const o={};PUAN.forEach(k=>{const key=k.ad+"|"+k.ar,b=o[key]||(o[key]={ad:k.ad,ar:k.ar,a:0,b:0,nA:0,nB:0,r:{}});if(k.p>0){b.a+=k.p;b.nA++;}else{b.b+=k.p;b.nB++;}b.r[k.r||k.k]=1;});
@@ -8850,10 +8851,17 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     localStorage.setItem("s168duzelt",String(n));if(n){takipKaydet();try{takipCiz();}catch(_){}}}catch(_){}})(0);
   const eslAlt=new Set(["siki"]); /* s171: Eşleşme alt bölümleri — açık olanlar (Sıkı mod varsayılan açık) */
   let takipSekme=null; /* s140: açık bölüm: esl | devam | sonuc */
+  /* 25Ara-s280 (kullanıcı: "telefondan bakınca olan sonuç ve diğer dk kriterleri butonu tablette yok gibi"): tabletin kendi takibinde de aralık süzgeci
+     (Tümü / 5 dk / 15 dk / 30 dk / 1 sa / 4 sa) — bölüm listeleri, sayılar ve 💰 Kasa o aralığa göre; Genel karne ve silme işlemleri tüm takip üzerinden (değişmedi). */
+  let takipArSec="";
   function takipCiz(){
     const yeniUst=(a,b)=>(b.zaman||b.t0)-(a.zaman||a.t0); /* s158: en yeni üstte */
-    const akt=takip.filter(x=>AKTIF.has(x.durum)).sort(yeniUst).reverse(),ady=takip.filter(x=>x.durum==="aday").sort(yeniUst).reverse(); /* aşağıda .reverse() ile en yeni üste gelir */
-    const bitTum=takip.filter(x=>BITEN.has(x.durum)).sort((a,b)=>bitisT(b)-bitisT(a)),gunGruplari=[];
+    const TKS=takipArSec?takip.filter(x=>x.ar===takipArSec):takip;
+    try{const ar=$("takipArSec");if(ar){const var_=new Set(takip.map(x=>x.ar)),ch=(k,t)=>'<button data-tar="'+k+'" style="display:inline-block;width:auto;margin:0 4px 4px 0;padding:5px 12px;font-size:14px;border-radius:999px;background:'+(takipArSec===k?'#2563eb':'#1f2937')+'">'+t+'</button>';
+      ar.innerHTML=ch("","Tümü")+ARALIKLAR.filter(a=>var_.has(a[0])).map(a=>ch(a[0],a[1])).join("");ar.style.display=takipSekme?"block":"none";
+      ar.querySelectorAll("[data-tar]").forEach(b=>b.onclick=()=>{takipArSec=b.dataset.tar;takipCiz();});}}catch(_){}
+    const akt=TKS.filter(x=>AKTIF.has(x.durum)).sort(yeniUst).reverse(),ady=TKS.filter(x=>x.durum==="aday").sort(yeniUst).reverse(); /* aşağıda .reverse() ile en yeni üste gelir */
+    const bitTum=TKS.filter(x=>BITEN.has(x.durum)).sort((a,b)=>bitisT(b)-bitisT(a)),gunGruplari=[];
     bitTum.forEach(x=>{const k=gunAnahtar(bitisT(x));let g=gunGruplari.find(q=>q.k===k);
       if(!g){const d=new Date(bitisT(x)),bug=gunAnahtar(Date.now()),dun=gunAnahtar(Date.now()-86400000);
         g={k,ad:(k===bug?"Bugün, ":k===dun?"Dün, ":"")+d.getDate()+" "+["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"][d.getMonth()],L:[]};gunGruplari.push(g);}g.L.push(x);});
@@ -8861,8 +8869,8 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     /* 13Ara-s183 (kullanıcı: "Devam başlığı 2 iş birden yapıyor, ayırmamız lazım; 4 başlık"): 🔭 Eşleşme (bulundu, sıkı kontrol bekliyor)
        • 🔒 Sıkı (sıkı onaylı, devam (kanal/teyit) bekleniyor) • 🧪 Devam (hedef/bozulma takibi) • 📒 Sonuç. Kurallar değişmedi; yalnız ayrı başlıklar. */
     /* s196: Eşleşme = son 1 saatte bulunanlar (nerede oldukları) • Sıkı = Adım 1 + Adım 2 (tüm adaylar) */
-    const adyE=takip.filter(x=>(Date.now()-(x.zaman||0))<3600000).sort((a,b)=>(b.zaman||0)-(a.zaman||0)),adyS=ady,adyS1=ady.filter(x=>!x.adim1),adyS2=ady.filter(x=>x.adim1);
-    {const say={esl:adyE.length,siki:adyS.length,devam:akt.length,sonuc:takip.filter(x=>BITEN.has(x.durum)).length};
+    const adyE=TKS.filter(x=>(Date.now()-(x.zaman||0))<3600000).sort((a,b)=>(b.zaman||0)-(a.zaman||0)),adyS=ady,adyS1=ady.filter(x=>!x.adim1),adyS2=ady.filter(x=>x.adim1);
+    {const say={esl:adyE.length,siki:adyS.length,devam:akt.length,sonuc:TKS.filter(x=>BITEN.has(x.durum)).length};
      const onN=ady.filter(x=>x.sikiOk).length,ynN=ady.filter(x=>!x.sikiOk&&!(x.r2N>0)).length; /* s166/s170 */
      document.querySelectorAll("[data-tsay]").forEach(e=>{e.textContent=say[e.dataset.tsay]+(takipSekme===e.dataset.tsay?" ▴":" ▾");});
      document.querySelectorAll("[data-tsekme]").forEach(b=>{b.style.outline=takipSekme===b.dataset.tsekme?"3px solid #fff":"none";});} /* s136: sayılar oran sanılmasın */
@@ -8973,13 +8981,13 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           try{let A=0,B=0,nA=0,nB=0;const by={s:{a:0,b:0,n:0,k:new Set()},g:{a:0,b:0,n:0,k:new Set()}},KS=new Set();
           let eN=0,eT=0,k1N=0,k1T=0,k1W=0;
           KASA.forEach(k=>{if(!kasaSay(k)){eN++;eT+=k.r;return;}if(k.k1s){k1N++;k1T+=k.r;if(k.s)k1W++;}const src=k.src||"s",q=by[src]||by.s,key=src+"|"+k.ad+"|"+k.ar;KS.add(key);q.k.add(key);q.n++;if(k.r>=0){A+=k.r;nA++;q.a+=k.r;}else{B+=k.r;nB++;q.b+=k.r;}});
-          const N=nA+nB;const PO=(typeof window.__puanOzet==="function"?window.__puanOzet():{}),PF=Object.keys(PO).length;if(!N&&!eN&&!PF)return'';const F=KS.size,BAS=F*100,T=A+B,GT=BAS+T;
+          const N=nA+nB;const PO=(typeof window.__puanOzet==="function"?window.__puanOzet(takipArSec):{}),PF=Object.keys(PO).length;if(!N&&!eN&&!PF)return'';const F=KS.size,BAS=F*100,T=A+B,GT=BAS+T;
           /* s275: kutu PUANLA — formasyon sayısı, artı/eksi puan, net; birim hesabı tek satır olarak kalır */
           let pA=0,pB=0,pnA=0,pnB=0;Object.values(PO).forEach(b=>{pA+=b.a;pB+=b.b;pnA+=b.nA;pnB+=b.nB;});const pT=pA+pB,pf=v=>(v>0?"+":v<0?"−":"")+Math.abs(v);
           const tl=v=>Math.abs(v).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}),f=v=>(v>=0?"+":"−")+tl(v),rk=v=>v>0?"#4ade80":v<0?"#f87171":"#e5e7eb";
           return'<div style="margin:6px 0 6px;padding:10px 12px;border-radius:10px;background:#1c1917;border:1px solid #a16207;color:#e5e7eb;font-size:15px;line-height:1.55">'
             /* s276: TEK ÖLÇÜ — her formasyon 100 puanla başlar; birim (%) hesabı defterde kalır, ekranda yok */
-            +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Kasa • '+PF+' formasyon • '+(window.__puanKayit?window.__puanKayit():(pnA+pnB))+' kayıt</div>'
+            +'<div style="font-weight:900;font-size:16px;color:#fbbf24">💰 Kasa'+(takipArSec?' • '+((ARALIKLAR.find(a=>a[0]===takipArSec)||[0,takipArSec])[1]):'')+' • '+PF+' formasyon • '+(window.__puanKayit?window.__puanKayit(takipArSec):(pnA+pnB))+' kayıt</div>'
             +'<div style="font-weight:700">🏦 Başlangıç: '+(PF*100).toLocaleString("tr-TR")+' puan <span class="small" style="color:#a8a29e">('+PF+' × 100)</span></div>'
             +'<div style="color:#86efac;font-weight:700">➕ Artı: '+pf(pA)+' puan ('+pnA+')</div>'
             +'<div style="color:#fca5a5;font-weight:700">➖ Eksi: '+pf(pB)+' puan ('+pnB+')</div>'

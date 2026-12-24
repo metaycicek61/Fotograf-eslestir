@@ -1863,3 +1863,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kural: Sıkı 2'ye geçemeyen (adim1 yok) 0 • Sıkı 2'ye geçen kaydın 🎯 değmeleri (Sıkı 1'dekiler dahil) +1'er • Sıkı 2'de elenirse s2 = −kazanç (net 0); hiç değmeden elenen 0 • Sıkı 2 sonrası değmeler +1'er, hiç değmeden bozulan −1 (değişmedi).
 - Defter "puanDefter4". Döküm: "🚫 Sıkı 2'de elenen (geri alınan) N kayıt = −X".
 - Test (/tmp/s279t.py): değmesiz elenen yok; 🎯1+🎯2 sonra elenen +2−2=0; Sıkı 1'de kalan 0; 🎯3 +3; Sıkı 1 🎯1 + bozuldu +1; değmesiz bozuldu −1; Devam 🎯1🎯2 +2; ⚡ Sıkı 1 erken 0 → OBO 103, Flaması 102; kasa 205; hata yok.
+
+## 25Ara-s280 — Tabletin kendi takibinde aralık süzgeci
+- Kullanıcı: "telefondan bakınca olan sonuç ve diğer dk kriterleri butonu tablette yok gibi".
+- 4 başlık düğmesinin (Eşleşme/Sıkı/Devam/Sonuç) altında bir bölüm açıkken yuvarlak düğmeler: Tümü + takipte bulunan aralıklar (5 dk … 4 sa). Seçilince bölüm listeleri, sayılar, günler ve 💰 Kasa (başlıkta "• 4 sa"; __puanOzet(ar), __puanKayit(ar)) o aralığa göre. Genel karne, silme ve hat gönderimi tüm takip üzerinden (değişmedi).
+- Test (/tmp/s280t.py): Tümü 11/3/1/7 → 4 sa 1/0/0/1; 4 sa kasa 100 → 103 (+3); hata yok.
