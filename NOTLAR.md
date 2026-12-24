@@ -1824,3 +1824,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Gönderen: window.__hatKasa() — KASA defterinden yalnız sayılanlar (Sıkı 2 geçen, er=0), kaynak × formasyon × aralık başına a/b/nA/nB → hat yükünde "kasa".
 - İzleyen: 📒 Sonuç bölümünün başında "💰 Tablet kasası • F formasyon • N sonuç" kutusu (Başlangıç F×100, Artı, Eksi, Genel toplam) — aralık süzgecine uyar (ör. "• 1 sa").
 - Test (/tmp/s273t.py): defter +1,5 / −0,8 (5 dk) + 4,2 (1 sa) + ⚡erken 9 → Tümü 204,90 (+4,90), 1 sa 104,20 (+4,20) ✓; hata yok.
+
+## 24Ara-s274 — 📡 Tablet hattı Sonuç: GÜN GÜN satırlar (tabletteki gibi)
+- Kullanıcı: "tablette tarih aralığını seçip günlük görebiliyorum ama telefondan bağlanınca bu seçim yapılamıyor".
+- Gönderen: tüm biten kayıtlardan gün × aralık × kaynak (🔢/🖼) sayıları (h/b/e) → hat yükünde "gun" (küçük). Kartlar yine yalnız bugün + dün.
+- İzleyen (📒 Sonuç): 💰 Tablet kasası altında "📅 Bugün, 24 Aralık • (🖼 ✅ ❌ • başarı %) • 🔢 ✅ ❌ 🚫 ▾" satırları, en yeni üstte; dokununca o günün kartları (eski günlerde "kartlar yalnız tablette"). Aralık süzgecine uyar.
+- Test (/tmp/s274t.py): Bugün ve 3 gün önceki satır doğru; bugün açılınca kart; eski gün notu; kasa aynı; hata yok.

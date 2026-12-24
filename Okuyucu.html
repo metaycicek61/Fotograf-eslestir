@@ -5727,7 +5727,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="24Ara-s273";
+const HZ_SURUM="24Ara-s274";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -9008,7 +9008,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     async function gonder(){const a=ayar();if(a.rol!=="gonder"||!a.token||!a.sifre||gonderiyor)return;gonderiyor=true;
       try{const L=secim();let otoB=null;try{otoB={acik:!!oto.acik,aralik:ARALIK};}catch(_){}
         const sur=(typeof HZ_SURUM!=="undefined"?HZ_SURUM:((($("surumEtiket")||{}).textContent||"").replace("sürüm ","")));let kasa=null;try{kasa=window.__hatKasa?window.__hatKasa():null;}catch(_){}
-        const icerik=await sifrele({v:1,t:Date.now(),surum:sur,oto:otoB,L,kasa},a.sifre);
+        /* s274: gün gün sonuç özeti (tüm günler; gün × aralık × kaynak sayıları) — kartlar yine yalnız bugün + dün */
+        let gun=null;try{const o={};takip.forEach(x=>{if(!BITEN.has(x.durum))return;const d=new Date(bitT(x)),gk=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),src=SY(x)?"s":"g",key=gk+"|"+(x.ar||"?")+"|"+src;
+          const b=o[key]||(o[key]={g:gk,ar:x.ar||"?",src,h:0,b:0,e:0});if(x.durum==="hedef")b.h++;else if(x.durum==="bozuldu")b.b++;else b.e++;});gun=Object.values(o);}catch(_){}
+        const icerik=await sifrele({v:1,t:Date.now(),surum:sur,oto:otoB,L,kasa,gun},a.sifre);
         const H={"Authorization":"Bearer "+a.token,"Accept":"application/vnd.github+json","Content-Type":"application/json"};
         const govde=JSON.stringify({description:"Formasyon Okuyucu — tablet hattı (şifreli)",public:false,files:{[DOSYA]:{content:icerik}}});
         const y=await fetch(a.gist?"https://api.github.com/gists/"+a.gist:"https://api.github.com/gists",{method:a.gist?"PATCH":"POST",headers:H,body:govde});
@@ -9031,7 +9034,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       return L.map(x=>{let h="";try{h=f(x);}catch(_){h='<div class="small">'+(x.coin||"")+' • '+(x.ad||"")+'</div>';}
         return h.replace(/<div style="text-align:right;margin-top:4px"><button data-tsil[\s\S]*?<\/button><\/div>/g,"").replace(/<button data-tgac[\s\S]*?<\/button>/g,"").replace(/data-tsil=/g,"data-x=");}).join("");};
     const ince='width:100%;box-sizing:border-box;margin:4px 0;padding:10px;font-size:16px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#e5e7eb';
-    let sekme="s1",ayarAcik=false,arSec=""; /* s271: aralık süzgeci ("" = Tümü) */
+    let sekme="s1",ayarAcik=false,arSec="";const gunAcik=new Set(); /* s271: aralık süzgeci ("" = Tümü) */
     const arSira=x=>{const i=ARALIKLAR.findIndex(a=>a[0]===x.ar);return i<0?99:i;}; /* s270: üstte 4 bölüm düğmesi; bağlantı ayarları bağlanınca altta kapalı */
     function ciz(){const ic=$("hatIcerik"),a=ayar(),rol=a.rol||"";
       const rb=(k,t)=>'<button data-hrol="'+k+'" style="margin:0;padding:8px 4px;font-size:14px;background:'+(rol===k?'#2563eb':'#334155')+'">'+t+'</button>';
@@ -9073,8 +9076,20 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
                 +'<div style="color:#fca5a5;font-weight:700">➖ Eksi: '+f(B)+' birim (❌ '+nB+')</div>'
                 +'<div style="font-size:18px;font-weight:900;border-top:1px solid #44403c;margin-top:4px;padding-top:4px">🟰 Genel toplam: <span style="color:'+rk(T)+'">'+tl(BAS+T)+'</span> <span style="font-size:14px;color:'+rk(T)+'">('+f(T)+')</span></div></div>'
                 :'<div class="small" style="color:#9ca3af;margin:0 0 6px">💰 Tablet kasasında bu aralıkta sonuç yok.</div>';}
-            h+='<div class="small" style="margin:0 0 6px">Bugün + dün • 🎯'+sh+' ❌'+sb+' 🚫'+se+'</div>';}
-          h+=LL.length?kartlar(LL):'<div class="small" style="color:#9ca3af;padding:8px 0">Bu bölümde kayıt yok.</div>';
+            if(!Array.isArray(izl.gun))h+='<div class="small" style="margin:0 0 6px">Bugün + dün • 🎯'+sh+' ❌'+sb+' 🚫'+se+'</div>';}
+          if(sekme==="sn"&&Array.isArray(izl.gun)){
+            /* s274 (kullanıcı: "tablette tarih aralığını seçip günlük görebiliyorum, telefondan bağlanınca bu seçim yapılamıyor"): tabletteki gibi GÜN GÜN satırlar —
+               "📅 Bugün, 24 Aralık • 🔢 ✅ ❌ 🚫 (🖼 varsa ayrıca)"; dokununca o günün kartları (kartlar bugün + dün için gelir). Aralık süzgecine uyar. */
+            const gkOf=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+            const bug=gkOf(Date.now()),dun=gkOf(Date.now()-86400000),AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+            const G={};izl.gun.filter(b=>!arSec||b.ar===arSec).forEach(b=>{const q=G[b.g]||(G[b.g]={s:{h:0,b:0,e:0},g:{h:0,b:0,e:0}});const z=q[b.src==="g"?"g":"s"];z.h+=b.h;z.b+=b.b;z.e+=b.e;});
+            const gunler=Object.keys(G).sort().reverse();
+            if(!gunler.length)h+='<div class="small" style="color:#9ca3af;padding:8px 0">Bu bölümde kayıt yok.</div>';
+            gunler.forEach(gk=>{const q=G[gk],[yy,mm,dd]=gk.split("-").map(Number),ad=(gk===bug?"Bugün, ":gk===dun?"Dün, ":"")+dd+" "+AY[mm-1],ac=gunAcik.has(gk);
+              const gs=q.g.h+q.g.b,gor=gs?' • 🖼 ✅'+q.g.h+' ❌'+q.g.b+(gs?' • başarı %'+Math.round(q.g.h/gs*100):''):'';
+              h+='<div data-hgun="'+gk+'" style="margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid #334155;background:#0f172a;font-weight:800;font-size:16px;cursor:pointer">📅 '+ad+gor+' • 🔢 ✅'+q.s.h+' ❌'+q.s.b+' 🚫'+q.s.e+' '+(ac?'▴':'▾')+'</div>';
+              if(ac){const KL=LL.filter(x=>gkOf(bitT(x))===gk);h+=KL.length?kartlar(KL):'<div class="small" style="color:#9ca3af;padding:4px 0 8px">Bu günün kartları yalnız tablette (telefona bugün + dün gelir).</div>';}});}
+          else h+=LL.length?kartlar(LL):'<div class="small" style="color:#9ca3af;padding:8px 0">Bu bölümde kayıt yok.</div>';
           h+='<div id="hatAyarB" style="margin-top:12px;padding:8px 10px;border-radius:10px;background:#1f2937;font-size:15px;cursor:pointer">⚙️ Bağlantı '+(ayarAcik?'▴':'▾')+'</div>'
             +(ayarAcik?rolH+ayarH:'')
             +'<div class="small" style="color:#6b7280;margin-top:6px;text-align:center">Yalnız izleme • 90 sn\'de bir yenilenir • yönetim yalnız tabletten</div>';}
@@ -9089,6 +9104,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       const yn=$("hatYen");if(yn)yn.onclick=()=>{sonDurum="⏳ …";ciz();oku();};
       ic.querySelectorAll("[data-hsek]").forEach(b=>b.onclick=()=>{sekme=b.dataset.hsek;ciz();});
       ic.querySelectorAll("[data-har]").forEach(b=>b.onclick=()=>{arSec=b.dataset.har;ciz();});
+      ic.querySelectorAll("[data-hgun]").forEach(b=>b.onclick=()=>{const k=b.dataset.hgun;gunAcik.has(k)?gunAcik.delete(k):gunAcik.add(k);ciz();});
       const ab=$("hatAyarB");if(ab)ab.onclick=()=>{ayarAcik=!ayarAcik;ciz();};
       ic.querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{if(typeof window.__kutuphaneZoom==="function"&&window.__kutuphaneVar&&window.__kutuphaneVar(e.dataset.kgit))window.__kutuphaneZoom(e.dataset.kgit);});}
     $("hatBaslik").onclick=()=>{const ic=$("hatIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("hatOk").textContent=ac?"▴":"▾";
