@@ -1877,3 +1877,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kademe/tablo/ek futures kayıtlarında FUTURES rozeti yok (yalnız FG/FL ve eski kayıtlar); coin adında "F" görünür.
 - Eski spot kayıtları spot'tan izlenmeye devam eder. Elle Veri listesi (tumListe) değişmedi.
 - Test /tmp/s281t.py: C5 OBO 1. kademede futures ile yakalandı (S0, fut:true); spot SP* coinlerine hiç kline çağrısı yok.
+
+## 25 Ara — PLAN (yapılmadı): Binance sayılarından kütüphane ("sayıya sayı")
+- Kullanıcı: eşleştirme "sembole sembol, sayıya sayı" olmalı; kütüphane resimden okunmuş sayılar, tarama Binance sayısı → ölçülebilir değil.
+- QM'lerin gerçek Binance verisi geri alınamaz: adlarındaki saat ekleme anı; görseller TradingView/ForexFactory (bir kısmı XAUUSD), coin/zaman kaydı yok.
+- Fikir (kullanıcı "Aynen"): site bir formasyonu yakalayıp 🎯3'e TEMİZ ulaştığında o anın gerçek Binance mum sayıları kütüphaneye formasyon olarak kaydedilsin → kütüphane de Binance sayısı olur.
+- Ayrıca bekleyen: 35'lik kütüphane (araclar/sayi_kutuphane/sayi_kutuphane_35.json + sayi_esik_35.json, yayınlanmadı: elle kanallar geniş zarf → s281 testinde OBO kaçtı, rastgeleden 10 sahte kayıt).
