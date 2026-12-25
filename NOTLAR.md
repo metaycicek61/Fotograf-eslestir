@@ -1883,3 +1883,12 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - QM'lerin gerçek Binance verisi geri alınamaz: adlarındaki saat ekleme anı; görseller TradingView/ForexFactory (bir kısmı XAUUSD), coin/zaman kaydı yok.
 - Fikir (kullanıcı "Aynen"): site bir formasyonu yakalayıp 🎯3'e TEMİZ ulaştığında o anın gerçek Binance mum sayıları kütüphaneye formasyon olarak kaydedilsin → kütüphane de Binance sayısı olur.
 - Ayrıca bekleyen: 35'lik kütüphane (araclar/sayi_kutuphane/sayi_kutuphane_35.json + sayi_esik_35.json, yayınlanmadı: elle kanallar geniş zarf → s281 testinde OBO kaçtı, rastgeleden 10 sahte kayıt).
+
+## 25 Ara — EN ÖNEMLİ İŞ (kullanıcı: "kütüphane temel, yapı bunun üzerine kuruluyor"): kütüphane kanallarını gerçek şekle göre düzelt
+- Sıra: önce s282 (Eşleşme = mum karşılaştırması [4 değer, 0–100] + kanal; S bandı/siyah çizgi eşleşmeden çıkar; baraj rastgelede 1.000'de 1). Test kopyası: _t282.html (yayında değil).
+  Test (10.000 rastgele): sahte eşleşme eski %5,3 → yeni %2,0; yakalama boz2 %91→%87, boz5 %79→%75; BTC 1sa QM 04:05 ✅, QM 04:10 ✅, 15dk Boğa dikdörtgeni ❌ (mum farkı 200'de 1 düzeyi + kanal son bölüm %83<%85; kanalı otomatik).
+- SONRA (asıl önemli): 33 sayısal formasyonun kanal durumu:
+  - 18 KLASİK: kanal otomatik (elle 0); liste.json'da elle seçilmiş bölümler (D/I/Y/T) VAR ama kullanılmıyor → 18'i düzeltilecek.
+  - 6 "kısa" QM (21:15/21:16/21:17/21:18 kısa, 02:48/02:50 kısa): kanal otomatik (elle 0) → 6'sı düzeltilecek (uzun hâllerinin elle kanalları 35'lik yedekte var).
+  - 9 QM (04:05, 04:07, 04:08 SH, 04:10, 04:11, 03:41, 12-09 03:15, 12-17 06:49, 12-17 06:59): elle çizilmiş kanal → değişmeyecek (gözle kontrol).
+  - Toplam: 33'ün 24'ü değişecek. Dikkat (s282 öncesi deneme): elle zarf kanallar fitilleri saran geniş zarftı → rastgeleden sahte kayıt; gövdeye göre daraltılıp ölçülerek yapılmalı.
