@@ -1868,3 +1868,12 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "telefondan bakınca olan sonuç ve diğer dk kriterleri butonu tablette yok gibi".
 - 4 başlık düğmesinin (Eşleşme/Sıkı/Devam/Sonuç) altında bir bölüm açıkken yuvarlak düğmeler: Tümü + takipte bulunan aralıklar (5 dk … 4 sa). Seçilince bölüm listeleri, sayılar, günler ve 💰 Kasa (başlıkta "• 4 sa"; __puanOzet(ar), __puanKayit(ar)) o aralığa göre. Genel karne, silme ve hat gönderimi tüm takip üzerinden (değişmedi).
 - Test (/tmp/s280t.py): Tümü 11/3/1/7 → 4 sa 1/0/0/1; 4 sa kasa 100 → 103 (+3); hata yok.
+
+## 25Ara-s281 — Tarama yalnız Futures
+- Sebep: INIT'te spot 0,26 / futures 0,17 koptu (zincir durdu, arbitraj yok) → spot grafikte sahte "Ayı dikdörtgeni".
+- Kullanıcı: "Site spot fiyatları çekmesin, Future'ları çeksin sadece."
+- Kademeler (1–100), ek tarama (101–200) ve tablolar artık Futures'tan (`futTum` = kripto USDT perp, hacim sırası, 30 dk'da bir yenilenir).
+- `futYukle` ortak söz (aynı anda iki çağrı tek istek); `futVar(s)`: tablodaki Futures'ta olmayan coin taranmaz.
+- Kademe/tablo/ek futures kayıtlarında FUTURES rozeti yok (yalnız FG/FL ve eski kayıtlar); coin adında "F" görünür.
+- Eski spot kayıtları spot'tan izlenmeye devam eder. Elle Veri listesi (tumListe) değişmedi.
+- Test /tmp/s281t.py: C5 OBO 1. kademede futures ile yakalandı (S0, fut:true); spot SP* coinlerine hiç kline çağrısı yok.
