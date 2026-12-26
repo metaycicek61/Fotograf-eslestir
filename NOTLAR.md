@@ -1892,3 +1892,17 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   - 6 "kısa" QM (21:15/21:16/21:17/21:18 kısa, 02:48/02:50 kısa): kanal otomatik (elle 0) → 6'sı düzeltilecek (uzun hâllerinin elle kanalları 35'lik yedekte var).
   - 9 QM (04:05, 04:07, 04:08 SH, 04:10, 04:11, 03:41, 12-09 03:15, 12-17 06:49, 12-17 06:59): elle çizilmiş kanal → değişmeyecek (gözle kontrol).
   - Toplam: 33'ün 24'ü değişecek. Dikkat (s282 öncesi deneme): elle zarf kanallar fitilleri saran geniş zarftı → rastgeleden sahte kayıt; gövdeye göre daraltılıp ölçülerek yapılmalı.
+
+## 25Ara-s282 — Yeni sayısal kütüphane (35) — PLAN 1/2 (kullanıcı: "önce kütüphane, sonra eşleşme kuralları")
+- Kaynak: kullanıcı yedeği 25 Ara 03:43 (35 formasyon), mumlara dokunulmadı; 21:17 (90 mum) → sayısaldaki kısa hali (49).
+- Sağdaki fazla mumlar kesildi (kanal sonu + 2 mum kalır): Ters OBO 33→32, OBO 33→32, LO Sim. üçgen 31→30, SH Sim. üçgen 31→28,
+  Boğa bayrağı 33→31, Ayı bayrağı 33→31, Ayı flaması 30→29, Ayı dikdörtgeni 31→30. Boğa dikdörtgeni kesilmedi (son 2 mum yön dışı olurdu) → kanal 29'a uzatıldı.
+- Kanal kuralı (araclar/sayi_kutuphane/kanal35.py): kullanıcının bölümleri (klasik: formasyonlar/klasik/liste.json, QM: Hazırla kanalları;
+  Boğa flaması direk 14–17 ayrı), 8 mumdan uzun bölümler V (iniş/çıkış) bölünür, sol baş ve boşluklar da kanala alınır,
+  çizgiler fitile değen teğet doğru + ±14 birim koridor (formasyon boyunun %14'ü), son 2 mum kanalsız (bant k=-1, [200,-100]),
+  5 üçgen/takozda düz dış kanal (kesişim). Kendi mumları %100 kanal içi.
+- Eşikler: mumları 33'tekiyle aynı 18 formasyon aynen; değişen/yeni 17 → test/kalibre35b.js (300.000 rastgele, %0,05/%0,01).
+- Çıkanlar (yedekte yok): QM 12-17 06:49, 06:59 ve 5 "kısa" QM (21:15/21:16/21:18/02:48/02:50 kısa).
+- UYARI: Bu kanallar yeni eşleşme (s283) için tasarlandı. ESKİ eşleşmeyle ölçüm (10.000 rastgele): sahte %9,3 (s281: %5,3), yakalama %88/%81.
+  Kullanıcı tableti kapattı; s283 (yeni eşleşme) hemen ardından gelecek. Birlikte test: sahte %3,1, yakalama %93/%84.
+- Test: node --check ✔, gom --kontrol ✔, tur testi C5 OBO yakalandı (32/32, kanal %100).
