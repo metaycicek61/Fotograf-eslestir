@@ -1929,3 +1929,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Simülasyon (izler, 9.626 musluğu geçen olay): Devam'a geçen 833 → 4.545; 2. mum kapanışından sonra adil yön testi %48 → %53.
   Yeni kuralda geçenlerin sonraki 8 mumda: 🎯1+ %29, bozuldu %9, açık %63.
 - Test: node --check ✔; birim testi (sahte mumlar): yukarı giden LO → Devam ✔, aşağı giden LO → elendi (yeni sebep) ✔; tur testi C5 OBO ✔.
+
+## 26 Ara — PLAN (yapılmadı): ilk müdahale noktası = sağ uç sabit kuralı
+- Kullanıcı: "ilerde ilk buradan müdahale etmeye başlarız". Şu an: formasyonun son mumu = coinin son kapanmış mumu (zamanda sağ uç sabit;
+  esneklik ±3 yalnız sol başta). Fiyatta sabit değil (pencere 0–100, kanal ±10 serbest). Sonuçlar birikince ilk bu kural ele alınacak.
+- Ayrıca beklemede: elenenlerin takibini 8 → 24 muma çıkarma (kullanıcı: "kalsın şimdilik").
