@@ -1934,3 +1934,16 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "ilerde ilk buradan müdahale etmeye başlarız". Şu an: formasyonun son mumu = coinin son kapanmış mumu (zamanda sağ uç sabit;
   esneklik ±3 yalnız sol başta). Fiyatta sabit değil (pencere 0–100, kanal ±10 serbest). Sonuçlar birikince ilk bu kural ele alınacak.
 - Ayrıca beklemede: elenenlerin takibini 8 → 24 muma çıkarma (kullanıcı: "kalsın şimdilik").
+
+## 26 Ara — FİKİR (yapılmadı, test edilmedi): 🟦 sanal mum modeli — formasyon ölçüsünde esneme
+- Kullanıcının fikri. Kütüphanedeki her ana mumun 4 yanına (üst, alt, sağ, sol) kendi boyunda, içi boş bir sanal kopya konur.
+  Kopyalar mumun fitil uçlarına ve gövde kenarlarına değer. Eşleşmede her mum bu 4 sanal mumdan EN FAZLA 1 tanesini kullanabilir.
+- Amaç: sabit bir esneme payı (±10 gibi) aramak ya da ona müdahale etmek değil; esnemeyi her mumun kendi ölçüsüne göre yapmak.
+  Büyük mum daha çok, küçük mum daha az pay alır.
+- Sağ ve sol kopyalar zaman payı anlamına gelir; bu zaten var (s283 DTW ±3). Yeni olan, üst ve alt kopyalar (fiyat payı = mumun kendi boyu).
+- Kanal: iniş ve çıkış parçaları kütüphanedekiyle aynı; çizgiler mavi kopyaların uç noktalarından geçiyor.
+  Siyah çizgi her mumda sol kopya, ana mum ve sağ kopyanın gövde ortalarından geçiyor (21 mum → 63 mum).
+- Denenirse iki önlem: siyah çizginin yönü bozulmamalı; sanal mum kullanan mum sayısına bir sınır konmalı. Rastgele (sahte) testiyle ölçülmeli.
+- KARAR (kullanıcı): şimdi test yok. İleride sorun ve karmaşa çok olursa bu model denenir.
+- Çizimler (örnek: en kısa formasyon SH · QM 12-07 04:10, 21 mum): araclar/sanal_mum/1_sanal_mumlar.png,
+  2_kanallar.png, 3_siyah_cizgi.png
