@@ -1906,3 +1906,16 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - UYARI: Bu kanallar yeni eşleşme (s283) için tasarlandı. ESKİ eşleşmeyle ölçüm (10.000 rastgele): sahte %9,3 (s281: %5,3), yakalama %88/%81.
   Kullanıcı tableti kapattı; s283 (yeni eşleşme) hemen ardından gelecek. Birlikte test: sahte %3,1, yakalama %93/%84.
 - Test: node --check ✔, gom --kontrol ✔, tur testi C5 OBO yakalandı (32/32, kanal %100).
+
+## 26Ara-s283 — YENİ EŞLEŞME — PLAN 2/2
+- Yalnız EŞLEŞME (siki=false) değişti; Sıkı 1, Sıkı 2 (S %90 + son 2 mum), musluk, hedefler AYNI.
+- 1) Mum karşılaştırması: pencere 0–100, her mumun 4 değeri (açılış/yüksek/düşük/kapanış) formasyonla; mum sayısı esnek ±3
+  (coinin son N−3…N+3 mumu, zaman esnetmeli eşleme / DTW, bant 3; araclar/sayi_kutuphane/dtw_esnek.js) → ortalama fark ≤ baraj.
+  Baraj: rastgele grafikte 1.000'de 1 (test/kalibre_dtw35.js, 30.000 rastgele → sayi_esik_dtw_35.json; Okuyucu.html'de SY_DTW).
+- 2) Kanal: eşlenen her mum formasyondaki karşılığının kanalında; gövdelerin ≥ %80'i (dikey serbest ±10); son 2 mum (k=-1) sayılmaz.
+- S bandı / siyah çizgi eşleşmeden çıktı (kod duruyor). Eski kurala dönüş: window.__SY_ESKI_ES=true.
+- Ekran: "〰 S bandı" yerine "📏 mum farkı x/baraj • kanal %…" (aynı satır, yeni satır yok).
+- Test (10.000 rastgele, 35'lik): sahte %3,1 (s281 %5,3; s282+eski kural %9,3); yakalama boz2 %88, boz5 %84.
+  Tur testi (60 rastgele coin): sahte kayıt s283 5, s281 8; C5 OBO yakalandı (mum farkı 0,0/5,81, kanal %100).
+  BTC: 1 sa QM 04:05 ✅; QM 04:10 ve 15 dk Boğa dikdörtgeni ❌ (rastlantı düzeyi).
+- Bilinen: kayıt/çizim penceresi hâlâ formasyonun N mumu (esnek L değil) — hedef hesabı değişmedi.
