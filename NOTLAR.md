@@ -1947,3 +1947,5 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - KARAR (kullanıcı): şimdi test yok. İleride sorun ve karmaşa çok olursa bu model denenir.
 - Çizimler (örnek: en kısa formasyon SH · QM 12-07 04:10, 21 mum): araclar/sanal_mum/1_sanal_mumlar.png,
   2_kanallar.png, 3_siyah_cizgi.png
+- 26 Ara 07:43 TABLET BAŞLANGIÇ (s284, kullanıcı uyumadan önce): 5 dk turu, 5+15+30+1sa+4sa açık. Eşleşme 55 • Sıkı 19 • Devam 41 • Sonuç 163.
+  Son tam tur 07:41 (140 coin, 2 dk, coin başı 0,7 sn, 6 coin bulundu). Ek tarama 101–200 kaplumbağasız 56–60/96. Kullanıcı kalkınca bununla karşılaştırılacak.
