@@ -1918,4 +1918,4 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Test (10.000 rastgele, 35'lik): sahte %3,1 (s281 %5,3; s282+eski kural %9,3); yakalama boz2 %88, boz5 %84.
   Tur testi (60 rastgele coin): sahte kayıt s283 5, s281 8; C5 OBO yakalandı (mum farkı 0,0/5,81, kanal %100).
   BTC: 1 sa QM 04:05 ✅; QM 04:10 ve 15 dk Boğa dikdörtgeni ❌ (rastlantı düzeyi).
-- Bilinen: kayıt/çizim penceresi hâlâ formasyonun N mumu (esnek L değil) — hedef hesabı değişmedi.
+- Hedef (🎯1–3) fiyat boyu kütüphanedeki formasyonun N mumundan ölçülür (esnek L değil) — KULLANICI KARARI (26 Ara): "formasyon fiyat ölçeği kütüphanedeki formasyona göre verilsin, diğeri zaten değişken" → böyle kalacak.
