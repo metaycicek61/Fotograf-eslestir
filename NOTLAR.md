@@ -1919,3 +1919,13 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Tur testi (60 rastgele coin): sahte kayıt s283 5, s281 8; C5 OBO yakalandı (mum farkı 0,0/5,81, kanal %100).
   BTC: 1 sa QM 04:05 ✅; QM 04:10 ve 15 dk Boğa dikdörtgeni ❌ (rastlantı düzeyi).
 - Hedef (🎯1–3) fiyat boyu kütüphanedeki formasyonun N mumundan ölçülür (esnek L değil) — KULLANICI KARARI (26 Ara): "formasyon fiyat ölçeği kütüphanedeki formasyona göre verilsin, diğeri zaten değişken" → böyle kalacak.
+
+## 26Ara-s284 — Sıkı 2 = yalnız son 2 mum (S bandı kalktı)
+- Kullanıcı: "S bandı zaten yok, kaldırmak lazım … deneyelim S bantsız, gerekirse en baştan musluktan yaparız elemeyi";
+  "Sıkı 2'de eşleşen formasyondaki son 2 mum takip edilip ya elenir ya devama geçer". Futures-only ve kaplumbağa elemesi de var.
+- 🔢 kayıtlarda Sıkı 2: eşleşmeden sonraki 1. ve 2. mumun toplam hareketi (2. mum kapanışı − 1. mum açılışı) formasyon yönündeyse Devam;
+  değilse elenir ("Adım 2: son 2 mum formasyon yönünde değil (sıkı modda doğrulanmadı)" → iz/çöp türü "siki" aynı).
+  Yeniden tarama / S bandı %90 / sıkı benzerlik YOK. Eski Sıkı 2: window.__SY_ESKI_S2=true. Musluk (Sıkı 1), Devam, hedef, bozulma AYNI.
+- Simülasyon (izler, 9.626 musluğu geçen olay): Devam'a geçen 833 → 4.545; 2. mum kapanışından sonra adil yön testi %48 → %53.
+  Yeni kuralda geçenlerin sonraki 8 mumda: 🎯1+ %29, bozuldu %9, açık %63.
+- Test: node --check ✔; birim testi (sahte mumlar): yukarı giden LO → Devam ✔, aşağı giden LO → elendi (yeni sebep) ✔; tur testi C5 OBO ✔.

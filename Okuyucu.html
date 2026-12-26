@@ -5728,7 +5728,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="26Ara-s283";
+const HZ_SURUM="26Ara-s284";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8560,7 +8560,16 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           else{x.adim1=true;x.adim1T=k1.t;}}
         const SIKI_BEKLE=2,sikiT=tam.length>=SIKI_BEKLE?tam[SIKI_BEKLE-1].t:null;x.sikiBekle=Math.min(tam.length,SIKI_BEKLE);
         if(x.durum==="aday"&&x.adim1&&!x.sikiDenendi&&sikiT!=null&&!taraniyor){taraniyor=true; /* s161: coinin kendi aralığında — s219: aralık okumaya parametre olarak verilir (genel ARALIK'a dokunulmaz) */
-          try{ /* s185: eşleşme mumu, +1 ve +2 mum pencereleri sırayla sıkı okunur; biri aynı yönde onaylarsa yeter (pencere en çok 2 mum kayar) */
+          /* 26Ara-s284 (kullanıcı: "S bandı zaten yok, kaldırmak lazım … deneyelim S bantsız, gerekirse en baştan musluktan yaparız elemeyi";
+             "Sıkı 2'de eşleşen formasyondaki son 2 mum takip edilip ya elenir ya devama geçer"): 🔢 SIKI 2 = YALNIZ SON 2 MUM.
+             Eşleşmeden sonraki 1. ve 2. mumun toplam hareketi (2. mum kapanışı − 1. mum açılışı) formasyon yönündeyse Devam, değilse elenir.
+             S bandı %90 / sıkı benzerlik / yeniden tarama YOK. Eski Sıkı 2: window.__SY_ESKI_S2=true. Simülasyon (9.626 olay):
+             Devam'a geçen 833 → 4.545; 2. mumdan sonra doğru yön %48 → %53. */
+          if(SY(x)&&!window.__SY_ESKI_S2&&tam.length>=2){const dd=tam[1].c-tam[0].o;x.sikiDenendi=true;x.r2T=sikiT;x.r2N=0;
+            if(dd*x.yon>0){x.sikiOk=true;x.sikiAd=x.ad;x.r2={ad:x.ad,yon:yonu(x.ad),skor:null,son2:true};}
+            else x.r2={yok:true,etiket:"son 2 mum formasyon yönünde değil"};
+            taraniyor=false;}
+          else try{ /* s185: eşleşme mumu, +1 ve +2 mum pencereleri sırayla sıkı okunur; biri aynı yönde onaylarsa yeter (pencere en çok 2 mum kayar) */
             let R=null,ilkR=null;for(const sT of [x.ilkT0||x.t0,tam[0].t,sikiT]){R=await coinOku(x.sym,x.fut,true,sT,x.ar,x.src);if(!ilkR)ilkR=R;x.r2N=(x.r2N||0)+1;
               if(R&&R.ok&&yonu(R.ad)===yonu(x.ad)){x.r2T=sT;break;}R=null;}
             x.sikiDenendi=true;if(!R){R=ilkR;x.r2T=x.ilkT0||x.t0;}
@@ -8571,7 +8580,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         x.kanalSon=x.kanal&&tam.length?kanalDeg(x.kanal,tam[tam.length-1].t):(x.kanal?kanalDeg(x.kanal,x.t0+x.iv*60000):null);
         if(x.durum==="aday"&&x.sikiDenendi){
           if(r2Ters){x.durum="elendi2";x.elT=sikiT;x.sebep="Adım 2: yeniden taramada ters formasyon: "+x.r2.ad;}
-          else if(!x.sikiOk){x.durum="elendi2";x.elT=sikiT;x.sebep="Adım 2: sıkı modda doğrulanmadı (eşleşme + 2 mum)";}
+          else if(!x.sikiOk){x.durum="elendi2";x.elT=sikiT;x.sebep=x.r2&&x.r2.etiket==="son 2 mum formasyon yönünde değil"?"Adım 2: son 2 mum formasyon yönünde değil (sıkı modda doğrulanmadı)":"Adım 2: sıkı modda doğrulanmadı (eşleşme + 2 mum)";}
           else{const kT=tam[Math.min(tam.length,SIKI_BEKLE)-1];x.durum="izleniyor";x.gecis="Adım 2 sıkı onay (2 mum ≈ 30 dk)";x.teyitT=kT.t;x.teyitC=kT.c;
             /* s197: kontrol zamanında yapıldıysa giriş = canlı fiyat (eskisi gibi). Ekran kapalı kaldığı için GECİKTİYSE (Adım 2 mumu 2 mum
                aralığından eski) giriş = Adım 2 mumunun kapanışı, sayım o mumdan → aradaki mumlar Devam kurallarıyla geçmişe dönük değerlendirilir. */
