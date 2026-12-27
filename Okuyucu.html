@@ -1152,7 +1152,9 @@ try{if(!localStorage.getItem("adDuzelt1")){
   if(r&&!references.some(x=>x.name===YENI)){r.name=YENI;r.adEski=ESKI;saveReferences();
   }
   localStorage.setItem("adDuzelt1","1");}}catch(e){}
-window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);return r?refPreview(r):null;};
+window.__kutuphaneOnizleme=ad=>{const r=references.find(x=>x.name===ad);if(r)return refPreview(r);
+  /* 27Ara-s290 (kullanıcı ekranı: "Bu formasyon kütüphanede bulunamadı" — 🔢 kayıtta görsel kütüphanede o ad yok): 🔢 sayı kütüphanesinden çizilir */
+  try{const F=window.SAYI_KUT&&SAYI_KUT.f.find(z=>z.ad===ad);if(F&&typeof window.__sayiKutCiz==="function")return window.__sayiKutCiz(F);}catch(_){}return null;};
 /* 8Ara-s79: 💾 kütüphane yedeği — formasyon kayıtları (görsel, kanallar, hedef, adlar) tek JSON dosyası.
    Okuma/eşleştirme koduna dokunmaz; yalnız kayıtları dışa verir ve aynı biçimde geri ekler. */
 (function(){
@@ -5728,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="27Ara-s289";
+const HZ_SURUM="27Ara-s290";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7056,6 +7058,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
    Çizim doğrudan SAYI_KUT'tan (motorun karşılaştırdığı sayılar). Açılınca çizilir, kapanınca silinir (bellek). */
 (function(){
   const $=id=>document.getElementById(id),Y="#089c58",K="#e02b3b";
+  window.__sayiKutCiz=F=>ciz(F); /* s290: kart önizlemesi için (görsel kütüphanede yoksa) */
   function ciz(F){
     const n=F.mumlar.length,W=1080,H=600,ust=20,alt=78,sol=16,ad=(W-2*sol)/n,bw=ad*.62,c=document.createElement("canvas");c.width=W;c.height=H;
     const x=c.getContext("2d"),y=v=>ust+(100-v)/100*(H-ust-alt);x.fillStyle="#fff";x.fillRect(0,0,W,H);

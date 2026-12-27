@@ -2004,3 +2004,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   → 24 sa aralık süzgeci işe yaramazdı. Asıl ayıran: 🎯 adımının fiyata oranı. Medyan: 🎯3 %0,78 • 🎯1 sonra ❌ %1,35 • ❌ %2,01.
   5 dk'da adım ≤ %1 olanlarda 🎯3 oranı %56 (hepsinde %32); 18/26 🎯3 kalır, 40/54 ❌ gider. Tek gün — karar kullanıcıda.
 - 27 Ara 04:50 KARAR (kullanıcı): 3. madde (kaplumbağa / hedef adımı süzgeci) YAPILMAYACAK şimdilik — "elle manuel elenir, takipten çıkarız".
+
+## 27Ara-s290 — kart önizlemesi: görsel kütüphanede yoksa 🔢 sayı kütüphanesinden çizilir
+- Kullanıcı ekranı (05:54, telefon): 🔢 kartta "📚 Kütüphanedeki formasyon: SH · QM 11-03 21:15 — Bu formasyon kütüphanede bulunamadı".
+  Sebep: önizleme yalnız bu cihazın GÖRSEL kütüphanesine bakıyordu; o cihazda o ad yok (s287 "… kısa" adları hiçbir görsel kütüphanede yok).
+- Düzeltme: __kutuphaneOnizleme → önce görsel (eskisi gibi), yoksa SAYI_KUT çizimi (🔢 Sayı kütüphanesi bölümündeki çizimin aynısı). Eşleştirmeye dokunmaz.
+- Test /tmp/s290t.py: görsel kütüphane boşken 21:15 ve 21:18 kısa → çizim; olmayan ad → yine "bulunamadı"; hata yok.
