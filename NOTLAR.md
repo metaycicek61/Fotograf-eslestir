@@ -1976,3 +1976,14 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Elenenler eskisi gibi 📉 İzleme'de 8 mum takip edilir (elenmeseydi ne olurdu ölçülür). Puan kuralı aynı.
 - Kapatmak için: window.__SY_SMC_YOK=true. Test: /tmp/smc_t.js (yukarı/aşağı/dönüş/düz doğru), /tmp/s286t.py (↑ yapı → Devam;
   ↓ yapı + LO → Sıkı 1'de SMC ile elendi; son 2 mum ters → eskisi gibi elendi; hata yok).
+
+## 27Ara-s287 — 🔢 kütüphane: 3 uzun QM kısaltıldı (eskiler silindi)
+- Kullanıcı: "Bu uzun formasyonları kısaltalım … eskileri silelim kafa karıştırmasın, yeni kısa olanları yükleyelim". Görsel onaylı: cizim/s287_uzun_kisaltma.png
+- SH · QM 11-03 21:16 (75) → "SH · QM 11-03 21:16 kısa" (49, ilk 26 mum silindi) • LO · QM 12-07 02:48 (72) → "… kısa" (48, ilk 24)
+  • LO · QM 11-03 21:18 (71) → "… kısa" (50, ilk 21). Kesimler kanal bölüm sınırında; sağ taraf, kanallar ve son 2 mum aynen.
+  Kalan mumlar 0–100'e yeniden ölçeklendi; kanal çizgileri aynı dönüşümle (±14 koridor korunarak), bölüm no'ları 0'dan; sbBas kaydırıldı.
+- Neden: 26 Ara verisi — uzunlar 🎯3 0 (21:16: ❌2, 21:18: ❌3, 02:48 tek eşleşme); 21:17 kısa (49) en iyi (🎯3 7).
+- Eşikler yalnız bu 3'ü için yeniden (test/kalibre287.js; benzerlik 300.000 rastgele %0,05 / sıkı %0,01; DTW 30.000 rastgele %0,1):
+  21:16 kısa .535/.594 DTW 9.31 • 21:18 kısa .575/.633 DTW 8.47 • 02:48 kısa .68/.721 DTW 6.98. Diğer 32 formasyon değişmedi. Toplam yine 35.
+- Kontrol: gövdeler kendi kanalında %100 (son 2 hariç); kendini bulma mum farkı 0; gom.js --kontrol ✔; node --check ✔.
+- Not: puan defterinde yeni adlar sıfırdan başlar. SIRADA: SMC penceresi 150 → 80 mum (kullanıcıyla konuşuldu, onay bekliyor).
