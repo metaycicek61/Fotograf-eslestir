@@ -1987,3 +1987,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   21:16 kısa .535/.594 DTW 9.31 • 21:18 kısa .575/.633 DTW 8.47 • 02:48 kısa .68/.721 DTW 6.98. Diğer 32 formasyon değişmedi. Toplam yine 35.
 - Kontrol: gövdeler kendi kanalında %100 (son 2 hariç); kendini bulma mum farkı 0; gom.js --kontrol ✔; node --check ✔.
 - Not: puan defterinde yeni adlar sıfırdan başlar. SIRADA: SMC penceresi 150 → 80 mum (kullanıcıyla konuşuldu, onay bekliyor).
+
+## 27Ara-s288 — 🧭 SMC penceresi: Sıkı 1 = 80 mum, Sıkı 2 = 55 mum (s286'da 150)
+- Kullanıcı: "Sıkı 1 80, Sıkı 2 55 … eleme sayısına göre değil, elimizde kalan verime göre hareket etmemiz lazım; önceliğimiz sonuçta verimi artırmak,
+  uzun süreli formasyon yakalamak". Sıkı 1 = genel yapı (formasyonu aradığımız 80 mum), Sıkı 2 = yakın yapı (en uzun formasyon 55).
+- Kural aynı (3+3 fraktal BOS, son kırılım ters → elenir; kırılım yok/veri yok → geçer). Test /tmp/s288t.py: istekler 80 ve 55 mum, sonuçlar s286 ile aynı, hata yok.
+- Ölçü: yarın 📤 dosyası → geçenlerin ✅/❌ ve 🎯3 oranı; SMC ile elenenlerin 8 mum izi (elenmeseydi ne olurdu).
