@@ -2010,3 +2010,6 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Sebep: önizleme yalnız bu cihazın GÖRSEL kütüphanesine bakıyordu; o cihazda o ad yok (s287 "… kısa" adları hiçbir görsel kütüphanede yok).
 - Düzeltme: __kutuphaneOnizleme → önce görsel (eskisi gibi), yoksa SAYI_KUT çizimi (🔢 Sayı kütüphanesi bölümündeki çizimin aynısı). Eşleştirmeye dokunmaz.
 - Test /tmp/s290t.py: görsel kütüphane boşken 21:15 ve 21:18 kısa → çizim; olmayan ad → yine "bulunamadı"; hata yok.
+- 27 Ara 06:20 GÖZLEM (kullanıcı, ETH + BTC kartları): ikisi de 26 Ara 06:53 5 dk SH · Ayı flaması → 🎯1 ✓ 🎯2 ✓, sonra girişin üstüne döndü;
+  bozulma sınırı %2 (kanal üstü) uzakta → 23 sa / 278 mumdur Devam'da. Kullanıcı: "5 dk'lık formasyonda 22 saati aşan bir süre sağlıklı değil — en önemli nokta burası";
+  BTC + ETH aynı anda = aynı piyasa hareketi, sonucu etkiliyor. KARAR: kalsın, ne olacağına bakılacak (4. madde "yön doğru, tamamlanmadı" şimdilik yok).
