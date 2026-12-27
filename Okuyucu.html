@@ -5728,7 +5728,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="27Ara-s285";
+const HZ_SURUM="27Ara-s286";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8551,7 +8551,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           const sn=adim1Sinir(x),sonT2=tam.length>=2?tam[1].t:Infinity;x.a1Sinir=sn;x.a1Pay=adim1Pay(x);
           const kt=sonra.find(k=>k.t<=sonT2&&(x.yon>0?k.l<=sn:k.h>=sn));
           if(kt){x.durum="elendi2";x.elT=kt.t;x.sebep="Adım 1: fiyat ters yönde %"+x.a1Pay.toFixed(2).replace(".",",")+" payı aştı (musluk %"+a1Oran(x)+")";}
-          else if(!x.adim1&&tam.length>=1){x.adim1=true;x.adim1T=tam[0].t;}
+          else if(!x.adim1&&tam.length>=1){let sm=null;if(!window.__SY_SMC_YOK){sm=await smcYon(x,tam[0].t);x.smc1=sm?sm.y:null;} /* s286: 🧭 SMC Sıkı 1 */
+            if(sm&&sm.y===-x.yon){x.durum="elendi2";x.elT=tam[0].t;x.sebep="Adım 1: 🧭 SMC yapı ters (son kırılım "+(sm.y>0?"↑":"↓")+")";}
+            else{x.adim1=true;x.adim1T=tam[0].t;}}
           kademeIsle(x,sonra.filter(k=>k.t<=sonT2),kt?kt.t:null);} /* s254: 🎯1/🎯2 işareti (kayıt bitmez) */
         if(x.durum==="aday"&&!SY(x)&&!x.adim1&&tam.length>=1){const k1=tam[0];let tersK;
           if(x.kanal){const b=kanalDeg(x.kanal,k1.t);tersK=x.yon>0?k1.c<b.alt:k1.c>b.ust;}
@@ -8566,7 +8568,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
              S bandı %90 / sıkı benzerlik / yeniden tarama YOK. Eski Sıkı 2: window.__SY_ESKI_S2=true. Simülasyon (9.626 olay):
              Devam'a geçen 833 → 4.545; 2. mumdan sonra doğru yön %48 → %53. */
           if(SY(x)&&!window.__SY_ESKI_S2&&tam.length>=2){const dd=tam[1].c-tam[0].o;x.sikiDenendi=true;x.r2T=sikiT;x.r2N=0;
-            if(dd*x.yon>0){x.sikiOk=true;x.sikiAd=x.ad;x.r2={ad:x.ad,yon:yonu(x.ad),skor:null,son2:true};}
+            let sm=null;if(dd*x.yon>0&&!window.__SY_SMC_YOK){sm=await smcYon(x,tam[1].t);x.smc2=sm?sm.y:null;} /* s286: 🧭 SMC Sıkı 2 */
+            if(dd*x.yon>0&&sm&&sm.y===-x.yon)x.r2={yok:true,etiket:"smc",smcY:sm.y};
+            else if(dd*x.yon>0){x.sikiOk=true;x.sikiAd=x.ad;x.r2={ad:x.ad,yon:yonu(x.ad),skor:null,son2:true};}
             else x.r2={yok:true,etiket:"son 2 mum formasyon yönünde değil"};
             taraniyor=false;}
           else try{ /* s185: eşleşme mumu, +1 ve +2 mum pencereleri sırayla sıkı okunur; biri aynı yönde onaylarsa yeter (pencere en çok 2 mum kayar) */
@@ -8580,7 +8584,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         x.kanalSon=x.kanal&&tam.length?kanalDeg(x.kanal,tam[tam.length-1].t):(x.kanal?kanalDeg(x.kanal,x.t0+x.iv*60000):null);
         if(x.durum==="aday"&&x.sikiDenendi){
           if(r2Ters){x.durum="elendi2";x.elT=sikiT;x.sebep="Adım 2: yeniden taramada ters formasyon: "+x.r2.ad;}
-          else if(!x.sikiOk){x.durum="elendi2";x.elT=sikiT;x.sebep=x.r2&&x.r2.etiket==="son 2 mum formasyon yönünde değil"?"Adım 2: son 2 mum formasyon yönünde değil (sıkı modda doğrulanmadı)":"Adım 2: sıkı modda doğrulanmadı (eşleşme + 2 mum)";}
+          else if(!x.sikiOk){x.durum="elendi2";x.elT=sikiT;x.sebep=x.r2&&x.r2.etiket==="smc"?"Adım 2: 🧭 SMC yapı ters (son kırılım "+(x.r2.smcY>0?"↑":"↓")+") — sıkı modda doğrulanmadı":x.r2&&x.r2.etiket==="son 2 mum formasyon yönünde değil"?"Adım 2: son 2 mum formasyon yönünde değil (sıkı modda doğrulanmadı)":"Adım 2: sıkı modda doğrulanmadı (eşleşme + 2 mum)";}
           else{const kT=tam[Math.min(tam.length,SIKI_BEKLE)-1];x.durum="izleniyor";x.gecis="Adım 2 sıkı onay (2 mum ≈ 30 dk)";x.teyitT=kT.t;x.teyitC=kT.c;
             /* s197: kontrol zamanında yapıldıysa giriş = canlı fiyat (eskisi gibi). Ekran kapalı kaldığı için GECİKTİYSE (Adım 2 mumu 2 mum
                aralığından eski) giriş = Adım 2 mumunun kapanışı, sayım o mumdan → aradaki mumlar Devam kurallarıyla geçmişe dönük değerlendirilir. */
@@ -8678,6 +8682,22 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      (15 dk'da 50 sa, 5 dk'da ~17 sa) EN YENİ mumlar hiç gelmiyor, fiyat/hedef/bozulma eski mumda donuyordu. Artık önce EN YENİ mumlar
      (açık mum dahil) çekilir, sonra girişe varana kadar geriye doğru parça parça (1000'erli, en çok 12 parça) tamamlanır; aradaki
      hiçbir mum atlanmaz. Dönen dizi eskiden yeniye, girişteki mumdan başlar (öncekiyle aynı biçim). Karar kuralları değişmedi. */
+  /* 27Ara-s286 (kullanıcı: "Sıkı 1 veya Sıkı 2'de formasyona SMC çizilsin, uymazsa direkt elensin … hem Sıkı 1'e hem Sıkı 2'ye; Devam'da takip ederiz";
+     LO ve SH için aynı kural, ters yön): 🧭 SMC YAPI YÖNÜ (BOS). Coinin kendi aralığında, kontrol mumuna kadar (dahil) son 150 kapanmış mum;
+     salınım tepe/dip = 3+3 mum fraktal; kapanış son salınım tepesinin üstüne çıkınca yapı ↑, son salınım dibinin altına inince ↓ (kırılmış seviye bir kez sayılır).
+     SON kırılım formasyonun tersiyse kayıt elenir (LO + son kırılım ↓ / SH + son kırılım ↑). Kırılım yoksa ya da veri gelmezse ELEME YOK.
+     Yalnız 🔢. Kapatmak için: window.__SY_SMC_YOK=true. */
+  function smcYonHesap(K,f){f=f||3;let tep=null,dip=null,y=0,yT=null;
+    for(let i=0;i<K.length;i++){const j=i-f;
+      if(j>=f){let th=true,td=true;for(let d=1;d<=f;d++){if(!(K[j].h>K[j-d].h&&K[j].h>=K[j+d].h))th=false;if(!(K[j].l<K[j-d].l&&K[j].l<=K[j+d].l))td=false;}
+        if(th)tep={v:K[j].h,kir:false};if(td)dip={v:K[j].l,kir:false};}
+      const c=K[i].c;if(tep&&!tep.kir&&c>tep.v){tep.kir=true;y=1;yT=K[i].t;}if(dip&&!dip.kir&&c<dip.v){dip.kir=true;y=-1;yT=K[i].t;}}
+    return {y,t:yT};}
+  async function smcYon(x,refT){try{const iv=arDk(x.ar||"15m")*60000,yol="klines?symbol="+x.sym+"&interval="+x.ar+"&limit=150&endTime="+(refT+iv-1);
+      const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);if(!Array.isArray(veri)||veri.length<20)return null;
+      const K=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],kapanis:k[6]})).filter(k=>k.t<=refT&&Date.now()>k.kapanis);
+      return K.length>=20?smcYonHesap(K):null;}catch(_){return null;}}
+  window.__smcYonHesap=smcYonHesap;
   async function devamMumlar(x){
     const iv=arDk(x.ar||"15m")*60000,gerek=Math.max(2,Math.ceil((Date.now()-x.t0)/iv)+2),P=1000;
     const al=async q=>{const yol="klines?symbol="+x.sym+"&interval="+x.ar+q;

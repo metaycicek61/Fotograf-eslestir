@@ -1964,3 +1964,15 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   2) 🎯1'i hiç görmeyen 52 ❌: 25'i 40+ mum sürünüp bozuldu; çoğu 🎯1 yolunun %0–50'sine gidip döndü. Bozulma hep "2 ters mum".
   3) Aralık (🎯1+/sonuçlanan): 5m 43/80, 15m 2/11, 30m 1/5, 1h 1/2, 4h 0/1 (büyük aralıklar az ve Devam'da bekliyor).
   4) Formasyon: LO · QM 12-07 02:50 en kötü (🎯3 1, ❌ 13); en iyi SH · QM 11-03 21:17 kısa (🎯3 7, 🎯1 sonra ❌ 5, ❌ 4). LO 16/41, SH 31/58 🎯1+.
+
+## 27Ara-s286 — 🧭 SMC yapı yönü (BOS) eşiği: Sıkı 1 ve Sıkı 2 (yalnız 🔢)
+- Kullanıcı: "Sıkı 1 veya Sıkı 2'de formasyona SMC çizilsin, uymazsa direkt elensin … hem Sıkı 1'e hem Sıkı 2'ye; Devam'da takip ederiz".
+  LO ve SH için aynı kural, ters yön. Süre sınırı KONMAYACAK (kullanıcı: değişkenlik var).
+- Kural: coinin kendi aralığında, kontrol mumuna kadar son 150 kapanmış mum (ayrı istek). Salınım tepe/dip = 3+3 mum fraktal.
+  Kapanış son salınım tepesinin üstü → yapı ↑; son salınım dibinin altı → yapı ↓. SON kırılım formasyonun tersiyse ELENİR.
+  Kırılım yoksa / veri gelmezse eleme yok.
+- Sıkı 1: 1. tam mum kapanınca (Adım 1 geçişi) → sebep "Adım 1: 🧭 SMC yapı ters (son kırılım ↓/↑)". Kayıtta x.smc1 (1 / −1 / 0 / null).
+- Sıkı 2: son 2 mum yöndeyse ayrıca SMC → sebep "Adım 2: 🧭 SMC yapı ters … sıkı modda doğrulanmadı". Kayıtta x.smc2.
+- Elenenler eskisi gibi 📉 İzleme'de 8 mum takip edilir (elenmeseydi ne olurdu ölçülür). Puan kuralı aynı.
+- Kapatmak için: window.__SY_SMC_YOK=true. Test: /tmp/smc_t.js (yukarı/aşağı/dönüş/düz doğru), /tmp/s286t.py (↑ yapı → Devam;
+  ↓ yapı + LO → Sıkı 1'de SMC ile elendi; son 2 mum ters → eskisi gibi elendi; hata yok).
