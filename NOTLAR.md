@@ -1952,3 +1952,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 26 Ara 20:36 KARAR (kullanıcı): s284 sonrası akış açıldı (Devam 41→143, Sonuç 163→233). Veri birikince İLK ADIM = bozulanların (❌) ortak noktasını bulmak
   (hangi aşamada / kaçıncı mumda / hangi formasyon ve mum aralığında bozuluyor) ve kuralı tam o noktaya koymak. Formasyon ayıklama ve yeni kütüphane bundan sonra.
   Not: tablet hattı gist'i şifreli; analiz için kayıtları kullanıcı tabletten verecek.
+
+## 27Ara-s285 — 📡 Tablet hattı (telefon): 📤 İndir düğmesi
+- Kullanıcı: bozulanları analiz etmek için kayıtlar lazım; ekran görüntüsü çok uzun. "Tüm sekmelere: Sıkı, Devam, Sonuç".
+- Telefonda (İzleyen) hat açıkken 🔄'nin altında tek düğme: "📤 İndir: Sıkı 1 n • Sıkı 2 n • Devam n • Sonuç n (toplam)".
+  Seçili aralık süzgecine uyar (Tümü / 5 dk …). Dosya: hat_YYYYAAGG_SSDD_<aralık>.json → {surum, tarih, aralik, kpi(günlük sayılar), s1, s2, devam, sonuc}.
+  iPhone'da paylaş menüsü açılır (navigator.share), olmazsa indirilir. Telefona yalnız bugün + dün kartları geldiği için dosyada da bu ikisi var.
+- Başka değişiklik yok. Test: /tmp/s285t.py (sahte GitHub, gerçek şifreleme) → düğme + dosya doğru, hata yok.

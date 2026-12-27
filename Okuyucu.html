@@ -5728,7 +5728,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="26Ara-s284";
+const HZ_SURUM="27Ara-s285";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -9184,6 +9184,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
             +new Date(izl.t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+(dk>0?' ('+dk+' dk önce)':'')+' • '+(izl.surum||"")+(izl.oto&&izl.oto.aralik?' • '+izl.oto.aralik:'')
             +' <button id="hatYen" style="display:inline-block;width:auto;margin:0 0 0 4px;padding:3px 10px;font-size:13px;background:#334155">🔄</button></div>';
           if(sonDurum)h+='<div class="small" style="color:#fbbf24">'+sonDurum+'</div>';
+          /* s285 (kullanıcı: "tüm sekmelere: Sıkı, Devam, Sonuç"): 📤 tüm bölümlerin kayıtları tek dosyada (analiz için) — aralık süzgecine uyar */
+          {window.__hatIndir={s1:S1,s2:S2,devam:DV,sonuc:SN};const w=window.__hatIndir,n=w.s1.length+w.s2.length+w.devam.length+w.sonuc.length;
+           h+='<button id="hatIndir" style="display:block;width:auto;margin:4px 0 8px;padding:6px 12px;font-size:14px;background:#334155">📤 İndir: Sıkı 1 '+w.s1.length+' • Sıkı 2 '+w.s2.length+' • Devam '+w.devam.length+' • Sonuç '+w.sonuc.length+' ('+n+' kayıt)</button>';}
           const LL=sekme==="s1"?S1:sekme==="s2"?S2:sekme==="dv"?DV:SN;
           if(sekme==="sn"){
             /* s273 (kullanıcı: "tablette kasayı göremiyoruz telefondan"): 📒 Sonuç'un başında TABLETİN 💰 Kasa kutusu — aralık süzgecine uyar */
@@ -9233,6 +9236,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       ic.querySelectorAll("[data-hsek]").forEach(b=>b.onclick=()=>{sekme=b.dataset.hsek;ciz();});
       ic.querySelectorAll("[data-har]").forEach(b=>b.onclick=()=>{arSec=b.dataset.har;ciz();});
       ic.querySelectorAll("[data-hgun]").forEach(b=>b.onclick=()=>{const k=b.dataset.hgun;gunAcik.has(k)?gunAcik.delete(k):gunAcik.add(k);ciz();});
+      const hi=$("hatIndir");if(hi)hi.onclick=async()=>{const w=window.__hatIndir||{},t=new Date(),p2=v=>String(v).padStart(2,"0"),ad="hat_"+t.getFullYear()+p2(t.getMonth()+1)+p2(t.getDate())+"_"+p2(t.getHours())+p2(t.getMinutes())+"_"+(arSec||"tumu")+".json";
+        const bl=new Blob([JSON.stringify({surum:(typeof HZ_SURUM!=="undefined"?HZ_SURUM:((document.getElementById("surumEtiket")||{}).textContent||"").trim()),tarih:t.toISOString(),aralik:arSec||"tumu",kpi:izl&&izl.gun||null,...w})],{type:"application/json"});
+        try{const f=new File([bl],ad,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:ad});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+        const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=ad;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);};
       const ab=$("hatAyarB");if(ab)ab.onclick=()=>{ayarAcik=!ayarAcik;ciz();};
       ic.querySelectorAll("[data-kgit]").forEach(e=>e.onclick=()=>{if(typeof window.__kutuphaneZoom==="function"&&window.__kutuphaneVar&&window.__kutuphaneVar(e.dataset.kgit))window.__kutuphaneZoom(e.dataset.kgit);});}
     $("hatBaslik").onclick=()=>{const ic=$("hatIcerik"),ac=ic.style.display==="none";ic.style.display=ac?"block":"none";$("hatOk").textContent=ac?"▴":"▾";
