@@ -1959,3 +1959,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Seçili aralık süzgecine uyar (Tümü / 5 dk …). Dosya: hat_YYYYAAGG_SSDD_<aralık>.json → {surum, tarih, aralik, kpi(günlük sayılar), s1, s2, devam, sonuc}.
   iPhone'da paylaş menüsü açılır (navigator.share), olmazsa indirilir. Telefona yalnız bugün + dün kartları geldiği için dosyada da bu ikisi var.
 - Başka değişiklik yok. Test: /tmp/s285t.py (sahte GitHub, gerçek şifreleme) → düğme + dosya doğru, hata yok.
+- 27 Ara 03:30 ANALİZ (hat_20261227_0328_tumu.json, 🔢; bugün + dün): Sonuç 249 = 🎯3 27, ❌ 72, 🚫 150. Devam 142 (70'i 🎯1+'ya ulaşmış).
+  1) ❌ 72'nin 20'si önce 🎯1 (18) / 🎯2 (2) gördü, sonra döndü → ❌ sayıldı. 🎯1'e ulaşan toplam 47/99 = %47 (ekrandaki ✅ oranı %27).
+  2) 🎯1'i hiç görmeyen 52 ❌: 25'i 40+ mum sürünüp bozuldu; çoğu 🎯1 yolunun %0–50'sine gidip döndü. Bozulma hep "2 ters mum".
+  3) Aralık (🎯1+/sonuçlanan): 5m 43/80, 15m 2/11, 30m 1/5, 1h 1/2, 4h 0/1 (büyük aralıklar az ve Devam'da bekliyor).
+  4) Formasyon: LO · QM 12-07 02:50 en kötü (🎯3 1, ❌ 13); en iyi SH · QM 11-03 21:17 kısa (🎯3 7, 🎯1 sonra ❌ 5, ❌ 4). LO 16/41, SH 31/58 🎯1+.
