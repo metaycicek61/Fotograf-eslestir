@@ -2013,3 +2013,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 27 Ara 06:20 GÖZLEM (kullanıcı, ETH + BTC kartları): ikisi de 26 Ara 06:53 5 dk SH · Ayı flaması → 🎯1 ✓ 🎯2 ✓, sonra girişin üstüne döndü;
   bozulma sınırı %2 (kanal üstü) uzakta → 23 sa / 278 mumdur Devam'da. Kullanıcı: "5 dk'lık formasyonda 22 saati aşan bir süre sağlıklı değil — en önemli nokta burası";
   BTC + ETH aynı anda = aynı piyasa hareketi, sonucu etkiliyor. KARAR: kalsın, ne olacağına bakılacak (4. madde "yön doğru, tamamlanmadı" şimdilik yok).
+- 28 Ara 02:40 ANALİZ (hat_20261228_0240_tumu.json, s290; 🔢): SMC kurallı kayıt (smc1 alanı olan, ilk 27 Ara 07:40) 211, eski 188.
+  SMC eledi 107/211 (%51: kendi yapı 60, üst zaman 47); son 2 mum 21; musluk 3. Geçip sonuçlanan 50: 🎯3 16 (%32; 26 Ara %27) • 🎯1+ 27 (%54; 26 Ara %47).
+  Gainers/losers hariç: 37 sonuçlanan, 🎯3 %35. Aynı yaşta adil kıyas (5 dk, en az 100 mum yaşamış): 🎯3 100 mum içinde %10 → %15,
+  🎯1 %56 → %56, 🎯1 görmeden ❌ %23 → %33 (n=27, küçük). Aktif yeni 29 kayıttan 2'si 200+ mum (eski 63'ten 10) — yeni kayıtlar en çok 19 sa yaşında, kesin değil.
+  EKSİK: elenenlerin 8 mumluk iz sonucu dosyada yok (izler kütüphanede) → "elenmeseydi ne olurdu" ölçülemedi. Sonuç: hafif iyileşme, kanıt değil; 1–2 gün daha.
