@@ -5728,7 +5728,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="27Ara-s288";
+const HZ_SURUM="27Ara-s289";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8552,7 +8552,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           const kt=sonra.find(k=>k.t<=sonT2&&(x.yon>0?k.l<=sn:k.h>=sn));
           if(kt){x.durum="elendi2";x.elT=kt.t;x.sebep="Adım 1: fiyat ters yönde %"+x.a1Pay.toFixed(2).replace(".",",")+" payı aştı (musluk %"+a1Oran(x)+")";}
           else if(!x.adim1&&tam.length>=1){let sm=null;if(!window.__SY_SMC_YOK){sm=await smcYon(x,tam[0].t,80);x.smc1=sm?sm.y:null;} /* s286: 🧭 SMC Sıkı 1 */
+            let su=null;if(!(sm&&sm.y===-x.yon)&&!window.__SY_SMC_UST_YOK){su=await smcYonUst(x,tam[0].t);x.smcU=su?su.y:null;} /* s289: 🧭 üst zaman */
+            const UAD={"15m":"15 dk","1h":"1 sa","4h":"4 sa","1d":"1 gün"};
             if(sm&&sm.y===-x.yon){x.durum="elendi2";x.elT=tam[0].t;x.sebep="Adım 1: 🧭 SMC yapı ters (son kırılım "+(sm.y>0?"↑":"↓")+")";}
+            else if(su&&su.y===-x.yon){x.durum="elendi2";x.elT=tam[0].t;x.sebep="Adım 1: 🧭 SMC üst zaman ("+(UAD[su.ar]||su.ar)+") yapı ters (son kırılım "+(su.y>0?"↑":"↓")+")";}
             else{x.adim1=true;x.adim1T=tam[0].t;}}
           kademeIsle(x,sonra.filter(k=>k.t<=sonT2),kt?kt.t:null);} /* s254: 🎯1/🎯2 işareti (kayıt bitmez) */
         if(x.durum==="aday"&&!SY(x)&&!x.adim1&&tam.length>=1){const k1=tam[0];let tersK;
@@ -8698,6 +8701,15 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       const K=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],kapanis:k[6]})).filter(k=>k.t<=refT&&Date.now()>k.kapanis);
       return K.length>=20?smcYonHesap(K):null;}catch(_){return null;}}
   window.__smcYonHesap=smcYonHesap;
+  /* 27Ara-s289 (kullanıcı: "madem SMC kullanıyoruz tam kullanmamız lazım; SMC için ideal ölçüyü kullanalım"): 🧭 ÜST ZAMAN YAPISI (HTF yönü).
+     Klasik SMC yukarıdan aşağı okuma: 5 dk → 1 sa, 15 dk → 4 sa, 30 dk → 4 sa, 1 sa → 1 gün, 4 sa → 1 gün. Üst zamanın son 80 mumu (kontrol anında
+     KAPANMIŞ olanlar), aynı BOS kuralı; son kırılım formasyonun tersiyse Sıkı 1'de elenir. Kırılım yok / veri yok → eleme yok. Kapatmak: window.__SY_SMC_UST_YOK=true. */
+  const SMC_UST={"1m":"15m","3m":"15m","5m":"1h","15m":"4h","30m":"4h","1h":"1d","4h":"1d"};
+  async function smcYonUst(x,refT){const ua=SMC_UST[x.ar||"15m"];if(!ua)return null;
+    try{const iv=arDk(x.ar||"15m")*60000,son=refT+iv-1,yol="klines?symbol="+x.sym+"&interval="+ua+"&limit=81&endTime="+son;
+      const {veri}=x.fut?await getir("/fapi/v1/"+yol,8000,FKAYNAKLAR):await getir("/api/v3/"+yol);if(!Array.isArray(veri)||veri.length<20)return null;
+      const K=veri.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],kapanis:k[6]})).filter(k=>k.kapanis<=son&&Date.now()>k.kapanis).slice(-80);
+      if(K.length<20)return null;const r=smcYonHesap(K);r.ar=ua;return r;}catch(_){return null;}}
   async function devamMumlar(x){
     const iv=arDk(x.ar||"15m")*60000,gerek=Math.max(2,Math.ceil((Date.now()-x.t0)/iv)+2),P=1000;
     const al=async q=>{const yol="klines?symbol="+x.sym+"&interval="+x.ar+q;

@@ -1993,3 +1993,13 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   uzun süreli formasyon yakalamak". Sıkı 1 = genel yapı (formasyonu aradığımız 80 mum), Sıkı 2 = yakın yapı (en uzun formasyon 55).
 - Kural aynı (3+3 fraktal BOS, son kırılım ters → elenir; kırılım yok/veri yok → geçer). Test /tmp/s288t.py: istekler 80 ve 55 mum, sonuçlar s286 ile aynı, hata yok.
 - Ölçü: yarın 📤 dosyası → geçenlerin ✅/❌ ve 🎯3 oranı; SMC ile elenenlerin 8 mum izi (elenmeseydi ne olurdu).
+
+## 27Ara-s289 — 🧭 SMC üst zaman yapısı (HTF yönü) — Sıkı 1
+- Kullanıcı: "1 ile 3 ideal, şu anda yapılabilir … madem SMC kullanıyoruz tam kullanmamız lazım; SMC için ideal ölçüyü kullanalım".
+- Yukarıdan aşağı okuma: 5 dk → 1 sa, 15 dk → 4 sa, 30 dk → 4 sa, 1 sa → 1 gün, 4 sa → 1 gün. Üst zamanın son 80 KAPANMIŞ mumu, aynı BOS kuralı.
+  Sıkı 1'de (kendi aralığı 80 mum geçtikten sonra) üst zamanın son kırılımı formasyonun tersiyse elenir:
+  sebep "Adım 1: 🧭 SMC üst zaman (1 sa) yapı ters (son kırılım ↓)". Kayıtta x.smcU. Kırılım yok / veri yok → eleme yok. Kapatmak: window.__SY_SMC_UST_YOK=true.
+- Test /tmp/s289t.py: üst zaman ↓ + LO → elendi; diğer 3 durum s288 ile aynı; istekler 1h/81; hata yok.
+- 3. madde (kaplumbağa) için VERİ BULGUSU (26 Ara, 🔢): sürünüp bozulan 25 kaydın 13'ü zaten ek tarama (24 sa aralık ≥ %4, kaplumbağasız) listesinden
+  → 24 sa aralık süzgeci işe yaramazdı. Asıl ayıran: 🎯 adımının fiyata oranı. Medyan: 🎯3 %0,78 • 🎯1 sonra ❌ %1,35 • ❌ %2,01.
+  5 dk'da adım ≤ %1 olanlarda 🎯3 oranı %56 (hepsinde %32); 18/26 🎯3 kalır, 40/54 ❌ gider. Tek gün — karar kullanıcıda.
