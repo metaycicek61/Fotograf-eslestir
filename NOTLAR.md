@@ -2003,3 +2003,4 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 3. madde (kaplumbağa) için VERİ BULGUSU (26 Ara, 🔢): sürünüp bozulan 25 kaydın 13'ü zaten ek tarama (24 sa aralık ≥ %4, kaplumbağasız) listesinden
   → 24 sa aralık süzgeci işe yaramazdı. Asıl ayıran: 🎯 adımının fiyata oranı. Medyan: 🎯3 %0,78 • 🎯1 sonra ❌ %1,35 • ❌ %2,01.
   5 dk'da adım ≤ %1 olanlarda 🎯3 oranı %56 (hepsinde %32); 18/26 🎯3 kalır, 40/54 ❌ gider. Tek gün — karar kullanıcıda.
+- 27 Ara 04:50 KARAR (kullanıcı): 3. madde (kaplumbağa / hedef adımı süzgeci) YAPILMAYACAK şimdilik — "elle manuel elenir, takipten çıkarız".
