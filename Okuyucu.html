@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="28Ara-s294";
+const HZ_SURUM="28Ara-s295";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8410,14 +8410,17 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      göre puan artışı veya düşüşü sağlamak; ilk adımımız bu"): Sıkı 2'ye GEÇEN (adim1) kaydın 🎯 değmeleri (Sıkı 1'dekiler dahil) +1'er;
      Sıkı 2'de elenirse kazandığı kadar GERİ (s2 = −kazanç → net 0); hiç değmeden elenen 0; Sıkı 2'ye geçemeyen 0. Sıkı 2 sonrası: değmeler +1'er,
      hiç değmeden bozulan −1 (değişmedi). Defter "puanDefter4" (yeniden kurulur). */
-  const PUAN_A="puanDefter4";let PUAN=[];try{PUAN=JSON.parse(localStorage.getItem(PUAN_A)||"[]");if(!Array.isArray(PUAN))PUAN=[];}catch(_){PUAN=[];}
+  /* 28Ara-s295 (kullanıcı: "Devam'da elendiği için sonuçta yer almamalı … puanlama yalnızca hedefe değenlerde olmalı"): 🎯1'e HİÇ değmeden bozulan
+     artık −1 ALMAZ (0). Puan yalnız 🎯 değmelerinden: Sıkı 2 sonrası her 🎯 +1; Sıkı 2'de elenen kazandığını geri verir (net 0). Defter "puanDefter5"
+     (cihazdaki takip kayıtlarından yeniden kurulur; s279 defteri "boz −1" içeriyordu). */
+  const PUAN_A="puanDefter5";let PUAN=[];try{PUAN=JSON.parse(localStorage.getItem(PUAN_A)||"[]");if(!Array.isArray(PUAN))PUAN=[];}catch(_){PUAN=[];}
   const PUAN_ID=new Set(PUAN.map(k=>k.k));
   function puanOlaylar(x){const E=[];if(!x.adim1)return E; /* Sıkı 2'ye geçmeyen: puan yok */
     let kaz=0;const hd=x.durum==="hedef";
     if(KAD(x)){for(let n=1;n<=3;n++)if(x["k"+n+"T"]||(hd&&n===3)){E.push(["k"+n,1]);kaz++;}}
     else if(hd){E.push(["k1",1]);kaz++;}
     if(x.durum==="elendi2"&&!x.teyitT){if(kaz)E.push(["s2",-kaz]);}
-    else if(x.durum==="bozuldu"&&!kaz)E.push(["boz",-1]);return E;}
+    return E;} /* s295: "boz −1" kaldırıldı */
   function puanYaz(x){let d=false;try{const id0=(SY(x)?"":"G|")+x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+x.ad;
     for(const[tip,p]of puanOlaylar(x)){const id=id0+"|"+tip;if(PUAN_ID.has(id))continue;PUAN_ID.add(id);PUAN.push({k:id,r:id0,ad:x.ad,ar:x.ar||"?",c:x.coin,tip,p,t:Date.now()});d=true;}
     if(d){if(PUAN.length>8000)PUAN=PUAN.slice(-8000);try{localStorage.setItem(PUAN_A,JSON.stringify(PUAN));}catch(_){}}}catch(_){}return d;}

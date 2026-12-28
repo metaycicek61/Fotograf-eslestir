@@ -2049,3 +2049,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   "❌ Hedefe değmeden bozulanlar (n)" (s167'deki 🚫 alt başlığı gibi).
 - DEĞİŞMEYEN (ölçüm dürüst kalsın): gün satırındaki ✅/❌/🚫 sayıları, başarı %, puan/kasa, 📤 dosyası.
 - Test /tmp/s294t.py: hedef + 🎯1'li bozuldu görünür; 🎯1'siz bozuldu alt başlıkta; Sonuç sayısı 2; hata yok.
+
+## 28Ara-s295 — 🏅 puan yalnız 🎯 değmelerinden: hiç değmeden bozulan −1 ALMAZ
+- Kullanıcı: "Bu kayıtlar sonuçta elenmedi, Devam'da elendiği için sonuçta yer almamalı, Devam'da elenmişlerde kalmalı; puanlama yalnızca hedefe değenlerde olmalı.
+  Sonuç kısmında 3 günlük veride 🎯1, 🎯2, 🎯3'e değenleri zamana göre sıralayacağız, sonuçlar tam çıkınca birkaç gün sonra; ona göre devam edeceğiz."
+- puanOlaylar: "boz −1" kaldırıldı. Kalan: Sıkı 2 sonrası her 🎯 +1; Sıkı 2'de elenen kazandığını geri verir (net 0); Sıkı 1'de elenen 0.
+  Defter "puanDefter5" — cihazdaki takip kayıtlarından yeniden kurulur (eski 4 bırakıldı). Kasadaki "Eksi" artık yalnız Sıkı 2 geri almaları.
+- Test /tmp/s295t.py: hiç değmeden bozulan deftere yazılmıyor; hata yok.
+- SIRADA (s296): ana ekran ve hat'ta "🧪 Devam'da elenenler" adıyla (s294'teki alt başlık). İLERİDE (birkaç gün sonra): 🎯1/🎯2/🎯3 değme süreleri sıralaması.
