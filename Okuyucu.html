@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="29Ara-s298";
+const HZ_SURUM="29Ara-s299";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8418,13 +8418,17 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   /* 29Ara-s298 (kullanıcı: "Sıkı 1 hariç (iğne ile değen), Sıkı 2'de, Devam'da elenenler puan kaybetsin ki 100'den aşağı düşsün ve formasyon kendi kendine
      eksiye ya da aşağıya gelsin"): Sıkı 1'de elenen 0 (değişmedi) • Sıkı 2'de elenen NET −1 (eskiden net 0) • Devam'da hedefe değmeden bozulan −1 (s297).
      🎯 değmeleri +1'er (değişmedi). Kasa başlangıcı formasyon başına 100 → zayıf formasyon 100'ün altına iner. Defter "puanDefter7" (yeniden kurulur). */
-  const PUAN_A="puanDefter7";let PUAN=[];try{PUAN=JSON.parse(localStorage.getItem(PUAN_A)||"[]");if(!Array.isArray(PUAN))PUAN=[];}catch(_){PUAN=[];}
+  /* 29Ara-s299 (kullanıcı: "Hedef 1'e Sıkı 1'de iğne değip 1 puan alan Sıkı 2'de elenirse eksi puan alır, formasyon puanlaması 0 olur; Sıkı 2 ve Devam'da
+     hedef 1 için 1, hedef 2 için 2, hedef 3 için 3 puan alır; eğer hedefe Sıkı 2'de değmez elenirse −1, Devam'da elenirse −1 alır"):
+     Sıkı 1'de elenen 0 • Sıkı 1'de değip Sıkı 2'de elenen net 0 • Sıkı 2'de hiç değmeden elenen −1 • 🎯1 = 1, 🎯2 = 2, 🎯3 = 3 (her değme +1, toplam)
+     • 🎯1+ alıp bozulan kazandığını korur • Devam'da hiç değmeden bozulan −1. Defter "puanDefter8" (yeniden kurulur). */
+  const PUAN_A="puanDefter8";let PUAN=[];try{PUAN=JSON.parse(localStorage.getItem(PUAN_A)||"[]");if(!Array.isArray(PUAN))PUAN=[];}catch(_){PUAN=[];}
   const PUAN_ID=new Set(PUAN.map(k=>k.k));
   function puanOlaylar(x){const E=[];if(!x.adim1)return E; /* Sıkı 2'ye geçmeyen: puan yok */
     let kaz=0;const hd=x.durum==="hedef";
     if(KAD(x)){for(let n=1;n<=3;n++)if(x["k"+n+"T"]||(hd&&n===3)){E.push(["k"+n,1]);kaz++;}}
     else if(hd){E.push(["k1",1]);kaz++;}
-    if(x.durum==="elendi2"&&!x.teyitT){E.push(["s2",-(kaz+1)]);} /* s298: Sıkı 2'de elenen −1 (Sıkı 1 değmeleri de geri) → net −1 */
+    if(x.durum==="elendi2"&&!x.teyitT){E.push(["s2",kaz?-kaz:-1]);} /* s299: Sıkı 1'de iğneyle değip Sıkı 2'de elenen → net 0; hiç değmeden Sıkı 2'de elenen −1 */
     else if(x.durum==="bozuldu"&&!kaz)E.push(["boz",-1]); /* s297: geri geldi — hedefe hiç değmeden bozulan (🧪❌ Devam'da elenen) −1 */
     return E;}
   function puanYaz(x){let d=false;try{const id0=(SY(x)?"":"G|")+x.sym+"|"+(x.ar||"")+"|"+(x.ilkT0||x.t0)+"|"+x.ad;

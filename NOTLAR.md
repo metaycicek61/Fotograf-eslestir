@@ -2086,3 +2086,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kural: Sıkı 1'de elenen 0 (musluk/iğne ve Sıkı 1 SMC elemeleri dahil) • Sıkı 2'de elenen NET −1 (Sıkı 1 değmeleri de geri alınır)
   • Devam'da hedefe hiç değmeden bozulan −1 • Sıkı 2 sonrası her 🎯 +1 • 🎯1+ alıp bozulan kazandığını korur. Defter "puanDefter7".
 - Test /tmp/s298t.py: 🎯 +; 🎯1'li bozulan +1; değmeden bozulan −1; Sıkı 1'de 🎯1 değip Sıkı 2'de elenen +1 −2 = −1; Sıkı 1'de elenen yok; hata yok.
+
+## 29Ara-s299 — 🏅 puan kuralı kullanıcının tarifiyle (s298 düzeltmesi)
+- Kullanıcı: "Hedef 1'e Sıkı 1'de iğne değip 1 puan alan, Sıkı 2'de elenirse eksi puan alır, formasyon puanlaması 0 olur. Sıkı 2 ve Devam'da hedef 1 için 1,
+  hedef 2 için 2, hedef 3 için 3 puan alır. Eğer hedefe Sıkı 2'de değmez elenirse −1, Devam'da elenirse −1 alır."
+- Kural: Sıkı 1'de elenen 0 • Sıkı 1'de 🎯 değip Sıkı 2'de elenen NET 0 • Sıkı 2'de hiç değmeden elenen −1 • 🎯1 = 1, 🎯2 = 2, 🎯3 = 3 (toplam)
+  • 🎯1+ alıp bozulan kazandığını korur • Devam'da hiç değmeden bozulan −1. Defter "puanDefter8".
+- Test /tmp/s299t.py: Sıkı 1 değmeli Sıkı 2 elemesi +1 −1 = 0; değmeden Sıkı 2 elemesi −1; değmeden bozulan −1; Sıkı 1 elemesi yok; hata yok.
