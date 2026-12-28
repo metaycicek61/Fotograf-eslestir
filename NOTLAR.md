@@ -2018,3 +2018,13 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Gainers/losers hariç: 37 sonuçlanan, 🎯3 %35. Aynı yaşta adil kıyas (5 dk, en az 100 mum yaşamış): 🎯3 100 mum içinde %10 → %15,
   🎯1 %56 → %56, 🎯1 görmeden ❌ %23 → %33 (n=27, küçük). Aktif yeni 29 kayıttan 2'si 200+ mum (eski 63'ten 10) — yeni kayıtlar en çok 19 sa yaşında, kesin değil.
   EKSİK: elenenlerin 8 mumluk iz sonucu dosyada yok (izler kütüphanede) → "elenmeseydi ne olurdu" ölçülemedi. Sonuç: hafif iyileşme, kanıt değil; 1–2 gün daha.
+
+## 28Ara-s291 — 🧭 BTC yapısı eşiği (Sıkı 1, yalnız 🔢)
+- Kullanıcı: "BTC ile aynı yönde gidenler diye bir eleme … dk özelliğine göre BTC'nin SMC'si ile yakalananın SMC'sini eşleştirip ayrıma tabi tutmak …
+  daha net tablo ve hızda düşme yoksa ideal". Dayanak (28 Ara analizi): SMC'li 16 🎯3'ün 12'si BTC ile aynı yönde ve hızlı (5–86 mum);
+  BTC'ye ters 4'ü (CAP, TOWNS, RECALL, OGN) 10–18 saat süründü.
+- Kural: Sıkı 1'de, kendi SMC (80) ve üst zaman geçtikten sonra, AYNI aralık ve AYNI kontrol mumunda BTCUSDT vadeli son 80 mum, aynı BOS kuralı.
+  BTC son kırılımı formasyonun tersiyse elenir: "Adım 1: 🧭 BTC yapısı ters (BTC son kırılım ↓/↑)". Kayıtta x.smcB.
+  Muaf: FG/FL (gainers/losers), BTCUSDT, ETHUSDT. BTC'de kırılım yok / veri yok → eleme yok. Kapatmak: window.__SY_SMC_BTC_YOK=true.
+- Hız: aralık × mum başına TEK BTC isteği (önbellek, tüm coinler paylaşır). Test /tmp/s291t.py: BTC ↓ → LO elendi; FG muaf → Devam;
+  diğerleri s289 ile aynı; BTC isteği 1 kez; hata yok.

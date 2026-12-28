@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="27Ara-s290";
+const HZ_SURUM="28Ara-s291";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8559,7 +8559,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
             const UAD={"15m":"15 dk","1h":"1 sa","4h":"4 sa","1d":"1 gün"};
             if(sm&&sm.y===-x.yon){x.durum="elendi2";x.elT=tam[0].t;x.sebep="Adım 1: 🧭 SMC yapı ters (son kırılım "+(sm.y>0?"↑":"↓")+")";}
             else if(su&&su.y===-x.yon){x.durum="elendi2";x.elT=tam[0].t;x.sebep="Adım 1: 🧭 SMC üst zaman ("+(UAD[su.ar]||su.ar)+") yapı ters (son kırılım "+(su.y>0?"↑":"↓")+")";}
-            else{x.adim1=true;x.adim1T=tam[0].t;}}
+            else{let sb=null;const muaf=x.liste==="FG"||x.liste==="FL"||x.sym==="BTCUSDT"||x.sym==="ETHUSDT"; /* s291: 🧭 BTC yapısı */
+              if(!muaf&&!window.__SY_SMC_BTC_YOK){sb=await smcBtc(x.ar||"15m",tam[0].t);x.smcB=sb?sb.y:null;}
+              if(sb&&sb.y===-x.yon){x.durum="elendi2";x.elT=tam[0].t;x.sebep="Adım 1: 🧭 BTC yapısı ters (BTC son kırılım "+(sb.y>0?"↑":"↓")+")";}
+              else{x.adim1=true;x.adim1T=tam[0].t;}}}
           kademeIsle(x,sonra.filter(k=>k.t<=sonT2),kt?kt.t:null);} /* s254: 🎯1/🎯2 işareti (kayıt bitmez) */
         if(x.durum==="aday"&&!SY(x)&&!x.adim1&&tam.length>=1){const k1=tam[0];let tersK;
           if(x.kanal){const b=kanalDeg(x.kanal,k1.t);tersK=x.yon>0?k1.c<b.alt:k1.c>b.ust;}
@@ -8707,6 +8710,14 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   /* 27Ara-s289 (kullanıcı: "madem SMC kullanıyoruz tam kullanmamız lazım; SMC için ideal ölçüyü kullanalım"): 🧭 ÜST ZAMAN YAPISI (HTF yönü).
      Klasik SMC yukarıdan aşağı okuma: 5 dk → 1 sa, 15 dk → 4 sa, 30 dk → 4 sa, 1 sa → 1 gün, 4 sa → 1 gün. Üst zamanın son 80 mumu (kontrol anında
      KAPANMIŞ olanlar), aynı BOS kuralı; son kırılım formasyonun tersiyse Sıkı 1'de elenir. Kırılım yok / veri yok → eleme yok. Kapatmak: window.__SY_SMC_UST_YOK=true. */
+  /* 28Ara-s291 (kullanıcı: "BTC ile aynı yönde gidenler diye bir eleme … dk özelliğine göre bakıp BTC'nin SMC'si ile yakalananın SMC'sini eşleştirip
+     ayrıma tabi tutmak … daha net tablo ve hızda düşme yoksa ideal"): 🧭 BTC YAPISI. Aynı aralıkta, aynı kontrol mumunda BTCUSDT (vadeli) son 80 mum,
+     aynı BOS kuralı. BTC'nin son kırılımı formasyonun tersiyse Sıkı 1'de elenir. Muaf: gainers/losers (FG/FL — BTC'den kopuk), BTC ve ETH'nin kendisi.
+     BTC'de kırılım yok / veri yok → eleme yok. Hız: aralık × mum başına TEK istek, tüm coinler paylaşır. Kapatmak: window.__SY_SMC_BTC_YOK=true. */
+  const smcBtcOnb=new Map();
+  function smcBtc(ar,refT){const k=ar+"|"+refT;if(!smcBtcOnb.has(k)){if(smcBtcOnb.size>60)smcBtcOnb.clear();
+      smcBtcOnb.set(k,smcYon({sym:"BTCUSDT",ar,fut:true},refT,80).then(r=>{if(!r)smcBtcOnb.delete(k);return r;}));}
+    return smcBtcOnb.get(k);}
   const SMC_UST={"1m":"15m","3m":"15m","5m":"1h","15m":"4h","30m":"4h","1h":"1d","4h":"1d"};
   async function smcYonUst(x,refT){const ua=SMC_UST[x.ar||"15m"];if(!ua)return null;
     try{const iv=arDk(x.ar||"15m")*60000,son=refT+iv-1,yol="klines?symbol="+x.sym+"&interval="+ua+"&limit=81&endTime="+son;
