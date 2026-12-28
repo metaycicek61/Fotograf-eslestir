@@ -2080,3 +2080,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Defter "puanDefter6" (cihazdaki kayıtlardan yeniden kurulur). Gösterim s296 gibi (🧪❌ Devam'da elenenler) — değişmedi.
 - Test /tmp/s297t.py (kad=1 gerçek kayıt gibi): 🎯 → +, 🎯1'li bozulan +1, hiç değmeden bozulan −1; hata yok.
 - AÇIK SORU (kullanıcıya soruldu): sıralama toplam puan yerine kayıt başına puan mı olsun?
+
+## 29Ara-s298 — 🏅 Sıkı 2'de elenen de puan kaybeder (net −1)
+- Kullanıcı: "Sıkı 1 hariç (iğne ile değen), Sıkı 2'de, Devam'da elenenler puan kaybetsin ki 100'den aşağı düşsün ve formasyon kendi kendine eksiye ya da aşağıya gelsin".
+- Kural: Sıkı 1'de elenen 0 (musluk/iğne ve Sıkı 1 SMC elemeleri dahil) • Sıkı 2'de elenen NET −1 (Sıkı 1 değmeleri de geri alınır)
+  • Devam'da hedefe hiç değmeden bozulan −1 • Sıkı 2 sonrası her 🎯 +1 • 🎯1+ alıp bozulan kazandığını korur. Defter "puanDefter7".
+- Test /tmp/s298t.py: 🎯 +; 🎯1'li bozulan +1; değmeden bozulan −1; Sıkı 1'de 🎯1 değip Sıkı 2'de elenen +1 −2 = −1; Sıkı 1'de elenen yok; hata yok.
