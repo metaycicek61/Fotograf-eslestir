@@ -2029,3 +2029,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Hız: aralık × mum başına TEK BTC isteği (önbellek, tüm coinler paylaşır). Test /tmp/s291t.py: BTC ↓ → LO elendi; FG muaf → Devam;
   diğerleri s289 ile aynı; BTC isteği 1 kez; hata yok.
 - 28 Ara 03:24 KARAR (kullanıcı): ayrıntıda boğulmayalım; amaç daha başarılı olanları seçmek, olumlu elemeleri YAVAŞ YAVAŞ ekle. Elenenlerin iz ölçümü şimdilik YOK. Sıradaki aday süzgeç: 🎯 hedef adımı büyüklüğü (iki gündür ❌ ile 🎯3 arasında en net ayrım) — s291 sonucu görüldükten sonra.
+
+## 28Ara-s292 — 📡 hat (telefon) 📒 Sonuç: 🚫 elenenler kartlarda gösterilmez
+- Kullanıcı (ADA 15 dk LO · QM 02:50 kartı, "ELENDİ • puan yok (Adım 1)", 0 dk): "Bu kaydın sonuçta olmaması lazım değil mi".
+- Sonuç düğmesindeki sayı ve kartlar yalnız 🎯 + ❌. 🚫 sayısı gün satırında kalır. 📤 dosyasında elenenler YİNE VAR (analiz için).
+  Tabletin kendi ekranı zaten ayırıyordu (elenenler ayrı alt grup) — değişmedi.
+- Test /tmp/s292t.py: elenen ADA kartı ekranda yok, Sonuç düğmesi elenenleri saymıyor, 📤 dosyasında var; hata yok.
