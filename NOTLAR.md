@@ -2028,3 +2028,4 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Muaf: FG/FL (gainers/losers), BTCUSDT, ETHUSDT. BTC'de kırılım yok / veri yok → eleme yok. Kapatmak: window.__SY_SMC_BTC_YOK=true.
 - Hız: aralık × mum başına TEK BTC isteği (önbellek, tüm coinler paylaşır). Test /tmp/s291t.py: BTC ↓ → LO elendi; FG muaf → Devam;
   diğerleri s289 ile aynı; BTC isteği 1 kez; hata yok.
+- 28 Ara 03:24 KARAR (kullanıcı): ayrıntıda boğulmayalım; amaç daha başarılı olanları seçmek, olumlu elemeleri YAVAŞ YAVAŞ ekle. Elenenlerin iz ölçümü şimdilik YOK. Sıradaki aday süzgeç: 🎯 hedef adımı büyüklüğü (iki gündür ❌ ile 🎯3 arasında en net ayrım) — s291 sonucu görüldükten sonra.
