@@ -2072,3 +2072,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   FORMASYON (🎯3 sayı, oran, ortanca dk): 21:17 kısa 19 %59 630 • Ayı flaması 17 %50 435 • Ayı bayrağı 15 %43 2480 (yavaş) • QM 04:08 11 %46 430
   • Alçalan üçgen 11 %52 615 • Ayı dikdörtgeni 11 %39 1800 • SH Simetrik üçgen 8 %67 940 • 21:16 kısa 7 %58 280. EN KÖTÜ: LO · QM 12-07 02:50 6/46 %13
   (en çok kayıt veren), SH · QM 11-03 21:15 2/14, Ters kahve fincanı 4/19, OBO 3/14 (çok yavaş). SH formasyonlar LO'dan belirgin iyi.
+
+## 29Ara-s297 — 🏅 s295 GERİ ALINDI: hedefe hiç değmeden bozulan yine −1
+- Kullanıcı: "Bozulan formasyonlar puan kaybetmesi lazım, neden kaybetmiyor, sonuca girmediği için mi?" → sebep s295 idi (gösterimle ilgisi yok).
+  Yan etki görülmüştü: −1 yokken çok kayıt veren zayıf formasyon puan biriktiriyor (LO · QM 12-07 02:50: 39 puan / 46 kayıt = 0,85, 6. sıra).
+- Kural (s279 ile aynı): Sıkı 2 sonrası her 🎯 +1 • 🎯1+ alıp bozulan kazandığını korur • 🎯1'e hiç değmeden bozulan −1 • Sıkı 2'de elenen net 0 • Sıkı 1'de elenen 0.
+  Defter "puanDefter6" (cihazdaki kayıtlardan yeniden kurulur). Gösterim s296 gibi (🧪❌ Devam'da elenenler) — değişmedi.
+- Test /tmp/s297t.py (kad=1 gerçek kayıt gibi): 🎯 → +, 🎯1'li bozulan +1, hiç değmeden bozulan −1; hata yok.
+- AÇIK SORU (kullanıcıya soruldu): sıralama toplam puan yerine kayıt başına puan mı olsun?
