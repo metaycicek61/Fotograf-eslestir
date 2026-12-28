@@ -2065,3 +2065,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 📡 hat: 🧪 Devam sekmesinin altında aynı kapalı başlık (bugün + dün).
 - DEĞİŞMEYEN: gün satırı ✅/❌/🚫, başarı %, 📤 dosyası. Puan: s295 (bunlar 0).
 - Test /tmp/s296t.py (ana ekran) + /tmp/s296h.py (hat): başlık (1), açınca kart görünür, Sonuç 0; hata yok.
+- 29 Ara 02:25 ANALİZ (3 dosya birleşik, tekrarsız 895 🔢 kayıt; 25 Ara 17:00 → 29 Ara 02:15). Sıkı geçen 419.
+  DÖNEM KIYASI (sonuçlanan: 🎯3 % / hedefe değmeden ❌ %) — eski 214: %39 / %33 • SMC (s286–s290) 76: %46 / %34 • SMC+BTC (s291+, 28 Ara 03:30 sonrası) 55: %51 / %24.
+  5 dk aynı yaş (ilk 100 mum): 🎯3 %10 → %33 → %48 • 🎯1 %56 → %67 → %91 • değmeden ❌ %23 → %28 → %3 (n = 133 / 60 / 33; küçük, piyasa günleri farklı).
+  SÜRE (Sıkı 2'den sonra ortanca, mum): 5 dk 🎯1 22 / 🎯2 59 / 🎯3 100 • 15 dk 12 / 50 / 77 • 30 dk 10 / 38 / 60 • 1 sa 12 / 40 / 35.
+  FORMASYON (🎯3 sayı, oran, ortanca dk): 21:17 kısa 19 %59 630 • Ayı flaması 17 %50 435 • Ayı bayrağı 15 %43 2480 (yavaş) • QM 04:08 11 %46 430
+  • Alçalan üçgen 11 %52 615 • Ayı dikdörtgeni 11 %39 1800 • SH Simetrik üçgen 8 %67 940 • 21:16 kısa 7 %58 280. EN KÖTÜ: LO · QM 12-07 02:50 6/46 %13
+  (en çok kayıt veren), SH · QM 11-03 21:15 2/14, Ters kahve fincanı 4/19, OBO 3/14 (çok yavaş). SH formasyonlar LO'dan belirgin iyi.
