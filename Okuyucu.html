@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="28Ara-s292";
+const HZ_SURUM="28Ara-s293";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8967,7 +8967,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
        • 🔒 Sıkı (sıkı onaylı, devam (kanal/teyit) bekleniyor) • 🧪 Devam (hedef/bozulma takibi) • 📒 Sonuç. Kurallar değişmedi; yalnız ayrı başlıklar. */
     /* s196: Eşleşme = son 1 saatte bulunanlar (nerede oldukları) • Sıkı = Adım 1 + Adım 2 (tüm adaylar) */
     const adyE=TKS.filter(x=>(Date.now()-(x.zaman||0))<3600000).sort((a,b)=>(b.zaman||0)-(a.zaman||0)),adyS=ady,adyS1=ady.filter(x=>!x.adim1),adyS2=ady.filter(x=>x.adim1);
-    {const say={esl:adyE.length,siki:adyS.length,devam:akt.length,sonuc:TKS.filter(x=>BITEN.has(x.durum)).length};
+    {const say={esl:adyE.length,siki:adyS.length,devam:akt.length,sonuc:TKS.filter(x=>BITEN.has(x.durum)&&x.durum!=="elendi2").length}; /* s293: 📒 Sonuç sayısı 🚫 elenenleri saymaz (kullanıcı: "yanlış kayıtlar sonuçta görünmesin") */
      const onN=ady.filter(x=>x.sikiOk).length,ynN=ady.filter(x=>!x.sikiOk&&!(x.r2N>0)).length; /* s166/s170 */
      document.querySelectorAll("[data-tsay]").forEach(e=>{e.textContent=say[e.dataset.tsay]+(takipSekme===e.dataset.tsay?" ▴":" ▾");});
      document.querySelectorAll("[data-tsekme]").forEach(b=>{b.style.outline=takipSekme===b.dataset.tsekme?"3px solid #fff":"none";});} /* s136: sayılar oran sanılmasın */

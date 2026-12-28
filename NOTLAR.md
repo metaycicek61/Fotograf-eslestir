@@ -2035,3 +2035,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Sonuç düğmesindeki sayı ve kartlar yalnız 🎯 + ❌. 🚫 sayısı gün satırında kalır. 📤 dosyasında elenenler YİNE VAR (analiz için).
   Tabletin kendi ekranı zaten ayırıyordu (elenenler ayrı alt grup) — değişmedi.
 - Test /tmp/s292t.py: elenen ADA kartı ekranda yok, Sonuç düğmesi elenenleri saymıyor, 📤 dosyasında var; hata yok.
+
+## 28Ara-s293 — ana ekran 📒 Sonuç sayısı 🚫 elenenleri saymaz
+- Kullanıcı: "sadece yanlış kayıtlar sonuçta görünmesin şimdilik, yeterli". Ana ekrandaki Sonuç düğmesi (ör. 416) elenenleri de sayıyordu → artık yalnız 🎯 + ❌.
+  Gün satırlarında elenenler zaten ayrı ve kapalı alt başlıkta (s167), değişmedi; başarı % zaten elenenleri katmıyordu.
+- Önerilip ŞİMDİLİK YAPILMAYANLAR (kullanıcı "yeterli"): karttaki eski "benzerlik % (eşik %)" yazısı → 📏 mum farkı; aynı coin aynı anda LO + SH → ikisini de ele.
+- Test /tmp/s293t.py: 🎯1 + ❌1 + 🚫2 → Sonuç 2; hata yok.
