@@ -2041,3 +2041,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Gün satırlarında elenenler zaten ayrı ve kapalı alt başlıkta (s167), değişmedi; başarı % zaten elenenleri katmıyordu.
 - Önerilip ŞİMDİLİK YAPILMAYANLAR (kullanıcı "yeterli"): karttaki eski "benzerlik % (eşik %)" yazısı → 📏 mum farkı; aynı coin aynı anda LO + SH → ikisini de ele.
 - Test /tmp/s293t.py: 🎯1 + ❌1 + 🚫2 → Sonuç 2; hata yok.
+
+## 28Ara-s294 — 📒 Sonuç kartları: 🎯1'e hiç değmeden bozulanlar gösterilmez
+- Kullanıcı (1000PEPE LO · QM 02:50 ve GAINERS LO flama kartları, kademe 🎯1– 🎯2– 🎯3–): "fiyata değmeyen bozulan kayıt bunlar … sonuçta olmaması gerek".
+  (Claude: bunlar Devam'a girmiş gerçek ❌, gizlemek başarıyı şişirir dedi; kullanıcı kararını korudu.)
+- Gösterim: 📡 hat Sonuç kartları + sayısı ve ana ekran Sonuç sayısı = 🎯 + (🎯1+ alıp bozulan). Ana ekranda gün içinde ayrı, KAPALI alt başlık:
+  "❌ Hedefe değmeden bozulanlar (n)" (s167'deki 🚫 alt başlığı gibi).
+- DEĞİŞMEYEN (ölçüm dürüst kalsın): gün satırındaki ✅/❌/🚫 sayıları, başarı %, puan/kasa, 📤 dosyası.
+- Test /tmp/s294t.py: hedef + 🎯1'li bozuldu görünür; 🎯1'siz bozuldu alt başlıkta; Sonuç sayısı 2; hata yok.

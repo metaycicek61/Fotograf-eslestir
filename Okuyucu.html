@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="28Ara-s293";
+const HZ_SURUM="28Ara-s294";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8967,7 +8967,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
        • 🔒 Sıkı (sıkı onaylı, devam (kanal/teyit) bekleniyor) • 🧪 Devam (hedef/bozulma takibi) • 📒 Sonuç. Kurallar değişmedi; yalnız ayrı başlıklar. */
     /* s196: Eşleşme = son 1 saatte bulunanlar (nerede oldukları) • Sıkı = Adım 1 + Adım 2 (tüm adaylar) */
     const adyE=TKS.filter(x=>(Date.now()-(x.zaman||0))<3600000).sort((a,b)=>(b.zaman||0)-(a.zaman||0)),adyS=ady,adyS1=ady.filter(x=>!x.adim1),adyS2=ady.filter(x=>x.adim1);
-    {const say={esl:adyE.length,siki:adyS.length,devam:akt.length,sonuc:TKS.filter(x=>BITEN.has(x.durum)&&x.durum!=="elendi2").length}; /* s293: 📒 Sonuç sayısı 🚫 elenenleri saymaz (kullanıcı: "yanlış kayıtlar sonuçta görünmesin") */
+    {const say={esl:adyE.length,siki:adyS.length,devam:akt.length,sonuc:TKS.filter(x=>BITEN.has(x.durum)&&x.durum!=="elendi2"&&!(x.durum==="bozuldu"&&!((x.kademe||0)>0))).length}; /* s293: 📒 Sonuç sayısı 🚫 elenenleri saymaz (kullanıcı: "yanlış kayıtlar sonuçta görünmesin") */
      const onN=ady.filter(x=>x.sikiOk).length,ynN=ady.filter(x=>!x.sikiOk&&!(x.r2N>0)).length; /* s166/s170 */
      document.querySelectorAll("[data-tsay]").forEach(e=>{e.textContent=say[e.dataset.tsay]+(takipSekme===e.dataset.tsay?" ▴":" ▾");});
      document.querySelectorAll("[data-tsekme]").forEach(b=>{b.style.outline=takipSekme===b.dataset.tsekme?"3px solid #fff":"none";});} /* s136: sayılar oran sanılmasın */
@@ -9098,9 +9098,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           const ort=hd.length?sureS(hd.reduce((t,x)=>t+(bitisT(x)-(x.zaman||x.t0)),0)/hd.length):"";
           return'<div data-sgun="'+g.k+'" style="margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-weight:800;font-size:15px;color:#e5e7eb;cursor:pointer">📅 '+g.ad+' • '+(gL.length-el)+' sonuç'
             +(sy?' • ✅'+hd.length+' ❌'+ks+' • başarı %'+Math.round(hd.length/sy*100):'')+(el?' • 🚫'+el+' sıkı modda elendi':'')+(ort?' • ort. hedef '+ort:'')+(sL.length?' <span style="color:#67e8f9">• 🔢 ✅'+sS("hedef")+' ❌'+sS("bozuldu")+' 🚫'+sS("elendi2")+'</span>':'')+' '+(ac?'▴':'▾')+'</div>'
-            +(ac?(()=>{const asil=g.L.filter(x=>x.durum!=="elendi2"),ele=g.L.filter(x=>x.durum==="elendi2"),ek=g.k+"|el",eac=sonucGunAcik.has(ek);
+            +(ac?(()=>{const asil=g.L.filter(x=>x.durum!=="elendi2"&&!(x.durum==="bozuldu"&&!((x.kademe||0)>0))),ele=g.L.filter(x=>x.durum==="elendi2"),hb=g.L.filter(x=>x.durum==="bozuldu"&&!((x.kademe||0)>0)),ek=g.k+"|el",eac=sonucGunAcik.has(ek),hk=g.k+"|hb",hac=sonucGunAcik.has(hk); /* s294 */
                /* s167: 🚫 sıkı modda elenenler gün içinde ayrı, kapalı alt başlık (asıl sonuçlar 🎯/❌ üstte) */
-               return asil.map(satir).join("")+(ele.length?'<div data-sgun="'+ek+'" style="margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:#1f2937;font-weight:700;font-size:14px;color:#9ca3af;cursor:pointer">🚫 Sıkı modda elenenler ('+ele.length+') • puan almaz '+(eac?'▴':'▾')+'</div>'+(eac?ele.map(satir).join(""):''):'');})():'');}).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Sonuçları temizle</button>':'<div class="small" style="color:#9ca3af">Henüz sonuç yok. 🎯 hedefe ulaşan, ❌ bozulan ve devam etmeyen formasyonlar burada toplanır.</div>')
+               return asil.map(satir).join("")+(ele.length?'<div data-sgun="'+ek+'" style="margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:#1f2937;font-weight:700;font-size:14px;color:#9ca3af;cursor:pointer">🚫 Sıkı modda elenenler ('+ele.length+') • puan almaz '+(eac?'▴':'▾')+'</div>'+(eac?ele.map(satir).join(""):''):'')+(hb.length?'<div data-sgun="'+hk+'" style="margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:#1f2937;font-weight:700;font-size:14px;color:#9ca3af;cursor:pointer">❌ Hedefe değmeden bozulanlar ('+hb.length+') '+(hac?'▴':'▾')+'</div>'+(hac?hb.map(satir).join(""):''):'');})():'');}).join("")+'<button id="bitenTemizle" style="margin:6px 0 0;background:#374151;font-size:14px">🧹 Sonuçları temizle</button>':'<div class="small" style="color:#9ca3af">Henüz sonuç yok. 🎯 hedefe ulaşan, ❌ bozulan ve devam etmeyen formasyonlar burada toplanır.</div>')
       +(()=>{ /* s184: elenenler kaydı (açılır) */
           const N=copKayit.length,say=t=>copKayit.filter(k=>k.tur===t).length;
           let h='<div data-cop="1" style="margin:12px 0 2px;padding:8px 10px;border-radius:8px;background:#111827;border:1px dashed #4b5563;font-weight:800;font-size:14px;color:#cbd5e1;cursor:pointer">🗑 Elenenler kaydı ('+N+') • 🚫 sıkı '+say("siki")+' • 📐 kanal dışı '+say("kanal")+' • ⇄ ters '+say("ters")+' • ⏳ süre '+say("sure")+' '+(copAcik?'▴':'▾')+'</div>';
@@ -9224,7 +9224,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           const SN=L.filter(x=>BITEN.has(x.durum)).sort((a,b)=>arSira(a)-arSira(b)||bitT(b)-bitT(a)),sh=SN.filter(x=>x.durum==="hedef").length,sb=SN.filter(x=>x.durum==="bozuldu").length,se=SN.filter(x=>x.durum==="elendi2").length;
           /* 28Ara-s292 (kullanıcı: "bu kaydın sonuçta olmaması lazım değil mi" — Adım 1'de elenen ADA kartı): 📒 Sonuç kartlarında 🚫 elenenler GÖSTERİLMEZ;
              yalnız 🎯 ve ❌. 🚫 sayısı gün satırında kalır; 📤 dosyasında elenenler yine var (analiz için). */
-          const SNg=SN.filter(x=>x.durum!=="elendi2");
+          /* s294 (kullanıcı: "fiyata değmeyen bozulan kayıt bunlar … sonuçta olmaması gerek"): 🎯1'e hiç değmeden bozulanlar da kartlarda gösterilmez;
+             gün satırındaki ❌ sayısı ve 📤 dosyası değişmez (ölçüm dürüst kalsın). */
+          const SNg=SN.filter(x=>x.durum!=="elendi2"&&!(x.durum==="bozuldu"&&!((x.kademe||0)>0)));
           const sk=(k,t,n,r)=>'<button data-hsek="'+k+'" style="margin:0;padding:8px 2px;font-size:14px;line-height:1.25;background:'+(sekme===k?r:'#334155')+'">'+t+'<br><b style="font-size:17px">'+n+'</b></button>';
           h+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0">'+sk("s1","🔒 Sıkı 1",S1.length,"#b45309")+sk("s2","🔒 Sıkı 2",S2.length,"#b45309")+sk("dv","🧪 Devam",DV.length,"#0e7490")+sk("sn","📒 Sonuç",SNg.length,"#4b5563")+'</div>'
             +(()=>{const var_=new Set(L0.map(x=>x.ar)),ch=(k,t)=>'<button data-har="'+k+'" style="display:inline-block;width:auto;margin:0 4px 4px 0;padding:5px 10px;font-size:13px;border-radius:999px;background:'+(arSec===k?'#2563eb':'#1f2937')+'">'+t+'</button>';
