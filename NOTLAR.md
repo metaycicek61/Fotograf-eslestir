@@ -2057,3 +2057,11 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   Defter "puanDefter5" — cihazdaki takip kayıtlarından yeniden kurulur (eski 4 bırakıldı). Kasadaki "Eksi" artık yalnız Sıkı 2 geri almaları.
 - Test /tmp/s295t.py: hiç değmeden bozulan deftere yazılmıyor; hata yok.
 - SIRADA (s296): ana ekran ve hat'ta "🧪 Devam'da elenenler" adıyla (s294'teki alt başlık). İLERİDE (birkaç gün sonra): 🎯1/🎯2/🎯3 değme süreleri sıralaması.
+
+## 28Ara-s296 — 🧪❌ "Devam'da elenenler" (hedefe değmeden bozulanlar) Devam'ın altında
+- Kullanıcı: "Devam'da elendiği için Devam'da elenmişlerde kalmalı".
+- Ana ekran: 🧪 3. Devam bölümünün altında kapalı başlık "🧪❌ Devam'da elenenler • hedefe değmeden bozuldu (n)" (en çok 60 kart).
+  s294'teki Sonuç içi alt başlık kaldırıldı (buraya taşındı). "📒 4. Sonuç (n)" başlık sayısı da 🚫 ve bunları saymaz.
+- 📡 hat: 🧪 Devam sekmesinin altında aynı kapalı başlık (bugün + dün).
+- DEĞİŞMEYEN: gün satırı ✅/❌/🚫, başarı %, 📤 dosyası. Puan: s295 (bunlar 0).
+- Test /tmp/s296t.py (ana ekran) + /tmp/s296h.py (hat): başlık (1), açınca kart görünür, Sonuç 0; hata yok.
