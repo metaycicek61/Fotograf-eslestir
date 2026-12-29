@@ -2113,3 +2113,5 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Test /tmp/s302t.py: Sıkı 2'ye geçen kayıtta 1 POST ("🔒 Sıkı 2"), elenenlerde yok; hata yok. Kapatmak: kanal adını boşalt.
 - 29Ara-s303: 🔔 deneme düğmesi gerçek sonucu gösterir ("✅ ntfy aldı (200)" / "⚠️ ntfy yanıtı: kod" / "⚠️ Gönderilemedi: hata"). İlk denemede telefona gelmedi
   (ntfy uygulamasında 0 bildirim) — s302 düğmesi isteği başlatıp sonucu beklemiyordu, sorunun yeri görülemiyordu.
+- 29Ara-s304: tablette deneme "⚠️ Gönderilemedi: TypeError Failed to fetch" verdi (telefon tarafı sağlam: ntfy web'den gönderilen mesaj sesli geldi).
+  ntfy gönderimi artık yanıt OKUNMADAN: önce navigator.sendBeacon (text/plain), olmazsa fetch mode:"no-cors". Deneme düğmesi "📨 Yola çıktı (beacon/no-cors)".

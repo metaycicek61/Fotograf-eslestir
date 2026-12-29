@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="29Ara-s303";
+const HZ_SURUM="29Ara-s304";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8733,8 +8733,11 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
      En fazla dakikada 1. Kanal boşsa hiçbir şey gönderilmez. */
   function ntfyBip(m,zorla){try{const k=(localStorage.getItem("ntfyKanal")||"").trim();if(!k)return false;const s0=+localStorage.getItem("ntfySon")||0;
       if(!zorla&&Date.now()-s0<60000)return false;localStorage.setItem("ntfySon",String(Date.now()));
-      const p=fetch("https://ntfy.sh/"+encodeURIComponent(k),{method:"POST",body:m||"🔒 Sıkı 2"});p.catch(()=>{});return zorla?p:true;}catch(_){return false;}}
-  /* s303: deneme düğmesi gerçek sonucu gösterir (fetch sözü döner: HTTP kodu / hata adı) */
+      /* s304: tablette "TypeError Failed to fetch" (CORS/tarayıcı) → yanıt OKUNMADAN gönder: önce sendBeacon, olmazsa fetch no-cors. */
+      const url="https://ntfy.sh/"+encodeURIComponent(k),govde=m||"🔒 Sıkı 2";let yol="beacon";
+      let ok=false;try{ok=!!(navigator.sendBeacon&&navigator.sendBeacon(url,new Blob([govde],{type:"text/plain"})));}catch(_){ok=false;}
+      let p;if(ok)p=Promise.resolve({yol});else{yol="no-cors";p=fetch(url,{method:"POST",mode:"no-cors",body:govde}).then(()=>({yol}));p.catch(()=>{});}
+      return zorla?p:true;}catch(_){return false;}}
   window.__ntfyBip=ntfyBip;
   const smcBtcOnb=new Map();
   function smcBtc(ar,refT){const k=ar+"|"+refT;if(!smcBtcOnb.has(k)){if(smcBtcOnb.size>60)smcBtcOnb.clear();
@@ -9318,7 +9321,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         sonDurum="⏳ …";ciz();if(a.rol==="gonder")gonder();else oku();};
       const nd=$("hatNtfyDene");if(nd)nd.onclick=()=>{const nf=$("hatNtfy");if(nf){try{localStorage.setItem("ntfyKanal",nf.value.trim().replace(/[^A-Za-z0-9_-]/g,""));}catch(_){}}
         const p=typeof window.__ntfyBip==="function"&&window.__ntfyBip("🔔 Deneme — Formasyon Okuyucu",true);if(!p){nd.textContent="⚠️ Kanal adı boş";return;}
-        nd.textContent="⏳ Gönderiliyor…";Promise.resolve(p).then(r=>{nd.textContent=r&&r.ok?"✅ ntfy aldı ("+r.status+") — telefonda ses geldi mi?":"⚠️ ntfy yanıtı: "+(r&&r.status);})
+        nd.textContent="⏳ Gönderiliyor…";Promise.resolve(p).then(r=>{nd.textContent="📨 Yola çıktı ("+((r&&r.yol)||"?")+") — telefonda ses geldi mi?";})
           .catch(e=>{nd.textContent="⚠️ Gönderilemedi: "+((e&&(e.name+" "+e.message))||"ağ hatası");});};
       const kp=$("hatKop");if(kp)kp.onclick=()=>{try{navigator.clipboard.writeText(ayar().gist);kp.textContent="✅ Kopyalandı";}catch(_){}};
       const yn=$("hatYen");if(yn)yn.onclick=()=>{sonDurum="⏳ …";ciz();oku();};
