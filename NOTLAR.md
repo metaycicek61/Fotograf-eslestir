@@ -2104,3 +2104,10 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Tablet ana ekran: 🔒 Sıkı Adım 1 / Adım 2 ve 🧪 Devam → eşleşme zamanına göre EN ESKİ üstte, en yeni en altta.
   s171'deki "kütüphane sırasına göre" dizilim KALDIRILDI (kullanıcının yeni isteği). 🔭 Eşleşme (son 1 saat) ve 📒 Sonuç değişmedi.
 - Test /tmp/s300y.py: Devam X2 (en eski) → X1 → X0; hata yok.
+
+## 29Ara-s302 — 🔔 Sıkı 2'ye geçişte telefona tek ses (ntfy)
+- Kullanıcı: "Tablet Sıkı 2'de bir formasyon bulunca telefona tek ses uyarı versin, çok detaya gerek yok, meşgulüz bakamıyoruz."
+- Tablet: 🔢 kayıt Sıkı 1'i geçip Sıkı 2'ye girince POST https://ntfy.sh/<kanal>, gövde "🔒 Sıkı 2". En fazla dakikada 1. Kanal boşsa hiçbir şey gitmez.
+- Kanal adı YALNIZ cihazda: localStorage "ntfyKanal" — 📡 Tablet hattı → ⚙️ Bağlantı → 📤 Gönderen formunda "ntfy kanal adı" + "🔔 Telefona deneme sesi gönder".
+  KANAL ADI REPOYA / NOTLAR'A YAZILMAZ (site herkese açık). Telefon: ntfy uygulaması (App Store) → aynı kanala abone.
+- Test /tmp/s302t.py: Sıkı 2'ye geçen kayıtta 1 POST ("🔒 Sıkı 2"), elenenlerde yok; hata yok. Kapatmak: kanal adını boşalt.
