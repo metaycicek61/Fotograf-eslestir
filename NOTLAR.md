@@ -2132,3 +2132,7 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 29 Ara 20:15 FİKİR (yapılmadı, kullanıcı: "elimizde kalsın, acelesi yok, gerekirse başka uygulamada"): 🔔 telefon kilitliyken bildirim için GitHub e-postası —
   repoda tek issue "🔔 Sıkı 2"; tablet Sıkı 2'de oraya "🔔" yorumu yazar (yalnız bu repo + Issues:yazma izinli ayrı ince anahtar, yalnız tablette);
   GitHub Settings → Notifications → Email → "Include your own updates" açık → Gmail/Mail sesi. Not: repo açık → yorumda coin/formasyon YAZILMAZ; ~1 dk gecikme.
+
+## 29Ara-s307 — sıralama ters çevrildi: Sıkı 1 / Sıkı 2 / Devam'da EN YENİ üstte (tablet + telefon)
+- Kullanıcı: "Tablet sıralaması tam tersi olması gerekiyor; en üstte ilkler (en yeni yakalanan), aşağı doğru eskiler". s300/s301'in tersi.
+- Test /tmp/s300y.py: X0 (en yeni) → X1 → X2 (en eski); hata yok. Sonuç ve Eşleşme değişmedi (zaten en yeni üstte).
