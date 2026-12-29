@@ -2098,3 +2098,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı: "Tablete telefonla bağlandığımda Sıkı 1, Sıkı 2, Devam ve Sonuç'ta sıralama … açılışta en önce olanlar en başta görünsün".
 - Sıkı 1 / Sıkı 2 / Devam: eşleşme zamanına göre EN ESKİ üstte. 📒 Sonuç: gün içinde en yeni biten üstte (açıkça sıralandı).
   Yalnız telefon (hat) görünümü; 📤 dosyası ve tabletin kendi ekranı değişmedi. Test /tmp/s300t.py: hata yok.
+
+## 29Ara-s301 — tablet ekranı da aynı sıra: Sıkı 1, Sıkı 2, Devam'da en eski üstte
+- Kullanıcı: "Tablet ve telefonda aynısı olsun; en son yakalanan en sonda, her yakalanan ilk sırada (yakalanma sırasıyla)".
+- Tablet ana ekran: 🔒 Sıkı Adım 1 / Adım 2 ve 🧪 Devam → eşleşme zamanına göre EN ESKİ üstte, en yeni en altta.
+  s171'deki "kütüphane sırasına göre" dizilim KALDIRILDI (kullanıcının yeni isteği). 🔭 Eşleşme (son 1 saat) ve 📒 Sonuç değişmedi.
+- Test /tmp/s300y.py: Devam X2 (en eski) → X1 → X0; hata yok.
