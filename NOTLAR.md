@@ -2129,3 +2129,6 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   • 📡 hat'ta "🔔 Sıkı 2 sesi: AÇIK/kapalı" + "▶️ Dene" (cihaz başına, localStorage "sikiSes"; varsayılan açık).
 - ntfy formu, deneme düğmesi ve ntfy istekleri KALDIRILDI (ntfyKanal anahtarı artık okunmuyor). Test /tmp/s306t.py (tablet: Sıkı 2 → 1 bip, ntfy isteği yok)
   + /tmp/s306h.py (telefon: düğmeler var, Dene → bip); hata yok.
+- 29 Ara 20:15 FİKİR (yapılmadı, kullanıcı: "elimizde kalsın, acelesi yok, gerekirse başka uygulamada"): 🔔 telefon kilitliyken bildirim için GitHub e-postası —
+  repoda tek issue "🔔 Sıkı 2"; tablet Sıkı 2'de oraya "🔔" yorumu yazar (yalnız bu repo + Issues:yazma izinli ayrı ince anahtar, yalnız tablette);
+  GitHub Settings → Notifications → Email → "Include your own updates" açık → Gmail/Mail sesi. Not: repo açık → yorumda coin/formasyon YAZILMAZ; ~1 dk gecikme.
