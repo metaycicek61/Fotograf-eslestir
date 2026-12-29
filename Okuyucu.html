@@ -2400,7 +2400,9 @@ window.__sayiCiz=async function(coin,m,S,F,tuval){try{
     const D=wh-wl,olc=D/100,orta=k=>(k.o+k.c)/2,fm=F.mumlar,nF=fm.length;
     if(D>0){const gm=(orta(m[N-1])+orta(m[N-2]))/2,ff=(orta(fm[nF-1])+orta(fm[nF-2]))/2,FY=r.sKay!=null?(v=>r.sKay+v*olc):(v=>gm+(v-ff)*olc),FY0=FY;let tut=0; /* s267: Eşleşmede kararın serbest yerleşimi */
       g.fillStyle=r.gecti?"rgba(34,197,94,.08)":"rgba(124,58,237,.06)";g.fillRect(x0+b0*sp,y0-6,L*sp,y1-y0+12);
-      {const SB=window.__sYol?window.__sYol(r.ad):null; /* s243: 〰 S bandı */
+      /* 30Ara-s310 (kullanıcı: "hâlâ bazı grafiklerde çizgi var"): 〰 S bandı (sarı), coin bandı (mavi) ve SİYAH ÇİZGİ artık ÇİZİLMEZ —
+         s283'ten beri eşleşmede, s284'ten beri Sıkı 2'de kullanılmıyor. Kanal bantları (mor) ve mumlar aynen. Eski çizim: window.__SY_S_CIZ=true. */
+      {const SB=window.__SY_S_CIZ&&window.__sYol?window.__sYol(r.ad):null; /* s243: 〰 S bandı */
        if(SB&&L===nF){g.fillStyle="rgba(234,179,8,.22)";g.beginPath();
          const hB=SB.hE||SB.h; /* s244: Eşleşme bandı (×1,25) */
          let FY=FY0;const cmK=SB.koin?(()=>{const a=w.map(orta);return a.map((v,i)=>{const s=a.slice(Math.max(0,i-1),i+2);return s.reduce((x,y)=>x+y,0)/s.length;});})():null;
@@ -5730,7 +5732,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="29Ara-s309";
+const HZ_SURUM="30Ara-s310";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){

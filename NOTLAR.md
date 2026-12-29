@@ -2149,3 +2149,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Ayrıca görülen küçük yazı hatası (yapılmadı): "Adım 2 sıkı onay (2 mum ≈ 30 dk)" sabit — 5 dk'da ≈ 10 dk olmalı.
 - 29Ara-s309: "Adım 2 sıkı onay (2 mum ≈ …)" süresi aralığa göre: 5 dk → 10 dk, 15 dk → 30 dk, 30 dk → 1 sa, 1 sa → 2 sa, 4 sa → 8 sa.
   Eski kayıtlardaki "≈ 30 dk" yazısı da ekranda düzeltilir. Test /tmp/s308t.py: 5 dk kayıt "≈ 10 dk"; hata yok.
+
+## 30Ara-s310 — eşleşme görselinde 〰 S bandı + coin bandı + SİYAH ÇİZGİ çizilmez
+- Kullanıcı (tablet görseli: kütüphane mumları + mor kanallar üstünde sarı/mavi bant ve siyah çizgi): "Hâlâ bazı grafiklerde çizgi var".
+- S bandı s283'ten beri eşleşmede, s284'ten beri Sıkı 2'de yok → çizimi de kaldırıldı (tek yer: tarama/kart görseli, s243/s249/s251 bloğu).
+  Kanal bantları (mor), mumlar ve alttaki ✓/↕/✗ aynen. Eski çizim için: window.__SY_S_CIZ=true. node --check ✔.
