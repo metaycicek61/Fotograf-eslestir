@@ -2111,3 +2111,5 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kanal adı YALNIZ cihazda: localStorage "ntfyKanal" — 📡 Tablet hattı → ⚙️ Bağlantı → 📤 Gönderen formunda "ntfy kanal adı" + "🔔 Telefona deneme sesi gönder".
   KANAL ADI REPOYA / NOTLAR'A YAZILMAZ (site herkese açık). Telefon: ntfy uygulaması (App Store) → aynı kanala abone.
 - Test /tmp/s302t.py: Sıkı 2'ye geçen kayıtta 1 POST ("🔒 Sıkı 2"), elenenlerde yok; hata yok. Kapatmak: kanal adını boşalt.
+- 29Ara-s303: 🔔 deneme düğmesi gerçek sonucu gösterir ("✅ ntfy aldı (200)" / "⚠️ ntfy yanıtı: kod" / "⚠️ Gönderilemedi: hata"). İlk denemede telefona gelmedi
+  (ntfy uygulamasında 0 bildirim) — s302 düğmesi isteği başlatıp sonucu beklemiyordu, sorunun yeri görülemiyordu.
