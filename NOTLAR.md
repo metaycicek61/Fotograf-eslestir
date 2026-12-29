@@ -2136,3 +2136,14 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 ## 29Ara-s307 — sıralama ters çevrildi: Sıkı 1 / Sıkı 2 / Devam'da EN YENİ üstte (tablet + telefon)
 - Kullanıcı: "Tablet sıralaması tam tersi olması gerekiyor; en üstte ilkler (en yeni yakalanan), aşağı doğru eskiler". s300/s301'in tersi.
 - Test /tmp/s300y.py: X0 (en yeni) → X1 → X2 (en eski); hata yok. Sonuç ve Eşleşme değişmedi (zaten en yeni üstte).
+
+## 29Ara-s308 — 🐞 Başlangıç fiyatı tek kez okunur (ilk eşleşme); Devam'a geçişte DEĞİŞMEZ
+- Kullanıcı (ARIA 5 dk SH · Ayı flaması: Başlangıç 0,1429 ama 🎯1 0,143 — üstte, LO tarafında): "site fiyatı en başta okuyor, SH veriyor ama hedef LO, büyük hata;
+  fiyat tek seferde okunup formasyona göre belirlenmesi gerekiyor … sonuca kadar gidiyor, tekrar etmemesi gerekiyor".
+- Sebep: 🎯1/2/3 ilk eşleşme fiyatından (r.bas.fiyat) hesaplanıyor, ama Devam'a geçişte x.fiyat canlı fiyatla YENİLENİYORDU. Arada fiyat formasyon yönünde
+  yürüdüyse 🎯1 Başlangıç'ın ters tarafında kalıyor ve bedava ✓ (+1 puan) oluyordu. 3 günlük veride Sıkı geçen 419 kaydın 13'ü (BTC, ETH, ZKC, SKY, MON …);
+  43 kayıtta arada %1+ yürüme (🎯1 olması gerekenden yakın).
+- Düzeltme: Devam'a geçişte x.fiyat değişmez; o anki fiyat x.girisFiyat (bilgi). canliT de değişmez. Cihazdaki AKTİF kayıtlar ilk kayıtta (takipKaydet)
+  bir kez düzeltilir: x.fiyat = x.ilkFiyat (eski değer x.girisFiyat'a), x.fiyatDuz=1. Biten kayıtlar ve puanlar geriye dönük değişmez.
+- Test /tmp/s308t.py: Devam'a geçen kayıtta fiyat = ilkFiyat (1), girisFiyat = 1,012; diğer sonuçlar aynı; hata yok.
+- Ayrıca görülen küçük yazı hatası (yapılmadı): "Adım 2 sıkı onay (2 mum ≈ 30 dk)" sabit — 5 dk'da ≈ 10 dk olmalı.

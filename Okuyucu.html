@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="29Ara-s307";
+const HZ_SURUM="29Ara-s308";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8249,6 +8249,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
   const takipKaydet=()=>{
     try{window.__hatKirli=true;}catch(_){} /* s268: 📡 hat — değişiklik var */
     takip.forEach(x=>{if(BITEN.has(x.durum)&&!x.bitisT)x.bitisT=x.kontrol||Date.now();}); /* s158: bitiş anı (süre hesabı) */
+    takip.forEach(x=>{if(!x.fiyatDuz&&AKTIF.has(x.durum)&&x.ilkFiyat>0&&x.fiyat!==x.ilkFiyat){x.girisFiyat=x.fiyat;x.fiyat=x.ilkFiyat;}x.fiyatDuz=1;}); /* s308: aktiflerde Başlangıç = ilk eşleşme fiyatı */
     try{takip.forEach(x=>puanYaz(x));}catch(_){} /* s275: 🏅 puan defteri (Sonuç kırpılmadan önce) */
     try{takip.forEach(x=>kasaYaz(x));}catch(_){} /* s257: 💰 sanal kasa — Sonuç listesi kırpılmadan önce defter yazılır */
     /* 12Ara-s167: AI non-stop çok aday üretince 'son 200' kuralı Devam'daki eski kayıtları silebiliyordu. Artık: Eşleşme + Devam HEPSİ
@@ -8611,8 +8612,12 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
             /* s197: kontrol zamanında yapıldıysa giriş = canlı fiyat (eskisi gibi). Ekran kapalı kaldığı için GECİKTİYSE (Adım 2 mumu 2 mum
                aralığından eski) giriş = Adım 2 mumunun kapanışı, sayım o mumdan → aradaki mumlar Devam kurallarıyla geçmişe dönük değerlendirilir. */
             const ivA=arDk(x.ar||"15m")*60000,gec2=Date.now()-kT.kapanis>2*ivA;
-            if(gec2){x.fiyat=kT.c;x.canliT=null;x.t0=kT.t;x.gecikmeli=true;x.gecis+=" • ekran kapalıydı: giriş Adım 2 mumu kapanışı";}
-            else{x.fiyat=fy;x.canliT=Date.now();x.t0=tam[tam.length-1].t;}
+            /* 29Ara-s308 (kullanıcı: "site fiyatı en başta okuyor, SH veriyor ama hedef LO — büyük hata; fiyat tek seferde okunup formasyona göre
+               belirlenmesi gerekiyor … sonuca kadar gidiyor, tekrar etmemesi gerekiyor"): Başlangıç (x.fiyat) ARTIK DEĞİŞMEZ — ilk eşleşme fiyatı kalır,
+               🎯1/🎯2/🎯3 de ona göre (zaten öyleydi). Devam'a geçişteki fiyat yalnız bilgi: x.girisFiyat. (Eskiden x.fiyat burada yenileniyordu →
+               arada fiyat yürüdüyse 🎯1 Başlangıç'ın ters tarafında kalıp bedava ✓ oluyordu: 3 günde 13/419.) */
+            if(gec2){x.girisFiyat=kT.c;x.t0=kT.t;x.gecikmeli=true;x.gecis+=" • ekran kapalıydı: giriş Adım 2 mumu kapanışı";}
+            else{x.girisFiyat=fy;x.t0=tam[tam.length-1].t;}
             x.girisKanal=x.kanal?kanalDeg(x.kanal,kT.t):x.kanalSon;x.anlik=null;x.degisim=null;x.mumlar=null;x.tamN=null;}}
         if(x.durum==="elendi2"&&!x.copta){x.copta=true;copEkle(x,/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/payı aştı/.test(x.sebep||"")?"pay":/Adım 1/.test(x.sebep||"")?"kanal":"sure");} /* s184 */
         if(x.durum==="elendi2"&&!x.izde){x.izde=true;const tr=/sıkı modda/.test(x.sebep||"")?"siki":/ters formasyon/.test(x.sebep||"")?"ters":/payı aştı/.test(x.sebep||"")?"pay":/Adım 1/.test(x.sebep||"")?"kanal":"sure";
