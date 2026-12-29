@@ -2118,3 +2118,14 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 29Ara-s305: beacon "yola çıktı" ama ntfy'ye ulaşmadı (tablet tarayıcısı ntfy.sh'e çapraz POST'u engelliyor; ntfy web sayfasından elle gönderim çalışıyor).
   Gönderim artık ntfy'nin GET yayın adresiyle, resim isteği olarak: ntfy.sh/<kanal>/publish?message=…&priority=high (CORS gerekmez).
   Formda "Kanalı kontrol: ntfy.sh/<kanal>" bağlantısı (telefondaki kanalla aynı mı — l / I karışmasın). Kullanıcı: telefonda ses "çok az" → priority=high.
+
+## 29Ara-s306 — 🔔 Sıkı 2 sesi SİTENİN KENDİSİNDEN (ntfy kaldırıldı)
+- ntfy denemesi sonucu: tablet Chrome'dan ntfy.sh/<kanal>/publish → {"code":40399,"http":403,"error":"blocked","origin":"ntlb"} (ntfy.sh tarayıcı yayınını reddediyor);
+  sitemizden POST "Failed to fetch". WhatsApp (CallMeBot) / Telegram / Line önerildi — kullanıcı: "uygulamalar çokça çalınıyor/kopyalanıyor, problem olacak şeylere girme".
+  (Line Notify zaten 31 Mart 2025'te kapandı.)
+- Şimdi: Web Audio ile tek "bip" (1046 Hz, 0,35 sn), dış servis YOK.
+  • Tablet (tarayan): 🔢 kayıt Sıkı 2'ye girince bip (en fazla 30 sn'de 1).
+  • Telefon (hat İzleyen): hat yenilenince yeni Sıkı 2 kaydı görünürse bip — yalnız sayfa + ekran açıkken (iPhone kısıtı; ilk dokunuştan sonra).
+  • 📡 hat'ta "🔔 Sıkı 2 sesi: AÇIK/kapalı" + "▶️ Dene" (cihaz başına, localStorage "sikiSes"; varsayılan açık).
+- ntfy formu, deneme düğmesi ve ntfy istekleri KALDIRILDI (ntfyKanal anahtarı artık okunmuyor). Test /tmp/s306t.py (tablet: Sıkı 2 → 1 bip, ntfy isteği yok)
+  + /tmp/s306h.py (telefon: düğmeler var, Dene → bip); hata yok.
