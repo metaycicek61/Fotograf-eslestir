@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="29Ara-s299";
+const HZ_SURUM="29Ara-s300";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -9235,7 +9235,10 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           /* s271 (kullanıcı: "5 dk, 15, 30 dk, 1 saat, 4 saat olarak ayırmak … Sıkı 1, Sıkı 2, Devam ve Sonuç hepsinde: Tümü, 5 dk, 15 dk gibi"):
              aralık süzgeci tüm bölümlere uygulanır; Tümü'de kayıtlar aralığa göre sıralı (5 dk → 4 sa). */
           const L0=izl.L||[],L=(arSec?L0.filter(x=>x.ar===arSec):L0).slice().sort((a,b)=>arSira(a)-arSira(b));
-          const S1=L.filter(x=>x.durum==="aday"&&!x.adim1),S2=L.filter(x=>x.durum==="aday"&&x.adim1),DV=L.filter(x=>AKTIF.has(x.durum));
+          /* 29Ara-s300 (kullanıcı: "açılışta Sıkı 1, Sıkı 2 ve Devam'da en önce olanlar en başta görünsün"): bu üçü EN ESKİ eşleşme üstte;
+             📒 Sonuç gün içinde en yeni biten üstte. 📤 dosyası sırası değişmez. */
+          const ilkT=x=>x.zaman||x.t0||0,eskiUst=(a,b)=>ilkT(a)-ilkT(b);
+          const S1=L.filter(x=>x.durum==="aday"&&!x.adim1).sort(eskiUst),S2=L.filter(x=>x.durum==="aday"&&x.adim1).sort(eskiUst),DV=L.filter(x=>AKTIF.has(x.durum)).sort(eskiUst);
           const SN=L.filter(x=>BITEN.has(x.durum)).sort((a,b)=>arSira(a)-arSira(b)||bitT(b)-bitT(a)),sh=SN.filter(x=>x.durum==="hedef").length,sb=SN.filter(x=>x.durum==="bozuldu").length,se=SN.filter(x=>x.durum==="elendi2").length;
           /* 28Ara-s292 (kullanıcı: "bu kaydın sonuçta olmaması lazım değil mi" — Adım 1'de elenen ADA kartı): 📒 Sonuç kartlarında 🚫 elenenler GÖSTERİLMEZ;
              yalnız 🎯 ve ❌. 🚫 sayısı gün satırında kalır; 📤 dosyasında elenenler yine var (analiz için). */
@@ -9285,7 +9288,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
             gunler.forEach(gk=>{const q=G[gk],[yy,mm,dd]=gk.split("-").map(Number),ad=(gk===bug?"Bugün, ":gk===dun?"Dün, ":"")+dd+" "+AY[mm-1],ac=gunAcik.has(gk);
               const gs=q.g.h+q.g.b,gor=gs?' • 🖼 ✅'+q.g.h+' ❌'+q.g.b+(gs?' • başarı %'+Math.round(q.g.h/gs*100):''):'';
               h+='<div data-hgun="'+gk+'" style="margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid #334155;background:#0f172a;font-weight:800;font-size:16px;cursor:pointer">📅 '+ad+gor+' • 🔢 ✅'+q.s.h+' ❌'+q.s.b+' 🚫'+q.s.e+' '+(ac?'▴':'▾')+'</div>';
-              if(ac){const KL=LL.filter(x=>gkOf(bitT(x))===gk);h+=KL.length?kartlar(KL):'<div class="small" style="color:#9ca3af;padding:4px 0 8px">Bu günün kartları yalnız tablette (telefona bugün + dün gelir).</div>';}});}
+              if(ac){const KL=LL.filter(x=>gkOf(bitT(x))===gk).sort((a,b)=>bitT(b)-bitT(a));h+=KL.length?kartlar(KL):'<div class="small" style="color:#9ca3af;padding:4px 0 8px">Bu günün kartları yalnız tablette (telefona bugün + dün gelir).</div>';}});}
           else h+=LL.length?kartlar(LL):'<div class="small" style="color:#9ca3af;padding:8px 0">Bu bölümde kayıt yok.</div>';
           /* 28Ara-s296 (kullanıcı: "Devam'da elendiği için Devam'da elenmişlerde kalmalı"): 🧪 Devam sekmesinin altında kapalı "Devam'da elenenler"
              = Sıkı'yı geçip 🎯1'e HİÇ değmeden bozulanlar (bugün + dün). Sonuç'ta görünmezler (s294); gün satırı sayıları ve 📤 dosyası değişmez. */

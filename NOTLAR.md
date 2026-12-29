@@ -2093,3 +2093,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kural: Sıkı 1'de elenen 0 • Sıkı 1'de 🎯 değip Sıkı 2'de elenen NET 0 • Sıkı 2'de hiç değmeden elenen −1 • 🎯1 = 1, 🎯2 = 2, 🎯3 = 3 (toplam)
   • 🎯1+ alıp bozulan kazandığını korur • Devam'da hiç değmeden bozulan −1. Defter "puanDefter8".
 - Test /tmp/s299t.py: Sıkı 1 değmeli Sıkı 2 elemesi +1 −1 = 0; değmeden Sıkı 2 elemesi −1; değmeden bozulan −1; Sıkı 1 elemesi yok; hata yok.
+
+## 29Ara-s300 — 📡 hat sıralama: Sıkı 1, Sıkı 2, Devam'da en eski üstte
+- Kullanıcı: "Tablete telefonla bağlandığımda Sıkı 1, Sıkı 2, Devam ve Sonuç'ta sıralama … açılışta en önce olanlar en başta görünsün".
+- Sıkı 1 / Sıkı 2 / Devam: eşleşme zamanına göre EN ESKİ üstte. 📒 Sonuç: gün içinde en yeni biten üstte (açıkça sıralandı).
+  Yalnız telefon (hat) görünümü; 📤 dosyası ve tabletin kendi ekranı değişmedi. Test /tmp/s300t.py: hata yok.
