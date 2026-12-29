@@ -2115,3 +2115,6 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   (ntfy uygulamasında 0 bildirim) — s302 düğmesi isteği başlatıp sonucu beklemiyordu, sorunun yeri görülemiyordu.
 - 29Ara-s304: tablette deneme "⚠️ Gönderilemedi: TypeError Failed to fetch" verdi (telefon tarafı sağlam: ntfy web'den gönderilen mesaj sesli geldi).
   ntfy gönderimi artık yanıt OKUNMADAN: önce navigator.sendBeacon (text/plain), olmazsa fetch mode:"no-cors". Deneme düğmesi "📨 Yola çıktı (beacon/no-cors)".
+- 29Ara-s305: beacon "yola çıktı" ama ntfy'ye ulaşmadı (tablet tarayıcısı ntfy.sh'e çapraz POST'u engelliyor; ntfy web sayfasından elle gönderim çalışıyor).
+  Gönderim artık ntfy'nin GET yayın adresiyle, resim isteği olarak: ntfy.sh/<kanal>/publish?message=…&priority=high (CORS gerekmez).
+  Formda "Kanalı kontrol: ntfy.sh/<kanal>" bağlantısı (telefondaki kanalla aynı mı — l / I karışmasın). Kullanıcı: telefonda ses "çok az" → priority=high.

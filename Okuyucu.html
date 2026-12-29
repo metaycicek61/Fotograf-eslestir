@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="29Ara-s304";
+const HZ_SURUM="29Ara-s305";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8735,8 +8735,9 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
       if(!zorla&&Date.now()-s0<60000)return false;localStorage.setItem("ntfySon",String(Date.now()));
       /* s304: tablette "TypeError Failed to fetch" (CORS/tarayıcı) → yanıt OKUNMADAN gönder: önce sendBeacon, olmazsa fetch no-cors. */
       const url="https://ntfy.sh/"+encodeURIComponent(k),govde=m||"🔒 Sıkı 2";let yol="beacon";
-      let ok=false;try{ok=!!(navigator.sendBeacon&&navigator.sendBeacon(url,new Blob([govde],{type:"text/plain"})));}catch(_){ok=false;}
-      let p;if(ok)p=Promise.resolve({yol});else{yol="no-cors";p=fetch(url,{method:"POST",mode:"no-cors",body:govde}).then(()=>({yol}));p.catch(()=>{});}
+      /* s305: beacon tablette yola çıktı ama ntfy'ye ulaşmadı → ntfy'nin GET yayın adresi, resim isteğiyle (CORS'suz, her tarayıcıda çalışır) */
+      yol="get";const p=new Promise(res=>{try{const im=new Image();const bit=()=>res({yol});im.onload=bit;im.onerror=bit;setTimeout(bit,8000);
+        im.src=url+"/publish?message="+encodeURIComponent(govde)+"&priority=high&t="+Date.now();window.__ntfyIm=im;}catch(_){res({yol:"hata"});}});
       return zorla?p:true;}catch(_){return false;}}
   window.__ntfyBip=ntfyBip;
   const smcBtcOnb=new Map();
@@ -9239,6 +9240,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           +'<div class="small" style="margin-top:6px">🔔 Telefona ses (ntfy kanal adı — telefondaki ntfy uygulamasında aynı kanala abone olun; boş = kapalı):</div>'
           +'<input id="hatNtfy" placeholder="ntfy kanal adı" value="'+((localStorage.getItem("ntfyKanal")||"").replace(/"/g,""))+'" style="'+ince+'">'
           +'<button id="hatNtfyDene" style="margin:0 0 4px;background:#334155;font-size:14px">🔔 Telefona deneme sesi gönder</button>'
+          +((localStorage.getItem("ntfyKanal")||"")?'<div class="small" style="margin:0 0 6px">Kanalı kontrol: <a href="https://ntfy.sh/'+encodeURIComponent(localStorage.getItem("ntfyKanal"))+'" target="_blank" style="color:#93c5fd">ntfy.sh/'+(localStorage.getItem("ntfyKanal")||"").replace(/[<>&"]/g,"")+'</a> — telefonda açılan kanalla AYNI olmalı (l ile I karışmasın)</div>':'')
           +'<button id="hatKaydet" style="margin:4px 0;background:#15803d">💾 Kaydet ve gönder</button>'
           +(a.gist?'<div class="small" style="margin-top:4px">Hat kimliği (telefona girilecek): <b id="hatKim" style="user-select:all;color:#93c5fd">'+a.gist+'</b> <button id="hatKop" style="display:inline-block;width:auto;margin:0;padding:4px 10px;font-size:13px">📋 Kopyala</button></div>':'')
           +'<div class="small" style="margin-top:4px">'+(sonDurum||"Henüz gönderilmedi.")+'</div>';}
