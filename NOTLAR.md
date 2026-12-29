@@ -2147,3 +2147,5 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   bir kez düzeltilir: x.fiyat = x.ilkFiyat (eski değer x.girisFiyat'a), x.fiyatDuz=1. Biten kayıtlar ve puanlar geriye dönük değişmez.
 - Test /tmp/s308t.py: Devam'a geçen kayıtta fiyat = ilkFiyat (1), girisFiyat = 1,012; diğer sonuçlar aynı; hata yok.
 - Ayrıca görülen küçük yazı hatası (yapılmadı): "Adım 2 sıkı onay (2 mum ≈ 30 dk)" sabit — 5 dk'da ≈ 10 dk olmalı.
+- 29Ara-s309: "Adım 2 sıkı onay (2 mum ≈ …)" süresi aralığa göre: 5 dk → 10 dk, 15 dk → 30 dk, 30 dk → 1 sa, 1 sa → 2 sa, 4 sa → 8 sa.
+  Eski kayıtlardaki "≈ 30 dk" yazısı da ekranda düzeltilir. Test /tmp/s308t.py: 5 dk kayıt "≈ 10 dk"; hata yok.

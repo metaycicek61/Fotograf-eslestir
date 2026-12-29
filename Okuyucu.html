@@ -5730,7 +5730,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="29Ara-s308";
+const HZ_SURUM="29Ara-s309";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -8608,7 +8608,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         if(x.durum==="aday"&&x.sikiDenendi){
           if(r2Ters){x.durum="elendi2";x.elT=sikiT;x.sebep="Adım 2: yeniden taramada ters formasyon: "+x.r2.ad;}
           else if(!x.sikiOk){x.durum="elendi2";x.elT=sikiT;x.sebep=x.r2&&x.r2.etiket==="smc"?"Adım 2: 🧭 SMC yapı ters (son kırılım "+(x.r2.smcY>0?"↑":"↓")+") — sıkı modda doğrulanmadı":x.r2&&x.r2.etiket==="son 2 mum formasyon yönünde değil"?"Adım 2: son 2 mum formasyon yönünde değil (sıkı modda doğrulanmadı)":"Adım 2: sıkı modda doğrulanmadı (eşleşme + 2 mum)";}
-          else{const kT=tam[Math.min(tam.length,SIKI_BEKLE)-1];x.durum="izleniyor";x.gecis="Adım 2 sıkı onay (2 mum ≈ 30 dk)";x.teyitT=kT.t;x.teyitC=kT.c;
+          else{const kT=tam[Math.min(tam.length,SIKI_BEKLE)-1];x.durum="izleniyor";x.gecis="Adım 2 sıkı onay (2 mum ≈ "+(()=>{const d=2*arDk(x.ar||"15m");return d>=60?(d%60?(d/60).toFixed(1).replace(".",","):d/60)+" sa":d+" dk";})()+")"; /* s309: süre aralığa göre (eskiden hep 30 dk) */x.teyitT=kT.t;x.teyitC=kT.c;
             /* s197: kontrol zamanında yapıldıysa giriş = canlı fiyat (eskisi gibi). Ekran kapalı kaldığı için GECİKTİYSE (Adım 2 mumu 2 mum
                aralığından eski) giriş = Adım 2 mumunun kapanışı, sayım o mumdan → aradaki mumlar Devam kurallarıyla geçmişe dönük değerlendirilir. */
             const ivA=arDk(x.ar||"15m")*60000,gec2=Date.now()-kT.kapanis>2*ivA;
@@ -9037,7 +9037,7 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
         +(x.durum==="aday"&&x.kanalSon?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal (%20 paylı): '+fmt(x.kanalSon.alt)+' – '+fmt(x.kanalSon.ust)+' • '+(x.yon>0?fmt(x.kanalSon.alt)+' altında':fmt(x.kanalSon.ust)+' üstünde')+' kapanış = Adım 1\'de elenir</span>':'')
         +(x.durum==="aday"&&!x.kanal?'<br><span class="small" style="color:#c4b5fd;font-weight:700">📐 Kanal yok • 1. mum ters renk ve '+fmt(x.ilkFiyat||x.fiyat)+(x.yon>0?' altında':' üstünde')+' kapanırsa Adım 1\'de elenir</span>':'')
         +(x.durum==="aday"?'<br><span style="font-size:14px;font-weight:800;color:'+(x.sikiOk?'#86efac':'#fbbf24')+'">'+(x.sikiOk?'🔒 Sıkı mod: doğrulandı ('+x.sikiAd+')':(x.sikiDenendi?'🔒 Sıkı mod: doğrulanmadı':(!x.adim1?(SY(x)?'🔒 Adım 1 • 🚰 musluk %'+a1Oran(x)+' • ters yönde %'+adim1Pay(x).toFixed(2).replace(".",",")+' (sınır '+fmt(adim1Sinir(x))+')':'🔒 Adım 1 • 1. tam mum + kanal kontrolü bekleniyor'):'🔒 Adım 2 • 1. mum geçti ✅ • 2. tam mum + sıkı kontrol bekleniyor')))+'</span>':'')+(x.r2&&x.durum==="aday"?'<br><span class="small" style="color:#c4b5fd">🔭 Yeniden tarama ('+saat(x.r2T)+' mumu): '+(x.r2.yok?'formasyon görünmüyor ('+x.r2.etiket+')':(x.r2.yon===yonu(x.ad)?'✅ hâlâ uyuyor • '+x.r2.ad:'❌ ters • '+x.r2.ad))+'</span>':'')
-        +(x.teyitT?'<br><span class="small" style="color:#c4b5fd">🧪 '+(BITEN.has(x.durum)?'Devam\'a geçmişti':'Devam\'a geçti')+(x.gecis?' ('+x.gecis+')':'')+': '+tarihS(x.teyitT)+' mumu '+fmt(x.teyitC)+' • ilk eşleşme '+fmt(x.ilkFiyat)+'</span>':'')
+        +(x.teyitT?'<br><span class="small" style="color:#c4b5fd">🧪 '+(BITEN.has(x.durum)?'Devam\'a geçmişti':'Devam\'a geçti')+(x.gecis?' ('+(x.ar&&x.ar!=="15m"?x.gecis.replace("2 mum ≈ 30 dk","2 mum ≈ "+(()=>{const d=2*arDk(x.ar);return d>=60?(d%60?(d/60).toFixed(1).replace(".",","):d/60)+" sa":d+" dk";})()):x.gecis)+')':'')+': '+tarihS(x.teyitT)+' mumu '+fmt(x.teyitC)+' • ilk eşleşme '+fmt(x.ilkFiyat)+'</span>':'')
         +'<br><span style="font-weight:800;color:'+d[2]+'">'+d[0]+' '+d[1]+(x.durum==="elendi2"&&x.sebep?' ('+x.sebep+')':'')+(x.skorlandi==="+1"||x.skorlandi==="−1"?' • 📚 skor '+x.skorlandi:'')+'</span>'
           +(x.tur>1&&x.donusum?'<br><span style="font-size:14px;font-weight:800;color:#c4b5fd">↪ '+x.tur+'. tur • önce: '+x.donusum.ad+' elendi ('+saat(x.donusum.t)+')</span>':'') /* s255 */
           +(x.yt?'<br><span class="small" style="font-weight:700;color:#a5b4fc">🔁 Yeniden tarandı: '+x.yt.s+'</span>':'')
