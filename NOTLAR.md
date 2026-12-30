@@ -2154,3 +2154,12 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Kullanıcı (tablet görseli: kütüphane mumları + mor kanallar üstünde sarı/mavi bant ve siyah çizgi): "Hâlâ bazı grafiklerde çizgi var".
 - S bandı s283'ten beri eşleşmede, s284'ten beri Sıkı 2'de yok → çizimi de kaldırıldı (tek yer: tarama/kart görseli, s243/s249/s251 bloğu).
   Kanal bantları (mor), mumlar ve alttaki ✓/↕/✗ aynen. Eski çizim için: window.__SY_S_CIZ=true. node --check ✔.
+
+## 30Ara-s311 — 🧩 FORMASYON bölümü (Sıkı 2 ile Devam arası) + 🔔 zil Formasyon'a girişte
+- Kullanıcı: "Devam'da çok formasyon sürünüyor ve fiyatın hiçbirine değmemiş … fiyata değmeden Devam'a geçmemesi lazım, Devam artık oluşmuş bir formasyonu
+  anlatması gerekir"; "Sıkı 2'de yeni başlık olacak: Formasyon; zil formasyonda çalacak; fiyat ve formasyon son iki mumu bitiren burada bekleyecek".
+- Akış: 🔒 Sıkı 1 → 🔒 Sıkı 2 → 🧩 Formasyon (Sıkı 2 geçti, 🎯1 henüz yok; 🔔 girişte zil) → 🧪 Devam (🎯1'e değdi) → 📒 Sonuç.
+  Formasyon = AKTİF ve kademe 0 ve k1T yok. 🎯1'e değmeden bozulan "🧩❌ Formasyon'da elenenler" (eski "🧪❌ Devam'da elenenler", s296) — puan −1 (s297/s299 aynı).
+- Ana ekran: 5 sekme (🔭 Eşleşme • 🔒 Sıkı • 🧩 Formasyon • 🧪 Devam • 📒 Sonuç), bölümler 3./4./5. 📡 hat: 5 sekme (Sıkı 1 • Sıkı 2 • 🧩 Formasyon • Devam • Sonuç);
+  telefonda zil yeni 🧩 Formasyon kaydında. Ses düğmesi "🔔 Formasyon zili". KURALLAR (hedef, bozulma, puan) DEĞİŞMEDİ — yalnız bölüm ayrımı + zil anı.
+- Test /tmp/s311z.py (ana ekran: siki 1 / form 1 / devam 1, Formasyon'da elenenler 1), /tmp/s311h.py (hat 5 sekme), /tmp/s306t.py (zil 1 kez); hata yok.
