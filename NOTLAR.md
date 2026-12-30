@@ -2177,3 +2177,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 ## 30 Ara — s314 (kullanıcı: "Formasyon başlığı Sıkı'nın içinde ayrı bölümdeyse bunları görmek gerekiyor")
 - 🧩 Formasyon Sıkı sekmesinin EN ÜSTÜNE taşındı (tablet + telefon); kaydırmadan görünür.
 - Sıkı sekme düğmesi: "toplam • 🧩N" (tablet ve telefon).
+
+## 30 Ara — s315 (kullanıcı: "Eski Sıkı 1, eski Sıkı 2 olacak, eskisi gibi; formasyona ve fiyata değmeyenler Bekleme alanında duracak")
+- 🧩 Formasyon kaldırıldı. Sıkı 1 / Sıkı 2 eski hâlinde (Adım 1 / Adım 2, kurallar aynı).
+- Yeni ayrı alan ⏳ Bekleme: Sıkı 2'yi geçmiş, fiyatı 🎯1'e değmemiş aktif kayıtlar. Değmeden bozulan → "⏳❌ Bekleme'de elenenler" (puan −1, kural aynı).
+- 🧪 Devam = 🎯1'e değmiş tüm aktif kayıtlar (eski hâli). 🔔 zil 🎯1'e değişte = Devam'a girişte (tablet + telefon; düğme "🔔 Devam zili").
+- Sekmeler: tablet Eşleşme | Sıkı | ⏳ Bekleme | Devam | Sonuç; telefon Sıkı 1 | Sıkı 2 | ⏳ Bekleme | Devam | Sonuç.
