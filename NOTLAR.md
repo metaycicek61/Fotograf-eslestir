@@ -2163,3 +2163,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Ana ekran: 5 sekme (🔭 Eşleşme • 🔒 Sıkı • 🧩 Formasyon • 🧪 Devam • 📒 Sonuç), bölümler 3./4./5. 📡 hat: 5 sekme (Sıkı 1 • Sıkı 2 • 🧩 Formasyon • Devam • Sonuç);
   telefonda zil yeni 🧩 Formasyon kaydında. Ses düğmesi "🔔 Formasyon zili". KURALLAR (hedef, bozulma, puan) DEĞİŞMEDİ — yalnız bölüm ayrımı + zil anı.
 - Test /tmp/s311z.py (ana ekran: siki 1 / form 1 / devam 1, Formasyon'da elenenler 1), /tmp/s311h.py (hat 5 sekme), /tmp/s306t.py (zil 1 kez); hata yok.
+- 30 Ara 03:20 ANALİZ (4 dosya birleşik, 1.124 🔢 kayıt; 25 Ara 17:00 → 30 Ara 02:55). Dönem (sonuçlanan 🎯3 % / değmeden ❌ %; 5 dk ilk 100 mum: 🎯3 / 🎯1 / değmeden ❌):
+  eski 217: %39 / %33; %10 / %56 / %23 • SMC 80: %49 / %32; %33 / %67 / %28 • SMC+BTC 129: %41 / %29; %39 / %79 / %18 (n=85).
+  SMC+BTC: Sıkı geçen 174, 🎯1'e ulaşan 134 (%77, ortanca 9 mum) → 🧩 Formasyon'da bekleyen az (şu an 3). LO 39 → 🎯3 %33, SH 90 → %44.
+  Formasyon (en az 4 sonuç): iyi — SH QM 21:16 kısa 10/15, 21:17 kısa 3/4, LO QM 04:05 4/6, SH QM 04:08 5/9; zayıf — Ayı bayrağı 1/8, SH QM 21:15 1/7,
+  LO Simetrik üçgen 0/4, LO QM 02:50 1/5, Ters kahve fincanı 1/5.
