@@ -2183,3 +2183,7 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - Yeni ayrı alan ⏳ Bekleme: Sıkı 2'yi geçmiş, fiyatı 🎯1'e değmemiş aktif kayıtlar. Değmeden bozulan → "⏳❌ Bekleme'de elenenler" (puan −1, kural aynı).
 - 🧪 Devam = 🎯1'e değmiş tüm aktif kayıtlar (eski hâli). 🔔 zil 🎯1'e değişte = Devam'a girişte (tablet + telefon; düğme "🔔 Devam zili").
 - Sekmeler: tablet Eşleşme | Sıkı | ⏳ Bekleme | Devam | Sonuç; telefon Sıkı 1 | Sıkı 2 | ⏳ Bekleme | Devam | Sonuç.
+
+## 30 Ara — s316 (kullanıcı: "Sıkı 2 / Bekleme butonları aynı büyüklükte olsun; basılan turuncu olsun")
+- Telefon hat sekmeleri: 5 eşit sütun (minmax(0,1fr)), yazı 12px; seçili sekme turuncu (#ea580c) + beyaz çerçeve.
+- Not: 📤 İndir dosyasında ⏳ Bekleme kayıtları yok (s1, s2, devam, sonuç) — kullanıcıya soruldu.

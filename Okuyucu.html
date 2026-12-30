@@ -5733,7 +5733,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="30Ara-s315";
+const HZ_SURUM="30Ara-s316";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -9286,8 +9286,8 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
           /* s294 (kullanıcı: "fiyata değmeyen bozulan kayıt bunlar … sonuçta olmaması gerek"): 🎯1'e hiç değmeden bozulanlar da kartlarda gösterilmez;
              gün satırındaki ❌ sayısı ve 📤 dosyası değişmez (ölçüm dürüst kalsın). */
           const SNg=SN.filter(x=>x.durum!=="elendi2"&&!(x.durum==="bozuldu"&&!((x.kademe||0)>0)));
-          const sk=(k,t,n,r)=>'<button data-hsek="'+k+'" style="margin:0;padding:8px 2px;font-size:14px;line-height:1.25;background:'+(sekme===k?r:'#334155')+'">'+t+'<br><b style="font-size:17px">'+n+'</b></button>';
-          h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0">'+sk("s1","🔒 Sıkı 1",S1.length,"#b45309")+sk("s2","🔒 Sıkı 2",S2.length,"#b45309")+sk("bk","⏳ Bekleme",BKl.length,"#475569")+sk("dv","🧪 Devam",DV.length,"#0e7490")+sk("sn","📒 Sonuç",SNg.length,"#4b5563")+'</div>'
+          const sk=(k,t,n,r)=>'<button data-hsek="'+k+'" style="margin:0;min-width:0;width:100%;padding:8px 1px;font-size:12px;line-height:1.25;overflow:hidden;background:'+(sekme===k?'#ea580c':'#334155')+(sekme===k?';outline:2px solid #fff':'')+'">'+t+'<br><b style="font-size:17px">'+n+'</b></button>'; /* s316: düğmeler eşit, seçili olan turuncu */
+          h+='<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0">'+sk("s1","🔒 Sıkı 1",S1.length,"#b45309")+sk("s2","🔒 Sıkı 2",S2.length,"#b45309")+sk("bk","⏳ Bekleme",BKl.length,"#475569")+sk("dv","🧪 Devam",DV.length,"#0e7490")+sk("sn","📒 Sonuç",SNg.length,"#4b5563")+'</div>'
             +(()=>{const var_=new Set(L0.map(x=>x.ar)),ch=(k,t)=>'<button data-har="'+k+'" style="display:inline-block;width:auto;margin:0 4px 4px 0;padding:5px 10px;font-size:13px;border-radius:999px;background:'+(arSec===k?'#2563eb':'#1f2937')+'">'+t+'</button>';
               return'<div style="margin:2px 0 4px">'+ch("","Tümü")+ARALIKLAR.filter(a=>var_.has(a[0])).map(a=>ch(a[0],a[1])).join("")+'</div>';})()
             +'<div class="small" style="margin:4px 0 8px"><b style="color:'+(calis?'#4ade80':'#f87171')+'">● Tablet '+(calis?'çalışıyor':'sessiz ('+dk+' dk)')+'</b> • son güncelleme '
