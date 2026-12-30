@@ -2168,3 +2168,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
   SMC+BTC: Sıkı geçen 174, 🎯1'e ulaşan 134 (%77, ortanca 9 mum) → 🧩 Formasyon'da bekleyen az (şu an 3). LO 39 → 🎯3 %33, SH 90 → %44.
   Formasyon (en az 4 sonuç): iyi — SH QM 21:16 kısa 10/15, 21:17 kısa 3/4, LO QM 04:05 4/6, SH QM 04:08 5/9; zayıf — Ayı bayrağı 1/8, SH QM 21:15 1/7,
   LO Simetrik üçgen 0/4, LO QM 02:50 1/5, Ters kahve fincanı 1/5.
+
+## 30 Ara — s312 + s313 (kullanıcı: "Formasyonda fiyata değen ve Sıkı 2'yi geçenler duracak, zil burada çalacak" / "Formasyon Sıkı 2'nin altında olacak, Sıkı 2'nin içinde bir başlık")
+- s312: Sıkı 2'yi geçip 🎯1'e henüz değmeyen → 🔒 Sıkı 2'de "🎯1 bekleniyor" (zil yok). 🎯1'e değince 🧩 Formasyon + 🔔 zil (kademeIsle n===1 ve AKTIF). Sıkı 2 geçişinde k1T zaten varsa zil geçişte. 🎯1'e değmeden bozulan → "🔒❌ Sıkı 2'de elenenler" (puan −1, kural aynı).
+- s313: 🧩 Formasyon ayrı sekme değil; Sıkı 2 sekmesi/bölümünün içinde başlık (tablet + telefon). Sekmeler 4: Sıkı 1/Eşleşme, Sıkı 2, Devam, Sonuç.
+- 🧪 Devam artık = 🎯2'ye değmiş aktif kayıtlar (🎯3/bozulma takibi). Puan kuralı değişmedi.
