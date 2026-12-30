@@ -2173,3 +2173,7 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - s312: Sıkı 2'yi geçip 🎯1'e henüz değmeyen → 🔒 Sıkı 2'de "🎯1 bekleniyor" (zil yok). 🎯1'e değince 🧩 Formasyon + 🔔 zil (kademeIsle n===1 ve AKTIF). Sıkı 2 geçişinde k1T zaten varsa zil geçişte. 🎯1'e değmeden bozulan → "🔒❌ Sıkı 2'de elenenler" (puan −1, kural aynı).
 - s313: 🧩 Formasyon ayrı sekme değil; Sıkı 2 sekmesi/bölümünün içinde başlık (tablet + telefon). Sekmeler 4: Sıkı 1/Eşleşme, Sıkı 2, Devam, Sonuç.
 - 🧪 Devam artık = 🎯2'ye değmiş aktif kayıtlar (🎯3/bozulma takibi). Puan kuralı değişmedi.
+
+## 30 Ara — s314 (kullanıcı: "Formasyon başlığı Sıkı'nın içinde ayrı bölümdeyse bunları görmek gerekiyor")
+- 🧩 Formasyon Sıkı sekmesinin EN ÜSTÜNE taşındı (tablet + telefon); kaydırmadan görünür.
+- Sıkı sekme düğmesi: "toplam • 🧩N" (tablet ve telefon).
