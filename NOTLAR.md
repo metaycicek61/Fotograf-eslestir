@@ -2187,3 +2187,8 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 ## 30 Ara — s316 (kullanıcı: "Sıkı 2 / Bekleme butonları aynı büyüklükte olsun; basılan turuncu olsun")
 - Telefon hat sekmeleri: 5 eşit sütun (minmax(0,1fr)), yazı 12px; seçili sekme turuncu (#ea580c) + beyaz çerçeve.
 - Not: 📤 İndir dosyasında ⏳ Bekleme kayıtları yok (s1, s2, devam, sonuç) — kullanıcıya soruldu.
+
+## 31 Ara — s317 (kullanıcı: "Buraya çizilen SMC'ye göre SMC sonucunu direkt grafikte okla göstermesi mümkün mü")
+- 🧠 SMC grafiğinde son fiyatın yanında büyük ok: son yapı ↑ → yeşil "SMC ↑ LO", ↓ → kırmızı "SMC ↓ SH", kırılım yoksa gri "SMC yatay".
+- Ok yönü tarafında yer yoksa fiyatın öbür tarafına çizilir (grafik dışına taşmaz). Yalnız çizim; SMC hesabı ve süzgeçler aynı.
+- Test görüntüleri: araclar/smc_ok/s317_yukari.png, s317_asagi.png

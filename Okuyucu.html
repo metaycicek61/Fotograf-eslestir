@@ -5733,7 +5733,7 @@ function hzStillGeom(img,box){
    kabul edilir: CSS'teki kutu oranı 1,20 (genişlik 330). Kamera / Fotoğraf Oku
    okumasına dokunulmaz. */
 const HZ_BOX={width:330,height:275};
-const HZ_SURUM="30Ara-s316";
+const HZ_SURUM="31Ara-s317";
 /* s151: üstteki sürüm etiketi artık koddan yazılır (s141–s150 boyunca elle güncellenmediği için "s140" görünüyordu) */
 try{const e=document.getElementById("surumEtiket");if(e)e.textContent="sürüm "+HZ_SURUM;}catch(_){}
 function hzImageToScan(img){
@@ -7263,6 +7263,19 @@ SAYI_KUT.esik=Object.fromEntries(SAYI_KUT.f.map(F=>[F.ad,F.e]));SAYI_KUT.sikiEsi
     /* likidite süpürme (son 2) */
     A.supur.slice(-1).forEach(e=>{x.strokeStyle="#f59e0b";x.setLineDash([3,3]);x.lineWidth=1.2;x.beginPath();x.moveTo(X(e.a),Y(e.v));x.lineTo(X(e.b),Y(e.v));x.stroke();x.setLineDash([]);
       etiket("$ süpürme",X(e.b)-25,e.yon>0?Y(m[e.b].l)+12:Y(m[e.b].h)-5,"#b45309");});
+    /* 31Ara-s317 (kullanıcı: "SMC sonucunu direkt grafikte okla göstermesi mümkün mü"): son yapı yönü = son fiyatın yanında büyük ok
+       (↑ yeşil LO, ↓ kırmızı SH; kırılım yoksa gri ↔). Yalnız çizim, hesap aynı. */
+    {const sy0=A.yapi[A.yapi.length-1],yn=sy0?sy0.yon:0,r=yn>0?YES:yn<0?KIR:"#6b7280",cx=gen-14,ys=Y(m[m.length-1].c),Lk=50,
+       ust=Math.min(Y(A.hi),Y(A.lo))+2,alt=Math.max(Y(A.hi),Y(A.lo))-2;
+     x.save();x.strokeStyle=r;x.fillStyle=r;x.lineWidth=5;x.lineCap="round";
+     if(yn){/* ok, yönü tarafında yer varsa fiyatın o tarafına; yoksa öbür tarafa (fiyata doğru) */
+       let a0,a1;if(yn>0){a1=ys-8;a0=a1-Lk;if(a0<ust){a0=ys+8;a1=a0+Lk;}}else{a0=ys+8;a1=a0+Lk;if(a1>alt){a1=ys-8;a0=a1-Lk;}}
+       a0=Math.max(ust,a0);a1=Math.min(alt,a1);const uc=yn>0?a0:a1,kuy=yn>0?a1:a0;
+       x.beginPath();x.moveTo(cx,kuy);x.lineTo(cx,uc+yn*8);x.stroke();
+       x.beginPath();x.moveTo(cx,uc);x.lineTo(cx-10,uc+yn*14);x.lineTo(cx+10,uc+yn*14);x.closePath();x.fill();
+       x.font="bold 12px sans-serif";etiket("SMC "+(yn>0?"↑ LO":"↓ SH"),cx-74,(a0+a1)/2+4,r);}
+     else{x.beginPath();x.moveTo(cx-14,ys);x.lineTo(cx+8,ys);x.stroke();etiket("SMC yatay",cx-70,ys-10,r);}
+     x.restore();}
     x.restore();
     /* özet */
     const sy=A.yapi[A.yapi.length-1],son=m[m.length-1].c;
