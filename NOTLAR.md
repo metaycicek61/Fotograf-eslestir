@@ -2192,3 +2192,9 @@ Sonuç: güvenilir okuma için en az 20 mum görünmeli. En iyi çekim: orta mes
 - 🧠 SMC grafiğinde son fiyatın yanında büyük ok: son yapı ↑ → yeşil "SMC ↑ LO", ↓ → kırmızı "SMC ↓ SH", kırılım yoksa gri "SMC yatay".
 - Ok yönü tarafında yer yoksa fiyatın öbür tarafına çizilir (grafik dışına taşmaz). Yalnız çizim; SMC hesabı ve süzgeçler aynı.
 - Test görüntüleri: araclar/smc_ok/s317_yukari.png, s317_asagi.png
+
+## 2 Oca — FİKİRLER (yapılmadı, sadece not; kullanıcı: "şimdilik fikir")
+- Hacim: tek başına süzgeç değil (hacim yön değil güç söyler; "eksi hacimde fiyat yukarı" = emilim olabilir). Önce 24 saatlik dilime / aynı saat ortalamasına göre normalleştirilmeli; ipucu olarak.
+- Hacim profili (fiyata dayalı hacim, 24s dip–tepe arası): POC, yoğun (HVN) / boş (LVN) bölgeler. 🎯 boş bölgedeyse hızlı gider; giriş–🎯1 arasında yoğun bölge varsa takılır (Bekleme "kaplumbağa" sebebi olabilir). Binance mumlarından yaklaşık hesaplanabilir. SMC + BTC + formasyonla birlikte düşünülecek.
+- Ayırt edici ipuçları (696 kayıt, tam unsur değil): formasyon boyu/hedef adımı ≤%1 → 🎯3 ~%60; 18–23 arası zayıf; gainers zayıf; benzerlik ayırt etmiyor. Zayıf formasyon kapatma: erken (5m SH QM 21:15 sonra toparlandı).
+- Kullanıcı Bekleme'de 3 günü geçen 5m "kaplumbağaları" elle takipten çıkarıyor (puan/istatistiğe girmez).
